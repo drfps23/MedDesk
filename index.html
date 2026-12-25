@@ -1,0 +1,4457 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CliniFlow — Plataforma Médica Inteligente</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@300;400;500;600;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+/* === THEME === */
+:root {
+  /* Colores dinámicos personalizables por cada médico */
+  --doc-primary: #122b49;
+  --doc-primary-dark: #0a1b30;
+  --doc-primary-soft: rgba(18, 43, 73, 0.08);
+  --doc-accent: #c5a059;
+  --doc-accent-soft: rgba(197, 160, 89, 0.14);
+
+  /* Superficies e interfaz limpia */
+  --bg-app: #f3f6fa;
+  --bg-card: #ffffff;
+  --bg-subtle: #f8fafc;
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+  --border-color: #e2e8f0;
+  --danger: #dc2626;
+  --danger-bg: #fef2f2;
+  --success: #059669;
+  --success-bg: #ecfdf5;
+
+  /* Tipografías */
+  --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-serif-title: 'Cinzel', Georgia, 'Times New Roman', serif;
+  --font-doc-body: 'Inter', 'Segoe UI', Arial, sans-serif;
+
+  /* Radios y sombras */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+}
+
+
+/* === MAIN === */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-ui);
+  background: var(--bg-app);
+  color: var(--text-main);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==================== LOGIN ==================== */
+.login-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: linear-gradient(135deg, var(--doc-primary-dark) 0%, var(--doc-primary) 60%, #1e426e 100%);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 440px;
+  background: #ffffff;
+  border-radius: var(--radius-lg);
+  padding: 2.25rem;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+}
+
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+
+.platform-badge {
+  width: 52px;
+  height: 52px;
+  color: var(--doc-primary);
+  flex-shrink: 0;
+}
+
+.login-brand h1 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--doc-primary);
+  line-height: 1.1;
+}
+
+.login-subtitle {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.login-divider {
+  text-align: center;
+  position: relative;
+  margin: 1.25rem 0;
+}
+
+.login-divider::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: var(--border-color);
+}
+
+.login-divider span {
+  position: relative;
+  background: #fff;
+  padding: 0 0.75rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.login-footer {
+  margin-top: 1.5rem;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* ==================== LAYOUT APP ==================== */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 270px;
+  background: #ffffff;
+  border-right: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 40;
+  transition: transform 0.25s ease;
+}
+
+.sidebar-brand {
+  padding: 1.25rem 1rem;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.clinic-logo-box {
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  background: var(--doc-primary-soft);
+  border: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.clinic-logo-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 3px;
+}
+
+.logo-initials {
+  font-family: var(--font-serif-title);
+  font-weight: 700;
+  color: var(--doc-primary);
+  font-size: 1rem;
+}
+
+.clinic-brand-info {
+  overflow: hidden;
+  flex: 1;
+}
+
+.clinic-brand-info strong {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--doc-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.clinic-brand-info span {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-nav {
+  padding: 1rem 0.75rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.nav-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.72rem 0.9rem;
+  border: none;
+  background: transparent;
+  color: var(--text-main);
+  font-size: 0.9rem;
+  font-weight: 500;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s ease;
+}
+
+.nav-item:hover {
+  background: var(--bg-subtle);
+  color: var(--doc-primary);
+}
+
+.nav-item.active {
+  background: var(--doc-primary);
+  color: #ffffff;
+}
+
+.nav-icon {
+  font-size: 1.05rem;
+  width: 22px;
+  text-align: center;
+}
+
+.sidebar-footer {
+  padding: 0.85rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.storage-card {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem;
+  margin-bottom: 0.6rem;
+}
+
+.storage-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+
+.badge-local {
+  background: var(--doc-accent-soft);
+  color: var(--doc-primary);
+  padding: 2px 6px;
+  border-radius: 99px;
+  font-size: 0.68rem;
+}
+
+.storage-meta {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-bottom: 0.55rem;
+}
+
+.nav-logout {
+  color: #b91c1c;
+  padding: 0.55rem 0.75rem;
+}
+
+.powered-by {
+  text-align: center;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  margin-top: 0.5rem;
+}
+
+/* ==================== MAIN CONTENT ==================== */
+.main-content {
+  margin-left: 270px;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  background: #ffffff;
+  border-bottom: 1px solid var(--border-color);
+  padding: 0.9rem 1.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.topbar h2 {
+  font-size: 1.15rem;
+  color: var(--doc-primary);
+  line-height: 1.2;
+}
+
+.topbar-date {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  text-transform: capitalize;
+}
+
+.topbar-actions {
+  display: flex;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.views-container {
+  padding: 1.5rem 1.75rem 2.5rem;
+  flex: 1;
+}
+
+.view-section {
+  display: none;
+}
+
+.view-section.active {
+  display: block;
+}
+
+/* ==================== COMPONENTES UI ==================== */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.card-header.wrap {
+  flex-wrap: wrap;
+}
+
+.card-header h4 {
+  font-size: 1rem;
+  color: var(--doc-primary);
+}
+
+.card-subtitle {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.58rem 1rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  font-weight: 500;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-family: inherit;
+}
+
+.btn-primary {
+  background: var(--doc-primary);
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  filter: brightness(1.12);
+}
+
+.btn-accent {
+  background: var(--doc-accent);
+  color: #ffffff;
+}
+
+.btn-accent:hover {
+  filter: brightness(0.95);
+}
+
+.btn-outline {
+  background: #ffffff;
+  border-color: var(--border-color);
+  color: var(--text-main);
+}
+
+.btn-outline:hover {
+  border-color: var(--doc-primary);
+  color: var(--doc-primary);
+  background: var(--bg-subtle);
+}
+
+.btn-sm {
+  padding: 0.4rem 0.75rem;
+  font-size: 0.8rem;
+}
+
+.btn-lg {
+  padding: 0.78rem 1.25rem;
+  font-size: 0.95rem;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.btn-group {
+  display: inline-flex;
+  gap: 0.35rem;
+}
+
+.icon-btn {
+  background: transparent;
+  border: none;
+  font-size: 1.4rem;
+  color: var(--text-main);
+  cursor: pointer;
+  padding: 0.25rem 0.45rem;
+  border-radius: 6px;
+}
+
+.icon-btn:hover {
+  background: var(--bg-subtle);
+}
+
+.toolbar-inline {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+/* ==================== FORMULARIOS ==================== */
+.form-group {
+  margin-bottom: 0.95rem;
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-bottom: 0.35rem;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="date"],
+input[type="time"],
+input[type="number"],
+select,
+textarea {
+  width: 100%;
+  padding: 0.6rem 0.78rem;
+  border: 1px solid #cbd5e1;
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+  font-family: inherit;
+  color: var(--text-main);
+  background: #ffffff;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--doc-primary);
+  box-shadow: 0 0 0 3px var(--doc-primary-soft);
+}
+
+textarea {
+  resize: vertical;
+}
+
+.input-search {
+  max-width: 260px;
+}
+
+.help-text {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 0.3rem;
+}
+
+.form-row {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.form-row.cols-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.form-row.cols-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.form-actions-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  flex-wrap: wrap;
+}
+
+/* ==================== DASHBOARD Y CALENDARIO ==================== */
+.welcome-banner {
+  background: linear-gradient(120deg, var(--doc-primary) 0%, #1d3f6b 100%);
+  color: #ffffff;
+  padding: 1.35rem 1.5rem;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.welcome-banner h3 {
+  font-size: 1.25rem;
+  margin-bottom: 0.2rem;
+}
+
+.welcome-banner p {
+  font-size: 0.86rem;
+  opacity: 0.88;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.kpi-card {
+  border-radius: var(--radius-md);
+  padding: 1.2rem;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.kpi-primary { background: linear-gradient(135deg, var(--doc-primary), #1e4b7a); }
+.kpi-teal { background: linear-gradient(135deg, #065f46, #0d9488); }
+.kpi-gold { background: linear-gradient(135deg, #926c2a, var(--doc-accent)); }
+.kpi-dark { background: linear-gradient(135deg, #1e293b, #334155); }
+
+.kpi-label {
+  display: block;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  opacity: 0.9;
+  font-weight: 600;
+}
+
+.kpi-value {
+  display: block;
+  font-size: 1.9rem;
+  line-height: 1.2;
+  margin: 0.25rem 0;
+}
+
+.kpi-link {
+  font-size: 0.76rem;
+  opacity: 0.85;
+}
+
+.kpi-icon {
+  font-size: 2rem;
+  opacity: 0.85;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 1.25rem;
+}
+
+.calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 0.45rem;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.cal-day {
+  min-height: 62px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 0.35rem;
+  background: #ffffff;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: all 0.12s;
+}
+
+.cal-day:hover {
+  border-color: var(--doc-primary);
+  background: var(--bg-subtle);
+}
+
+.cal-day.empty {
+  background: transparent;
+  border-color: transparent;
+  cursor: default;
+}
+
+.cal-day.today {
+  border-color: var(--doc-accent);
+  background: var(--doc-accent-soft);
+}
+
+.cal-day.selected {
+  border-color: var(--doc-primary);
+  box-shadow: inset 0 0 0 1.5px var(--doc-primary);
+}
+
+.cal-num {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.cal-dot-count {
+  font-size: 0.68rem;
+  background: var(--doc-primary);
+  color: #fff;
+  padding: 1px 5px;
+  border-radius: 99px;
+  align-self: flex-start;
+}
+
+.appointments-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.appt-item {
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--doc-primary);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem;
+  background: var(--bg-subtle);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.appt-time {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--doc-primary);
+}
+
+.appt-name {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.appt-reason {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* ==================== TABLAS ==================== */
+.table-responsive {
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.data-table th {
+  text-align: left;
+  padding: 0.7rem 0.75rem;
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.data-table td {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--border-color);
+  vertical-align: middle;
+}
+
+.data-table tr:hover td {
+  background: #f8fafc;
+}
+
+/* ==================== EXPEDIENTE E HISTORIAS INMUTABLES ==================== */
+.chart-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.patient-banner {
+  margin-bottom: 1rem;
+}
+
+.patient-banner-main {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.patient-avatar {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--doc-primary);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 1.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.patient-meta-row {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  font-size: 0.83rem;
+  color: var(--text-muted);
+  margin-top: 0.25rem;
+}
+
+.allergy-alert {
+  margin-top: 0.9rem;
+  background: var(--danger-bg);
+  border: 1px solid #fecaca;
+  color: var(--danger);
+  padding: 0.6rem 0.9rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.84rem;
+}
+
+.tabs-bar {
+  display: flex;
+  gap: 0.45rem;
+  border-bottom: 2px solid var(--border-color);
+  margin-bottom: 1rem;
+  overflow-x: auto;
+}
+
+.tab-btn {
+  padding: 0.65rem 1.1rem;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tab-btn.active {
+  color: var(--doc-primary);
+  border-bottom-color: var(--doc-primary);
+}
+
+.chart-tab-content {
+  display: none;
+}
+
+.chart-tab-content.active {
+  display: block;
+}
+
+.timeline-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.record-card {
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--doc-primary);
+  border-radius: var(--radius-md);
+  padding: 1.2rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.record-card.is-evolution {
+  border-left-color: var(--doc-accent);
+}
+
+.record-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border-color);
+  margin-bottom: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.record-badges {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.badge-type {
+  background: var(--doc-primary);
+  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  border-radius: 99px;
+}
+
+.badge-type.evo {
+  background: var(--doc-accent);
+}
+
+.badge-locked {
+  background: var(--success-bg);
+  color: var(--success);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+  border-radius: 99px;
+}
+
+.record-section-block {
+  margin-bottom: 0.6rem;
+  font-size: 0.87rem;
+  white-space: pre-line;
+}
+
+.record-section-block strong {
+  color: var(--doc-primary);
+}
+
+.record-antecedentes-grid {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 0.7rem 0.9rem;
+  margin: 0.65rem 0;
+  font-size: 0.85rem;
+}
+
+.antecedentes-fieldset {
+  border: 1px solid var(--doc-accent);
+  background: #fffdf9;
+  border-radius: var(--radius-sm);
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.antecedentes-fieldset legend {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--doc-primary);
+  padding: 0 0.5rem;
+}
+
+.prev-reference-box {
+  background: #f1f5f9;
+  border: 1px dashed #94a3b8;
+  border-radius: var(--radius-sm);
+  padding: 0.9rem 1rem;
+  margin-bottom: 1rem;
+  font-size: 0.83rem;
+}
+
+.label-with-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.35rem;
+}
+
+.quick-snippets {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.snippet-chip {
+  background: var(--doc-primary-soft);
+  color: var(--doc-primary);
+  border: 1px solid transparent;
+  border-radius: 99px;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.73rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.snippet-chip:hover {
+  border-color: var(--doc-primary);
+}
+
+/* ==================== BUSCADOR AVANZADO ==================== */
+.search-grid-form {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.85rem 1.25rem;
+}
+
+.search-submit-cell {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ==================== GENERADOR DE DOCUMENTOS ==================== */
+.documents-workspace {
+  display: grid;
+  grid-template-columns: 390px 1fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.doc-controls-panel {
+  position: sticky;
+  top: 76px;
+}
+
+.dynamic-checks-box {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem;
+  margin-bottom: 0.95rem;
+}
+
+.dynamic-checks-box .checks-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: 0.45rem;
+  display: block;
+}
+
+.checks-list {
+  display: flex;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.checkbox-inline {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 500 !important;
+  font-size: 0.84rem !important;
+  cursor: pointer;
+  margin-bottom: 0 !important;
+}
+
+.checkbox-inline input {
+  width: auto;
+}
+
+.doc-action-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem;
+  margin-top: 0.5rem;
+}
+
+.doc-preview-panel {
+  background: #e2e8f0;
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  overflow: hidden;
+}
+
+.preview-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.85rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.preview-badge {
+  background: var(--doc-primary);
+  color: #fff;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.72rem;
+}
+
+.preview-scroll-stage {
+  overflow-x: auto;
+  display: flex;
+  justify-content: center;
+  padding-bottom: 0.5rem;
+}
+
+.docs-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.doc-history-item {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 0.8rem 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+/* ==================== CONFIGURACIÓN ==================== */
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem;
+}
+
+.settings-full-width {
+  grid-column: 1 / -1;
+}
+
+.palette-presets {
+  display: flex;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.palette-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid var(--border-color);
+  background: #fff;
+  padding: 0.35rem 0.65rem;
+  border-radius: 99px;
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+
+.palette-btn:hover {
+  border-color: var(--doc-primary);
+}
+
+.swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.color-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border: 1px solid #cbd5e1;
+  border-radius: var(--radius-sm);
+  padding: 0.35rem 0.65rem;
+}
+
+.color-input-wrap input[type="color"] {
+  width: 34px;
+  height: 30px;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  background: transparent;
+}
+
+.upload-preview-box {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  border: 1px dashed #cbd5e1;
+  border-radius: var(--radius-sm);
+  padding: 0.75rem;
+  background: var(--bg-subtle);
+}
+
+.logo-preview-thumb {
+  width: 72px;
+  height: 72px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.logo-preview-thumb img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.upload-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+/* ==================== MODALES Y TOASTS ==================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 100;
+}
+
+.modal-box {
+  width: 100%;
+  max-width: 560px;
+  background: #ffffff;
+  border-radius: var(--radius-md);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+}
+
+.modal-header {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-body {
+  padding: 1.25rem;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.55rem;
+  margin-top: 1rem;
+}
+
+.toast-container {
+  position: fixed;
+  bottom: 1.25rem;
+  right: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  z-index: 200;
+}
+
+.toast {
+  background: var(--doc-primary);
+  color: #fff;
+  padding: 0.75rem 1.1rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  box-shadow: var(--shadow-md);
+  animation: fadeInToast 0.2s ease;
+}
+
+@keyframes fadeInToast {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.empty-state {
+  text-align: center;
+  padding: 2.25rem 1rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+/* ==================== RESPONSIVE ==================== */
+.mobile-only {
+  display: none;
+}
+
+.sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  z-index: 35;
+}
+
+@media (max-width: 1180px) {
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .documents-workspace { grid-template-columns: 1fr; }
+  .doc-controls-panel { position: static; }
+}
+
+@media (max-width: 960px) {
+  .mobile-only { display: inline-flex; }
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .main-content { margin-left: 0; }
+  .dashboard-grid, .settings-grid, .search-grid-form { grid-template-columns: 1fr; }
+  .form-row.cols-3 { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  .views-container { padding: 1rem; }
+  .topbar { padding: 0.75rem 1rem; }
+  .kpi-grid { grid-template-columns: 1fr; }
+  .form-row.cols-2 { grid-template-columns: 1fr; }
+  .doc-action-buttons { grid-template-columns: 1fr; }
+}
+
+
+/* === PRINT DOCS === */
+/* ==================== HOJA EDITORIAL TAMAÑO CARTA ==================== */
+.medical-sheet {
+  width: 8.5in;
+  min-height: 11in;
+  background: #ffffff;
+  color: #1a202c;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 12px 35px rgba(15, 23, 42, 0.18);
+  font-family: var(--font-doc-body);
+  overflow: hidden;
+}
+
+/* Franja superior bicolor */
+.sheet-top-bar {
+  height: 14px;
+  background: var(--doc-primary);
+  border-bottom: 3.5px solid var(--doc-accent);
+  flex-shrink: 0;
+}
+
+/* Encabezado Editorial */
+.sheet-header {
+  padding: 24px 44px 12px;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  position: relative;
+  z-index: 2;
+}
+
+.sheet-logo-area {
+  width: 112px;
+  height: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sheet-logo-area img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.sheet-monogram-fallback {
+  width: 94px;
+  height: 94px;
+  border-radius: 50%;
+  border: 2.5px solid var(--doc-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-serif-title);
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--doc-primary);
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+}
+
+.sheet-doctor-block {
+  flex: 1;
+  text-align: center;
+}
+
+.sheet-doctor-name {
+  font-family: var(--font-serif-title);
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--doc-primary);
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+}
+
+.sheet-gold-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 6px auto 8px;
+  max-width: 440px;
+}
+
+.sheet-gold-divider .line {
+  flex: 1;
+  height: 1.5px;
+  background: var(--doc-accent);
+}
+
+.sheet-gold-divider .diamond {
+  width: 8px;
+  height: 8px;
+  background: var(--doc-accent);
+  transform: rotate(45deg);
+}
+
+.sheet-spec-1 {
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: #334155;
+  text-transform: uppercase;
+}
+
+.sheet-spec-2 {
+  font-size: 0.86rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: #475569;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+/* Separador con Píldora de Título */
+.sheet-pill-row {
+  padding: 6px 44px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+  z-index: 2;
+}
+
+.sheet-pill-row .pill-line {
+  flex: 1;
+  height: 1.5px;
+  background: var(--doc-accent);
+}
+
+.sheet-pill-title {
+  border: 1.6px solid var(--doc-accent);
+  border-radius: 999px;
+  padding: 5px 24px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--doc-primary);
+  text-transform: uppercase;
+  background: #ffffff;
+  white-space: nowrap;
+}
+
+/* Línea superior extra para Densitometría */
+.sheet-extra-rule {
+  margin: 0 44px 10px;
+  height: 1.5px;
+  background: var(--doc-accent);
+}
+
+/* Cuerpo de la Hoja + Marca de Agua */
+.sheet-body {
+  flex: 1;
+  padding: 6px 48px 24px;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+}
+
+.sheet-watermark {
+  position: absolute;
+  top: 52%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 390px;
+  height: 390px;
+  opacity: 0.08;
+  pointer-events: none;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sheet-watermark img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.sheet-watermark-text {
+  font-family: var(--font-serif-title);
+  font-size: 9rem;
+  font-weight: 700;
+  color: var(--doc-primary);
+}
+
+.sheet-content-layer {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Campos de Datos del Paciente */
+.sheet-meta-grid {
+  display: grid;
+  grid-template-columns: 1fr 220px;
+  gap: 12px 24px;
+  margin-bottom: 14px;
+  font-size: 0.92rem;
+}
+
+.sheet-field {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.sheet-field-label {
+  font-weight: 500;
+  color: #1e293b;
+  white-space: nowrap;
+}
+
+.sheet-field-value {
+  flex: 1;
+  border-bottom: 1px solid #cbd5e1;
+  min-height: 20px;
+  padding: 0 4px 2px;
+  color: #0f172a;
+  font-weight: 600;
+}
+
+/* Casillas de verificación (RMN, TAC, Densitometría) */
+.sheet-checks-row {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin: 4px 0 14px;
+  font-size: 0.92rem;
+  flex-wrap: wrap;
+}
+
+.sheet-check-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.sheet-checkbox-box {
+  width: 15px;
+  height: 15px;
+  border: 1.4px solid #334155;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--doc-primary);
+}
+
+.sheet-section-heading {
+  font-size: 0.93rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 4px 0 10px;
+}
+
+/* Texto clínico principal */
+.sheet-main-text {
+  flex: 1;
+  font-size: 0.94rem;
+  line-height: 1.65;
+  color: #1e293b;
+  white-space: pre-wrap;
+  padding-top: 4px;
+}
+
+/* Formato estructurado para Informe Médico (Estilo acápites claros) */
+.sheet-structured-report {
+  font-family: 'Merriweather', Georgia, serif;
+  font-size: 0.87rem;
+  line-height: 1.6;
+  color: #111827;
+}
+
+.sheet-report-date-right {
+  text-align: right;
+  font-size: 0.84rem;
+  color: #334155;
+  margin-bottom: 10px;
+}
+
+.sheet-report-block {
+  margin-bottom: 8px;
+}
+
+.sheet-report-block .block-title {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.sheet-report-block .block-body {
+  white-space: pre-wrap;
+  margin-top: 2px;
+}
+
+/* Firma y Sello */
+.sheet-signature-zone {
+  margin-top: 28px;
+  display: flex;
+  justify-content: flex-end;
+  padding-bottom: 6px;
+}
+
+.signature-block {
+  width: 230px;
+  text-align: center;
+}
+
+.signature-stamp-img {
+  max-height: 74px;
+  max-width: 200px;
+  object-fit: contain;
+  margin: 0 auto 4px;
+  display: block;
+}
+
+.signature-space {
+  height: 58px;
+}
+
+.signature-line {
+  border-top: 1.5px solid #1e293b;
+  padding-top: 5px;
+  font-size: 0.88rem;
+  color: #1e293b;
+}
+
+.signature-license {
+  font-size: 0.74rem;
+  color: #475569;
+  margin-top: 2px;
+}
+
+/* Pie de página bicolor */
+.sheet-footer {
+  background: var(--doc-primary);
+  border-top: 3.5px solid var(--doc-accent);
+  color: #ffffff;
+  padding: 12px 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  font-size: 0.85rem;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 2;
+}
+
+.sheet-footer-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sheet-footer-sep {
+  opacity: 0.45;
+}
+
+/* ==================== REGLAS DE IMPRESIÓN / PDF ==================== */
+@page {
+  size: letter portrait;
+  margin: 0;
+}
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body {
+    background: #ffffff !important;
+  }
+
+  .login-screen,
+  .sidebar,
+  .sidebar-overlay,
+  .topbar,
+  .no-print,
+  .modal-backdrop,
+  .toast-container,
+  #view-dashboard,
+  #view-patients,
+  #view-history-search,
+  #view-settings {
+    display: none !important;
+  }
+
+  .app-shell,
+  .main-content,
+  .views-container,
+  #view-documents,
+  .documents-workspace,
+  .doc-preview-panel,
+  .preview-scroll-stage,
+  .print-sheet-wrapper {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+
+  .medical-sheet {
+    width: 8.5in !important;
+    min-height: 11in !important;
+    height: auto !important;
+    box-shadow: none !important;
+    margin: 0 auto !important;
+    overflow: visible !important;
+  }
+
+  .sheet-signature-zone {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+}
+
+  </style>
+</head>
+<body>
+
+  <!-- ==================== PANTALLA DE ACCESO (LOGIN) ==================== -->
+  <section id="login-screen" class="login-screen">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="platform-badge" id="login-platform-logo">
+          <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="40" height="40" rx="10" fill="currentColor" fill-opacity="0.12"/>
+            <path d="M20 9V31M9 20H31" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="20" cy="20" r="14" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3"/>
+          </svg>
+        </div>
+        <div>
+          <h1 id="login-platform-name">CliniFlow</h1>
+          <p class="login-subtitle">Plataforma de Gestión Clínica y Papelería Médica</p>
+        </div>
+      </div>
+
+      <form id="login-form" class="login-form">
+        <div class="form-group">
+          <label for="login-email">Correo profesional del médico</label>
+          <input type="email" id="login-email" placeholder="ejemplo@gmail.com" required />
+        </div>
+        <div class="form-group">
+          <label for="login-password">Contraseña de acceso local</label>
+          <input type="password" id="login-password" placeholder="••••••••" value="demo1234" required />
+          <small class="help-text">Fase 1: Acceso local por perfil. En Fase 2 se enlazará con Google Sign-In y tu Google Drive.</small>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg">
+          Ingresar al Consultorio
+        </button>
+      </form>
+
+      <div class="login-divider"><span>o prueba rápida</span></div>
+      <button type="button" id="btn-demo-login" class="btn btn-outline btn-block">
+        Entrar con Perfil de Demostración
+      </button>
+
+      <div class="login-footer">
+        <p>Multi-especialidad • Historias Inmutables • Privacidad en tu propio Google Drive</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== APLICACIÓN PRINCIPAL ==================== -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Overlay móvil -->
+    <div id="sidebar-overlay" class="sidebar-overlay hidden"></div>
+
+    <!-- Menú Lateral (Sidebar) -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="clinic-logo-box" id="sidebar-logo-container">
+          <span class="logo-initials" id="sidebar-logo-initials">MD</span>
+        </div>
+        <div class="clinic-brand-info">
+          <strong id="sidebar-doctor-name">Dr. Médico</strong>
+          <span id="sidebar-doctor-specialty">Especialidad Médica</span>
+        </div>
+        <button id="btn-close-sidebar" class="icon-btn mobile-only" aria-label="Cerrar menú">&times;</button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon">🏠</span>
+          <span>Inicio y Agenda</span>
+        </button>
+        <button class="nav-item" data-view="patients">
+          <span class="nav-icon">👥</span>
+          <span>Pacientes e Historias</span>
+        </button>
+        <button class="nav-item" data-view="history-search">
+          <span class="nav-icon">🔍</span>
+          <span>Buscador Clínico</span>
+        </button>
+        <button class="nav-item" data-view="documents">
+          <span class="nav-icon">📄</span>
+          <span>Plantillas e Indicaciones</span>
+        </button>
+        <button class="nav-item" data-view="settings">
+          <span class="nav-icon">⚙️</span>
+          <span>Mi Perfil y Diseño</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="storage-card">
+          <div class="storage-header">
+            <span>Almacenamiento</span>
+            <span class="badge-local">Local / Drive Ready</span>
+          </div>
+          <p class="storage-meta" id="sidebar-storage-stats">0 pacientes • 0 historias</p>
+          <button id="btn-quick-backup" class="btn btn-sm btn-outline btn-block">⬇ Respaldar JSON</button>
+        </div>
+        <button id="btn-logout" class="nav-item nav-logout">
+          <span class="nav-icon">🚪</span>
+          <span>Cerrar Sesión</span>
+        </button>
+        <div class="powered-by" id="sidebar-powered-by">Impulsado por CliniFlow</div>
+      </div>
+    </aside>
+
+    <!-- Contenido Principal -->
+    <main class="main-content">
+      <!-- Barra Superior -->
+      <header class="topbar no-print">
+        <div class="topbar-left">
+          <button id="btn-toggle-sidebar" class="icon-btn mobile-only" aria-label="Abrir menú">☰</button>
+          <div>
+            <h2 id="topbar-title">Inicio y Agenda</h2>
+            <p id="topbar-date" class="topbar-date"></p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button id="btn-topbar-new-patient" class="btn btn-outline btn-sm">+ Nuevo Paciente</button>
+          <button id="btn-topbar-new-doc" class="btn btn-primary btn-sm">📄 Nueva Indicación</button>
+        </div>
+      </header>
+
+      <!-- VISTAS DINÁMICAS -->
+      <div class="views-container">
+
+        <!-- 1. VISTA DASHBOARD Y AGENDA -->
+        <section id="view-dashboard" class="view-section active">
+          <div class="welcome-banner">
+            <div>
+              <h3 id="dashboard-welcome">Bienvenido(a)</h3>
+              <p>Resumen de actividad clínica y agenda de consultas.</p>
+            </div>
+            <button class="btn btn-accent" id="btn-dash-new-appt">+ Agendar Cita</button>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card kpi-primary" data-goto="patients">
+              <div class="kpi-info">
+                <span class="kpi-label">PACIENTES REGISTRADOS</span>
+                <strong class="kpi-value" id="kpi-patients">0</strong>
+                <span class="kpi-link">Ver directorio →</span>
+              </div>
+              <div class="kpi-icon">👥</div>
+            </div>
+            <div class="kpi-card kpi-teal" data-goto="history-search">
+              <div class="kpi-info">
+                <span class="kpi-label">HISTORIAS Y EVOLUCIONES</span>
+                <strong class="kpi-value" id="kpi-records">0</strong>
+                <span class="kpi-link">Buscar registros →</span>
+              </div>
+              <div class="kpi-icon">📋</div>
+            </div>
+            <div class="kpi-card kpi-gold" data-goto="documents">
+              <div class="kpi-info">
+                <span class="kpi-label">DOCUMENTOS EMITIDOS</span>
+                <strong class="kpi-value" id="kpi-docs">0</strong>
+                <span class="kpi-link">Ir a plantillas →</span>
+              </div>
+              <div class="kpi-icon">📄</div>
+            </div>
+            <div class="kpi-card kpi-dark" id="kpi-today-card">
+              <div class="kpi-info">
+                <span class="kpi-label">CITAS PARA HOY</span>
+                <strong class="kpi-value" id="kpi-today-appts">0</strong>
+                <span class="kpi-link">Agenda activa</span>
+              </div>
+              <div class="kpi-icon">📅</div>
+            </div>
+          </div>
+
+          <div class="dashboard-grid">
+            <!-- Calendario Mensual -->
+            <div class="card">
+              <div class="card-header">
+                <h4 id="calendar-month-label">Calendario</h4>
+                <div class="btn-group">
+                  <button class="btn btn-sm btn-outline" id="btn-cal-prev">◀</button>
+                  <button class="btn btn-sm btn-outline" id="btn-cal-today">Hoy</button>
+                  <button class="btn btn-sm btn-outline" id="btn-cal-next">▶</button>
+                </div>
+              </div>
+              <div class="calendar-weekdays">
+                <div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div>
+              </div>
+              <div id="calendar-grid" class="calendar-grid"></div>
+            </div>
+
+            <!-- Panel de Citas del Día Seleccionado -->
+            <div class="card">
+              <div class="card-header">
+                <h4 id="selected-day-title">Citas del día</h4>
+                <button class="btn btn-sm btn-primary" id="btn-add-appt-selected">+ Cita</button>
+              </div>
+              <div id="day-appointments-list" class="appointments-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. VISTA PACIENTES Y EXPEDIENTE INDIVIDUAL -->
+        <section id="view-patients" class="view-section">
+          <!-- Subvista: Lista de pacientes -->
+          <div id="patients-list-panel">
+            <div class="card">
+              <div class="card-header wrap">
+                <div>
+                  <h4>Directorio de Pacientes</h4>
+                  <p class="card-subtitle">Selecciona un paciente para ver su línea de tiempo inmutable, crear hojas de evolución o emitir indicaciones.</p>
+                </div>
+                <div class="toolbar-inline">
+                  <input type="text" id="quick-patient-filter" class="input-search" placeholder="Filtrar por nombre o cédula..." />
+                  <button id="btn-open-new-patient" class="btn btn-primary">+ Registrar Paciente</button>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Paciente</th>
+                      <th>Cédula / ID</th>
+                      <th>Edad / Sexo</th>
+                      <th>Teléfono</th>
+                      <th>Consultas</th>
+                      <th>Última Visita</th>
+                      <th>Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="patients-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Subvista: Expediente Individual del Paciente -->
+          <div id="patient-chart-panel" class="hidden">
+            <div class="chart-topbar">
+              <button id="btn-back-to-patients" class="btn btn-outline btn-sm">← Volver al Directorio</button>
+              <div class="toolbar-inline">
+                <button id="btn-edit-patient-info" class="btn btn-outline btn-sm">✏️ Editar Datos</button>
+                <button id="btn-chart-new-doc" class="btn btn-outline btn-sm">📄 Emitir Indicación</button>
+                <button id="btn-new-initial-or-evo" class="btn btn-primary btn-sm">+ Nueva Historia / Evolución</button>
+              </div>
+            </div>
+
+            <!-- Cabecera del Expediente -->
+            <div class="patient-banner card">
+              <div class="patient-banner-main">
+                <div class="patient-avatar" id="chart-avatar">JP</div>
+                <div>
+                  <h3 id="chart-patient-name">Nombre del Paciente</h3>
+                  <div class="patient-meta-row" id="chart-patient-meta"></div>
+                </div>
+              </div>
+              <div id="chart-allergy-alert" class="allergy-alert hidden">
+                <strong>⚠️ ALERGIA REGISTRADA:</strong> <span id="chart-allergy-text"></span>
+              </div>
+            </div>
+
+            <!-- Tabs del Expediente -->
+            <div class="tabs-bar">
+              <button class="tab-btn active" data-chart-tab="timeline">📋 Historias y Evoluciones</button>
+              <button class="tab-btn" data-chart-tab="editor" id="tab-btn-editor">✍️ Redactar Consulta / Evolución</button>
+              <button class="tab-btn" data-chart-tab="patient-docs">📄 Indicaciones Emitidas</button>
+            </div>
+
+            <!-- Tab 1: Línea de tiempo inmutable -->
+            <div id="chart-tab-timeline" class="chart-tab-content active">
+              <div id="patient-timeline-list" class="timeline-list"></div>
+            </div>
+
+            <!-- Tab 2: Editor de Historia Inicial / Hoja de Evolución -->
+            <div id="chart-tab-editor" class="chart-tab-content">
+              <div class="card">
+                <div class="card-header wrap">
+                  <div>
+                    <h4 id="editor-record-heading">Nueva Historia Médica</h4>
+                    <p class="card-subtitle" id="editor-record-subheading">Los registros guardados quedan archivados de forma inmutable para preservar el historial clínico.</p>
+                  </div>
+                  <div class="toolbar-inline" id="evolution-inheritance-bar" style="display:none;">
+                    <button type="button" id="btn-clone-prev-full" class="btn btn-sm btn-accent">📋 Traer datos de consulta anterior para editar</button>
+                    <button type="button" id="btn-toggle-prev-ref" class="btn btn-sm btn-outline">👁️ Ver consulta anterior</button>
+                  </div>
+                </div>
+
+                <!-- Referencia colapsable de consulta anterior -->
+                <div id="prev-record-reference" class="prev-reference-box hidden"></div>
+
+                <form id="clinical-record-form" class="clinical-form">
+                  <div class="form-row cols-3">
+                    <div class="form-group">
+                      <label for="rec-type">Tipo de Registro</label>
+                      <select id="rec-type">
+                        <option value="Historia Inicial">Historia Inicial</option>
+                        <option value="Hoja de Evolución">Hoja de Evolución / Control</option>
+                        <option value="Nota de Procedimiento">Nota de Procedimiento / Quirúrgica</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label for="rec-date">Fecha de Consulta</label>
+                      <input type="date" id="rec-date" required />
+                    </div>
+                    <div class="form-group">
+                      <label for="rec-city">Ciudad</label>
+                      <input type="text" id="rec-city" placeholder="Ej. Santiago / Moca" />
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="rec-motive">Motivo de consulta:</label>
+                    <input type="text" id="rec-motive" placeholder="Ej. Dolor lumbar irradiado a miembro inferior derecho / Control postoperatorio..." required />
+                  </div>
+
+                  <div class="form-group">
+                    <label for="rec-illness">Enfermedad actual:</label>
+                    <textarea id="rec-illness" rows="3" placeholder="Se trata de paciente masculino/femenino de X años de edad, quien acude a consulta por presentar..."></textarea>
+                  </div>
+
+                  <!-- ACÁPITES DE ANTECEDENTES SEPARADOS -->
+                  <fieldset class="antecedentes-fieldset">
+                    <legend>Antecedentes (se heredan automáticamente en futuras evoluciones)</legend>
+                    <div class="form-group">
+                      <label for="rec-ant-pat">A. Patológicos:</label>
+                      <textarea id="rec-ant-pat" rows="2" placeholder="Negados."></textarea>
+                    </div>
+                    <div class="form-group">
+                      <label for="rec-ant-ale">A. Alérgicos:</label>
+                      <textarea id="rec-ant-ale" rows="2" placeholder="Negados."></textarea>
+                    </div>
+                    <div class="form-group">
+                      <label for="rec-ant-qui">A. Quirúrgicos:</label>
+                      <textarea id="rec-ant-qui" rows="2" placeholder="Negados."></textarea>
+                    </div>
+                  </fieldset>
+
+                  <div class="form-group">
+                    <div class="label-with-tools">
+                      <label for="rec-exam">Examen físico:</label>
+                      <div class="quick-snippets" id="exam-snippets-bar"></div>
+                    </div>
+                    <textarea id="rec-exam" rows="4" placeholder="Paciente orientado, afebril, eupneico, tolerando oxígeno ambiente..."></textarea>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="rec-diagnosis">Impresión Diagnóstica:</label>
+                    <textarea id="rec-diagnosis" rows="2" placeholder="Diagnóstico clínico presuntivo o definitivo..." required></textarea>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="rec-plan">Plan (Se indica):</label>
+                    <textarea id="rec-plan" rows="4" placeholder="- Estudios de imágenes...&#10;- Tratamiento farmacológico...&#10;- Conducta / seguimiento..."></textarea>
+                  </div>
+
+                  <div class="form-actions-bar">
+                    <button type="button" id="btn-cancel-record" class="btn btn-outline">Cancelar</button>
+                    <div class="toolbar-inline">
+                      <button type="submit" data-after="save" class="btn btn-primary">💾 Guardar en Expediente</button>
+                      <button type="submit" data-after="print" class="btn btn-accent">🖨️ Guardar e Imprimir Informe</button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <!-- Tab 3: Documentos e indicaciones emitidos al paciente -->
+            <div id="chart-tab-patient-docs" class="chart-tab-content">
+              <div class="card">
+                <div class="card-header">
+                  <h4>Historial de Indicaciones y Documentos Emitidos</h4>
+                  <button class="btn btn-sm btn-primary" id="btn-tab-new-doc">+ Emitir Nuevo Documento</button>
+                </div>
+                <div id="patient-docs-list" class="docs-history-list"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. VISTA BUSCADOR CLÍNICO AVANZADO (Estilo VIP Médicos) -->
+        <section id="view-history-search" class="view-section">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h4>Búsqueda Avanzada de Historias Médicas</h4>
+                <p class="card-subtitle">Filtra entre todos tus pacientes, historias iniciales y hojas de evolución.</p>
+              </div>
+              <button id="btn-clear-search" class="btn btn-sm btn-outline">Limpiar Filtros</button>
+            </div>
+            <form id="advanced-search-form" class="search-grid-form">
+              <div class="form-group">
+                <label>Paciente</label>
+                <input type="text" id="sf-name" placeholder="Nombre o apellido" />
+              </div>
+              <div class="form-group">
+                <label>Cédula / ID</label>
+                <input type="text" id="sf-id" placeholder="Número de documento" />
+              </div>
+              <div class="form-group">
+                <label>Fecha de inicio</label>
+                <input type="date" id="sf-date-from" />
+              </div>
+              <div class="form-group">
+                <label>Fecha fin</label>
+                <input type="date" id="sf-date-to" />
+              </div>
+              <div class="form-group">
+                <label>Edad mínima</label>
+                <input type="number" id="sf-age-min" min="0" max="120" placeholder="Ej. 18" />
+              </div>
+              <div class="form-group">
+                <label>Edad máxima</label>
+                <input type="number" id="sf-age-max" min="0" max="120" placeholder="Ej. 80" />
+              </div>
+              <div class="form-group">
+                <label>Patología / Diagnóstico</label>
+                <input type="text" id="sf-diagnosis" placeholder="Ej. Escoliosis, Hernia, HTA..." />
+              </div>
+              <div class="form-group">
+                <label>Palabra clave</label>
+                <input type="text" id="sf-keyword" placeholder="Buscar en todo el texto clínico" />
+              </div>
+              <div class="search-submit-cell">
+                <button type="submit" class="btn btn-primary">🔍 Filtrar Historias</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card" style="margin-top: 1.25rem;">
+            <div class="card-header">
+              <h4>Resultados (<span id="search-results-count">0</span>)</h4>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Tipo</th>
+                    <th>Paciente</th>
+                    <th>Edad</th>
+                    <th>Impresión Diagnóstica</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="search-results-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. VISTA PLANTILLAS E INDICACIONES (7 FORMATOS + INFORME MULTIPÁGINA) -->
+        <section id="view-documents" class="view-section">
+          <div class="documents-workspace">
+            <!-- Panel de controles izquierdo -->
+            <div class="doc-controls-panel card no-print">
+              <div class="card-header">
+                <h4>Generador de Papelería</h4>
+              </div>
+
+              <div class="form-group">
+                <label for="doc-type-select">Tipo de Plantilla</label>
+                <select id="doc-type-select">
+                  <option value="medicamentos">1. Indicación de Medicamentos</option>
+                  <option value="rayosx">2. Indicación de Rayos X</option>
+                  <option value="resonancia">3. Indicación de Resonancia Magnética</option>
+                  <option value="tomografia">4. Indicación de Tomografía</option>
+                  <option value="densitometria">5. Indicación de Densitometría Ósea</option>
+                  <option value="informe">6. Informe Médico</option>
+                  <option value="certificado">7. Certificado Médico</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="doc-patient-select">Vincular Paciente del Expediente</label>
+                <select id="doc-patient-select">
+                  <option value="">— Paciente libre (escribir manual) —</option>
+                </select>
+              </div>
+
+              <!-- Auto-llenar desde historia si es Informe Médico -->
+              <div id="doc-import-history-box" class="form-group hidden">
+                <label for="doc-history-select">Importar Historia / Evolución al Informe</label>
+                <select id="doc-history-select">
+                  <option value="">— Redacción libre —</option>
+                </select>
+              </div>
+
+              <div class="form-row cols-2">
+                <div class="form-group">
+                  <label for="doc-patient-name">Nombre del paciente</label>
+                  <input type="text" id="doc-patient-name" placeholder="Nombre completo" />
+                </div>
+                <div class="form-group">
+                  <label for="doc-date">Fecha</label>
+                  <input type="date" id="doc-date" />
+                </div>
+              </div>
+
+              <div class="form-row cols-2">
+                <div class="form-group" id="doc-field-diagnosis-wrap">
+                  <label for="doc-diagnosis">Diagnóstico</label>
+                  <input type="text" id="doc-diagnosis" placeholder="Diagnóstico clínico" />
+                </div>
+                <div class="form-group hidden" id="doc-field-id-wrap">
+                  <label for="doc-patient-id">Cédula / ID</label>
+                  <input type="text" id="doc-patient-id" placeholder="000-0000000-0" />
+                </div>
+                <div class="form-group">
+                  <label for="doc-age">Edad</label>
+                  <input type="text" id="doc-age" placeholder="Ej. 42 años" />
+                </div>
+              </div>
+
+              <!-- Casillas dinámicas para RMN / TAC / Densitometría -->
+              <div id="doc-dynamic-checks" class="dynamic-checks-box hidden"></div>
+
+              <div class="form-group">
+                <label for="doc-body-text" id="doc-body-label">Contenido / Indicaciones</label>
+                <textarea id="doc-body-text" rows="10" placeholder="Escribe las indicaciones aquí..."></textarea>
+              </div>
+
+              <div class="doc-action-buttons">
+                <button type="button" id="btn-save-doc-to-patient" class="btn btn-outline btn-block">💾 Guardar en Expediente</button>
+                <button type="button" id="btn-print-doc" class="btn btn-primary btn-block">🖨️ Imprimir / Guardar PDF</button>
+              </div>
+              <p class="help-text" style="margin-top:8px; text-align:center;">
+                Espacio reservado para firma y sello físico. En <em>Mi Perfil y Diseño</em> puedes activar sello digital opcional.
+              </p>
+            </div>
+
+            <!-- Vista Previa en Vivo tamaño Carta -->
+            <div class="doc-preview-panel">
+              <div class="preview-toolbar no-print">
+                <span>Vista Previa — Hoja Carta (8.5" × 11")</span>
+                <span class="preview-badge" id="preview-template-badge">INDICACIÓN DE MEDICAMENTOS</span>
+              </div>
+              <div class="preview-scroll-stage">
+                <div id="print-sheet-container" class="print-sheet-wrapper"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. VISTA CONFIGURACIÓN MARCA BLANCA -->
+        <section id="view-settings" class="view-section">
+          <form id="settings-form" class="settings-grid">
+            <!-- Datos Profesionales -->
+            <div class="card">
+              <div class="card-header">
+                <h4>Perfil Profesional del Médico</h4>
+              </div>
+              <div class="form-group">
+                <label for="set-doc-name">Nombre en encabezado de papelería</label>
+                <input type="text" id="set-doc-name" placeholder="Ej. DR. FAUSTO PANIAGUA" required />
+              </div>
+              <div class="form-group">
+                <label for="set-specialty-key">Área / Especialidad principal (adapta atajos clínicos)</label>
+                <select id="set-specialty-key"></select>
+              </div>
+              <div class="form-group">
+                <label for="set-spec-line1">Especialidad (Línea 1 en papelería)</label>
+                <input type="text" id="set-spec-line1" placeholder="Ej. TRAUMATOLOGÍA Y ORTOPEDIA" />
+              </div>
+              <div class="form-group">
+                <label for="set-spec-line2">Subespecialidad (Línea 2 en papelería)</label>
+                <input type="text" id="set-spec-line2" placeholder="Ej. CIRUGÍA DE COLUMNA" />
+              </div>
+              <div class="form-row cols-2">
+                <div class="form-group">
+                  <label for="set-city">Ciudad por defecto</label>
+                  <input type="text" id="set-city" placeholder="Ej. Santiago / Moca" />
+                </div>
+                <div class="form-group">
+                  <label for="set-license">Exequátur / Registro (opcional)</label>
+                  <input type="text" id="set-license" placeholder="Ej. Exeq. 0000-00" />
+                </div>
+              </div>
+              <div class="form-row cols-3">
+                <div class="form-group">
+                  <label for="set-phone">Teléfono</label>
+                  <input type="text" id="set-phone" placeholder="809-000-0000" />
+                </div>
+                <div class="form-group">
+                  <label for="set-email">Correo electrónico</label>
+                  <input type="email" id="set-email" placeholder="doctor@gmail.com" />
+                </div>
+                <div class="form-group">
+                  <label for="set-social">Instagram / Web</label>
+                  <input type="text" id="set-social" placeholder="@usuario" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Identidad Visual y Marca Blanca -->
+            <div class="card">
+              <div class="card-header">
+                <h4>Identidad Visual y Papelería</h4>
+              </div>
+
+              <div class="form-group">
+                <label>Paletas Profesionales Rápidas</label>
+                <div class="palette-presets" id="palette-presets"></div>
+              </div>
+
+              <div class="form-row cols-2">
+                <div class="form-group">
+                  <label for="set-color-primary">Color Primario (Franjas y títulos)</label>
+                  <div class="color-input-wrap">
+                    <input type="color" id="set-color-primary" value="#122b49" />
+                    <span id="hex-primary-label">#122b49</span>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="set-color-accent">Color de Acento (Líneas y detalles)</label>
+                  <div class="color-input-wrap">
+                    <input type="color" id="set-color-accent" value="#c5a059" />
+                    <span id="hex-accent-label">#c5a059</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Logotipo del Médico / Consultorio (PNG transparente recomendado)</label>
+                <div class="upload-preview-box">
+                  <div id="settings-logo-preview" class="logo-preview-thumb">Sin logo</div>
+                  <div class="upload-actions">
+                    <input type="file" id="set-logo-file" accept="image/*" />
+                    <button type="button" id="btn-remove-logo" class="btn btn-sm btn-outline">Quitar Logo</button>
+                  </div>
+                </div>
+                <small class="help-text">Se usa en el menú lateral, encabezado de tus 7 plantillas y marca de agua central.</small>
+              </div>
+
+              <div class="form-group">
+                <label class="checkbox-inline">
+                  <input type="checkbox" id="set-use-digital-stamp" />
+                  <span>Usar firma / sello digital en los PDF (desactívalo para firmar y sellar en papel)</span>
+                </label>
+                <div id="digital-stamp-uploader" class="upload-preview-box hidden" style="margin-top:8px;">
+                  <div id="settings-stamp-preview" class="logo-preview-thumb">Sin sello</div>
+                  <div class="upload-actions">
+                    <input type="file" id="set-stamp-file" accept="image/*" />
+                    <button type="button" id="btn-remove-stamp" class="btn btn-sm btn-outline">Quitar Sello</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-actions-bar" style="margin-top: 1.5rem;">
+                <button type="submit" class="btn btn-primary btn-block">💾 Guardar Perfil y Aplicar Diseño</button>
+              </div>
+            </div>
+
+            <!-- Respaldo y Google Drive -->
+            <div class="card settings-full-width">
+              <div class="card-header">
+                <h4>Respaldo de Datos y Preparación para Google Drive</h4>
+              </div>
+              <p class="card-subtitle" style="margin-bottom: 1rem;">
+                Toda tu información clínica se almacena localmente en este navegador con estructura compatible con carpetas de Google Drive. En la Fase 2 activaremos la sincronización automática con tu cuenta de Google.
+              </p>
+              <div class="toolbar-inline wrap">
+                <button type="button" id="btn-export-json" class="btn btn-primary">⬇ Exportar Respaldo Completo (.JSON)</button>
+                <label class="btn btn-outline" style="cursor:pointer;">
+                  ⬆ Importar Respaldo (.JSON)
+                  <input type="file" id="input-import-json" accept=".json" hidden />
+                </label>
+                <button type="button" id="btn-reset-demo" class="btn btn-outline" style="color:#b91c1c; border-color:#fca5a5;">
+                  ↺ Restaurar Datos de Demostración
+                </button>
+              </div>
+            </div>
+          </form>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== MODALES ==================== -->
+  <!-- Modal: Registrar / Editar Paciente -->
+  <div id="modal-patient" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h4 id="modal-patient-title">Registrar Nuevo Paciente</h4>
+        <button class="icon-btn" data-close-modal="modal-patient">&times;</button>
+      </div>
+      <form id="patient-form" class="modal-body">
+        <input type="hidden" id="pat-id-hidden" />
+        <div class="form-group">
+          <label for="pat-name">Nombre completo *</label>
+          <input type="text" id="pat-name" required placeholder="Ej. María Fernanda López" />
+        </div>
+        <div class="form-row cols-2">
+          <div class="form-group">
+            <label for="pat-cedula">Cédula / Documento de Identidad *</label>
+            <input type="text" id="pat-cedula" required placeholder="Ej. 001-1234567-8" />
+          </div>
+          <div class="form-group">
+            <label for="pat-dob">Fecha de Nacimiento *</label>
+            <input type="date" id="pat-dob" required />
+          </div>
+        </div>
+        <div class="form-row cols-2">
+          <div class="form-group">
+            <label for="pat-sex">Sexo</label>
+            <select id="pat-sex">
+              <option value="Femenino">Femenino</option>
+              <option value="Masculino">Masculino</option>
+              <option value="Otro">Otro</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="pat-phone">Teléfono / WhatsApp</label>
+            <input type="text" id="pat-phone" placeholder="Ej. 809-555-0192" />
+          </div>
+        </div>
+        <div class="form-row cols-2">
+          <div class="form-group">
+            <label for="pat-insurance">Seguro / ARS (opcional)</label>
+            <input type="text" id="pat-insurance" placeholder="Ej. Privado / Humano / SENASA" />
+          </div>
+          <div class="form-group">
+            <label for="pat-email">Correo (opcional)</label>
+            <input type="email" id="pat-email" placeholder="paciente@correo.com" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="modal-patient">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar Paciente</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Nueva Cita -->
+  <div id="modal-appointment" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h4>Agendar Cita en Calendario</h4>
+        <button class="icon-btn" data-close-modal="modal-appointment">&times;</button>
+      </div>
+      <form id="appointment-form" class="modal-body">
+        <div class="form-row cols-2">
+          <div class="form-group">
+            <label for="appt-date">Fecha *</label>
+            <input type="date" id="appt-date" required />
+          </div>
+          <div class="form-group">
+            <label for="appt-time">Hora *</label>
+            <input type="time" id="appt-time" value="09:00" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="appt-patient-select">Paciente registrado (opcional)</label>
+          <select id="appt-patient-select">
+            <option value="">— Escribir nombre manual —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="appt-patient-name">Nombre del paciente *</label>
+          <input type="text" id="appt-patient-name" required placeholder="Nombre completo" />
+        </div>
+        <div class="form-group">
+          <label for="appt-reason">Motivo / Tipo de cita</label>
+          <input type="text" id="appt-reason" placeholder="Ej. Primera consulta / Revisión de resonancia / Control" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="modal-appointment">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar Cita</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast de Notificaciones -->
+  <div id="toast-container" class="toast-container no-print"></div>
+
+  <!-- Código Unificado (1 solo archivo listo para GitHub Pages) -->
+  <script>
+// === CONFIG ===
+(function () {
+  window.CliniApp = window.CliniApp || {};
+
+  // =========================================================
+  // CONFIGURACIÓN COMERCIAL DE LA PLATAFORMA
+  // Cambia PLATFORM_NAME cuando elijas el nombre definitivo
+  // =========================================================
+  window.CliniApp.CONFIG = {
+    PLATFORM_NAME: "CliniFlow",
+    VERSION: "1.0.0-fase1",
+    STORAGE_KEY: "cliniflow_workspace_v1",
+
+    // Paletas profesionales para personalización rápida de cualquier médico
+    PALETTES: [
+      { name: "Azul Marino & Dorado", primary: "#122b49", accent: "#c5a059" },
+      { name: "Esmeralda & Plata", primary: "#064e3b", accent: "#64748b" },
+      { name: "Azul Clínico & Celeste", primary: "#0f3d6e", accent: "#0284c7" },
+      { name: "Borgoña & Dorado", primary: "#581c2c", accent: "#c5a059" },
+      { name: "Grafito & Turquesa", primary: "#1e293b", accent: "#0d9488" }
+    ],
+
+    // Especialidades y atajos rápidos opcionales de examen físico
+    SPECIALTIES: {
+      traumatologia: {
+        label: "Traumatología, Ortopedia y Cirugía de Columna",
+        line1: "TRAUMATOLOGÍA Y ORTOPEDIA",
+        line2: "CIRUGÍA DE COLUMNA",
+        snippets: [
+          {
+            label: "Estado general",
+            text: "Paciente orientado, afebril, eupneico, tolerando oxígeno ambiente."
+          },
+          {
+            label: "Columna lumbar",
+            text: "Columna lumbar: alineación conservada, dolor a la palpación paravertebral, Lasègue negativo bilateral, fuerza muscular 5/5 en miotomas L2-S1, sensibilidad conservada, ROT normorreflécticos."
+          },
+          {
+            label: "Columna cervical",
+            text: "Columna cervical: arcos de movilidad conservados, Spurling negativo, fuerza muscular 5/5 en miotomas C5-T1, sin signos de mielopatía (Hoffmann negativo)."
+          },
+          {
+            label: "Postoperatorio",
+            text: "Herida quirúrgica limpia, seca, bordes afrontados sin signos de infección ni dehiscencia. Estado neurovascular distal íntegro."
+          }
+        ]
+      },
+      general: {
+        label: "Medicina General / Familiar",
+        line1: "MEDICINA GENERAL",
+        line2: "CONSULTA MÉDICA INTEGRAL",
+        snippets: [
+          {
+            label: "Signos y general",
+            text: "Paciente consciente, orientado en tiempo, espacio y persona, afebril, normohidratado, eupneico."
+          },
+          {
+            label: "Cardiopulmonar",
+            text: "Tórax simétrico, ruidos respiratorios presentes sin agregados. Ruidos cardíacos rítmicos, normofonéticos, sin soplos."
+          },
+          {
+            label: "Abdomen",
+            text: "Abdomen blando, depresible, no doloroso a la palpación superficial ni profunda, ruidos hidroaéreos presentes."
+          }
+        ]
+      },
+      interna: {
+        label: "Medicina Interna",
+        line1: "MEDICINA INTERNA",
+        line2: "EVALUACIÓN CLÍNICA Y PREOPERATORIA",
+        snippets: [
+          { label: "General", text: "Paciente hemodinámicamente estable, afebril, hidratado, eupneico." },
+          { label: "Cardiopulmonar", text: "Campos pulmonares ventilados sin estertores. Corazón rítmico sin galope ni soplos." }
+        ]
+      },
+      pediatria: {
+        label: "Pediatría y Puericultura",
+        line1: "PEDIATRÍA Y PUERICULTURA",
+        line2: "ATENCIÓN INTEGRAL INFANTIL",
+        snippets: [
+          { label: "General pediátrico", text: "Paciente activo, reactivo, hidratado, afebril, buen estado general. Peso y talla acordes a edad." },
+          { label: "ORL / Pulmonar", text: "Orofaringe sin exudados, membranas timpánicas íntegras, murmullo vesicular conservado." }
+        ]
+      },
+      ginecologia: {
+        label: "Ginecología y Obstetricia",
+        line1: "GINECOLOGÍA Y OBSTETRICIA",
+        line2: "SALUD INTEGRAL DE LA MUJER",
+        snippets: [
+          { label: "General", text: "Paciente consciente, orientada, hemodinámicamente estable, mamas simétricas sin nódulos palpables." }
+        ]
+      },
+      cardiologia: {
+        label: "Cardiología",
+        line1: "CARDIOLOGÍA CLÍNICA",
+        line2: "EVALUACIÓN CARDIOVASCULAR",
+        snippets: [
+          { label: "Cardiovascular", text: "Ruidos cardíacos rítmicos, normofonéticos, sin soplos ni frote. Pulsos periféricos simétricos, sin edema en miembros inferiores." }
+        ]
+      },
+      cirugia: {
+        label: "Cirugía General",
+        line1: "CIRUGÍA GENERAL",
+        line2: "CIRUGÍA LAPAROSCÓPICA",
+        snippets: [
+          { label: "Abdomen quirúrgico", text: "Abdomen blando, depresible, sin signos de irritación peritoneal, Blumberg negativo." }
+        ]
+      },
+      otra: {
+        label: "Otra Especialidad Médica",
+        line1: "ESPECIALISTA MÉDICO",
+        line2: "",
+        snippets: [
+          { label: "Examen general", text: "Paciente consciente, orientado, afebril, en buenas condiciones generales." }
+        ]
+      }
+    }
+  };
+})();
+
+
+// === STORAGE ===
+(function () {
+  window.CliniApp = window.CliniApp || {};
+
+  function getTodayISO() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function createDefaultWorkspace(email) {
+    const today = getTodayISO();
+    return {
+      schemaVersion: "1.0",
+      accountEmail: email || "dr.fps23@gmail.com",
+      profile: {
+        doctorName: "DR. FAUSTO PANIAGUA",
+        specialtyKey: "traumatologia",
+        specLine1: "TRAUMATOLOGÍA Y ORTOPEDIA",
+        specLine2: "CIRUGÍA DE COLUMNA",
+        city: "Santiago de los Caballeros",
+        license: "",
+        phone: "809-481-2570",
+        email: email || "dr.fps23@gmail.com",
+        social: "@fausto_paniaguasev",
+        primaryColor: "#122b49",
+        accentColor: "#c5a059",
+        logoDataUrl: "",
+        useDigitalStamp: false,
+        stampDataUrl: ""
+      },
+      patients: [
+        {
+          id: "pat_demo_1",
+          name: "Mariangel Nazareth Gómez Tapias",
+          cedula: "32283782",
+          dob: "2007-05-14",
+          sex: "Femenino",
+          phone: "809-555-0148",
+          insurance: "Privado",
+          email: "",
+          createdAt: "2026-08-11T10:00:00.000Z",
+          records: [
+            {
+              id: "rec_demo_1",
+              type: "Historia Inicial",
+              date: "2026-08-11",
+              city: "Santiago de los Caballeros",
+              motive: "Deformidad Espinal",
+              illness: "Se trata de paciente femenino de 19 años, la cual es traída por sus familiares a consulta médica por presentar deformidad espinal y dolor lumbar que ha ido en aumento con el tiempo, razón por la cual es evaluada.",
+              antPatologicos: "Negados.",
+              antAlergicos: "Negados.",
+              antQuirurgicos: "Cirugía por mielomeningocele posterior al nacimiento, válvulas de derivación, liberación de cono medular y reducción de luxación de cadera.",
+              exam: "Paciente orientada, afebril, eupneica, tolerando oxígeno ambiente. Se observa deformidad espinal con pinzamiento costo-ilíaco izquierdo, cicatriz quirúrgica lumbar tratada al momento del nacimiento.",
+              diagnosis: "Escoliosis neuromuscular secundaria a mielomeningocele.",
+              plan: "- Estudios de imágenes tipo resonancia magnética de columna vertebral (cervical, torácica y lumbar).\n- Evaluación integral preoperatoria para corrección de deformidad vertebral y artrodesis posterior.",
+              locked: true,
+              createdAt: "2026-08-11T10:30:00.000Z"
+            }
+          ],
+          documents: [
+            {
+              id: "doc_demo_1",
+              type: "resonancia",
+              title: "INDICACIÓN DE RESONANCIA MAGNÉTICA",
+              date: "2026-08-11",
+              diagnosis: "Escoliosis neuromuscular",
+              checks: ["Simple"],
+              body: "Resonancia Magnética de columna vertebral completa (cervical, torácica y lumbar) simple para evaluación de canal medular y planificación quirúrgica.",
+              createdAt: "2026-08-11T10:35:00.000Z"
+            }
+          ]
+        },
+        {
+          id: "pat_demo_2",
+          name: "Carlos Eduardo Martínez Peña",
+          cedula: "031-0458921-4",
+          dob: "1981-03-22",
+          sex: "Masculino",
+          phone: "809-555-0299",
+          insurance: "ARS Humano",
+          email: "cmartinez@ejemplo.com",
+          createdAt: "2026-11-18T14:00:00.000Z",
+          records: [
+            {
+              id: "rec_demo_2",
+              type: "Historia Inicial",
+              date: "2026-11-18",
+              city: "Moca",
+              motive: "Lumbociatalgia derecha",
+              illness: "Paciente masculino de 45 años quien refiere dolor lumbar de 3 meses de evolución con irradiación a cara posterior del muslo y pierna derecha que empeora con la sedestación prolongada.",
+              antPatologicos: "Hipertensión arterial controlada con Losartán 50 mg/día.",
+              antAlergicos: "Alergia a Penicilina (rash cutáneo).",
+              antQuirurgicos: "Apendicectomía en 2012.",
+              exam: "Marcha antálgica. Dolor a la palpación lumbar baja L4-S1. Maniobra de Lasègue positiva derecha a 45°. Fuerza muscular 5/5 en ambos miembros inferiores.",
+              diagnosis: "Hernia discal lumbar L4-L5 derecha a descartar.",
+              plan: "- Indicación de Resonancia Magnética de columna lumbosacra simple.\n- Indicación de Radiografía AP y Lateral dinámica de columna lumbar.\n- Manejo analgésico y neuromodulador.\n- Reevaluación con resultados de imágenes.",
+              locked: true,
+              createdAt: "2026-11-18T14:20:00.000Z"
+            }
+          ],
+          documents: []
+        }
+      ],
+      appointments: [
+        {
+          id: "appt_demo_1",
+          date: today,
+          time: "09:30",
+          patientId: "pat_demo_2",
+          patientName: "Carlos Eduardo Martínez Peña",
+          reason: "Revisión de Resonancia Magnética Lumbar"
+        },
+        {
+          id: "appt_demo_2",
+          date: today,
+          time: "11:00",
+          patientId: "pat_demo_1",
+          patientName: "Mariangel Nazareth Gómez Tapias",
+          reason: "Control de planificación quirúrgica"
+        }
+      ]
+    };
+  }
+
+  window.CliniApp.Storage = {
+    getTodayISO,
+
+    load(email) {
+      const key = window.CliniApp.CONFIG.STORAGE_KEY;
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) {
+          const fresh = createDefaultWorkspace(email);
+          this.save(fresh);
+          return fresh;
+        }
+        const parsed = JSON.parse(raw);
+        if (!parsed.patients || !parsed.profile) {
+          throw new Error("Estructura inválida");
+        }
+        return parsed;
+      } catch (e) {
+        const fresh = createDefaultWorkspace(email);
+        this.save(fresh);
+        return fresh;
+      }
+    },
+
+    save(workspace) {
+      const key = window.CliniApp.CONFIG.STORAGE_KEY;
+      localStorage.setItem(key, JSON.stringify(workspace));
+    },
+
+    resetDemo(email) {
+      const fresh = createDefaultWorkspace(email);
+      this.save(fresh);
+      return fresh;
+    },
+
+    exportJSON(workspace) {
+      const blob = new Blob([JSON.stringify(workspace, null, 2)], {
+        type: "application/json"
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const safeDate = getTodayISO();
+      a.href = url;
+      a.download = `respaldo_clinico_${safeDate}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    },
+
+    importJSON(file, callback) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (!data.profile || !Array.isArray(data.patients)) {
+            callback(new Error("El archivo no corresponde a un respaldo válido de la plataforma."));
+            return;
+          }
+          this.save(data);
+          callback(null, data);
+        } catch (err) {
+          callback(new Error("Error al leer el archivo JSON."));
+        }
+      };
+      reader.readAsText(file);
+    }
+  };
+})();
+
+
+// === TEMPLATES ===
+(function () {
+  window.CliniApp = window.CliniApp || {};
+
+  const TEMPLATE_META = {
+    medicamentos: {
+      pillTitle: "INDICACIÓN DE MEDICAMENTOS",
+      secondField: "diagnosis",
+      bodyLabel: "Medicamentos e indicaciones (sin símbolo Rx)",
+      sectionHeading: "",
+      checks: null,
+      extraRule: false
+    },
+    rayosx: {
+      pillTitle: "INDICACIÓN DE RAYOS X",
+      secondField: "diagnosis",
+      bodyLabel: "Proyecciones y región solicitada",
+      sectionHeading: "Proyecciones y región solicitada:",
+      checks: null,
+      extraRule: false
+    },
+    resonancia: {
+      pillTitle: "INDICACIÓN DE RESONANCIA MAGNÉTICA",
+      secondField: "diagnosis",
+      bodyLabel: "Región anatómica e indicaciones",
+      sectionHeading: "Región anatómica e indicaciones:",
+      checks: {
+        label: "Contraste:",
+        options: ["Simple", "Con contraste"]
+      },
+      extraRule: false
+    },
+    tomografia: {
+      pillTitle: "INDICACIÓN DE TOMOGRAFÍA",
+      secondField: "diagnosis",
+      bodyLabel: "Región anatómica e indicaciones",
+      sectionHeading: "Región anatómica e indicaciones:",
+      checks: {
+        label: "Estudio:",
+        options: ["Simple", "Con contraste", "Reconstrucción 3D"]
+      },
+      extraRule: false
+    },
+    densitometria: {
+      pillTitle: "INDICACIÓN DE DENSITOMETRÍA ÓSEA",
+      secondField: "diagnosis",
+      bodyLabel: "Observaciones clínicas",
+      sectionHeading: "Observaciones clínicas:",
+      checks: {
+        label: "Región:",
+        options: ["Columna lumbar", "Cadera", "Cuerpo completo"]
+      },
+      extraRule: true
+    },
+    informe: {
+      pillTitle: "INFORME MÉDICO",
+      secondField: "cedula",
+      bodyLabel: "Cuerpo del Informe Médico",
+      sectionHeading: "",
+      checks: null,
+      extraRule: false
+    },
+    certificado: {
+      pillTitle: "CERTIFICADO MÉDICO",
+      secondField: "cedula",
+      bodyLabel: "Texto del Certificado / Constancia Médica",
+      sectionHeading: "",
+      checks: null,
+      extraRule: false
+    }
+  };
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function getInitials(name) {
+    const clean = (name || "MD").replace(/^DR\.?\s*|^DRA\.?\s*/i, "").trim();
+    const parts = clean.split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+    return clean.slice(0, 2).toUpperCase() || "MD";
+  }
+
+  function formatDateDisplay(isoDate) {
+    if (!isoDate) return "";
+    const parts = isoDate.split("-");
+    if (parts.length !== 3) return isoDate;
+    return `${parts[2]}/${parts[1]}/${parts[0]}`;
+  }
+
+  function formatLongSpanishDate(isoDate) {
+    if (!isoDate) return "";
+    const [y, m, d] = isoDate.split("-").map(Number);
+    const dateObj = new Date(y, m - 1, d);
+    const formatted = dateObj.toLocaleDateString("es-ES", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
+    return formatted.charAt(0).toUpperCase() + formatted.slice(1);
+  }
+
+  // Convierte una historia médica en texto estructurado listo para el Informe Médico
+  function buildReportTextFromRecord(record, profile) {
+    const city = record.city || profile.city || "";
+    const longDate = formatLongSpanishDate(record.date);
+    const headerLoc = city ? `${city}, ${longDate}` : longDate;
+
+    const lines = [];
+    if (headerLoc) lines.push(headerLoc, "");
+    if (record.type && record.type !== "Historia Inicial") {
+      lines.push(`[${record.type.toUpperCase()}]`, "");
+    }
+    lines.push(`Motivo de consulta:\n${record.motive || "—"}`);
+    lines.push(`\nEnfermedad actual:\n${record.illness || "—"}`);
+    lines.push(
+      `\nAntecedentes:\nA. Patológicos: ${record.antPatologicos || "Negados."}\nA. Alérgicos: ${record.antAlergicos || "Negados."}\nA. Quirúrgicos: ${record.antQuirurgicos || "Negados."}`
+    );
+    lines.push(`\nExamen físico:\n${record.exam || "—"}`);
+    lines.push(`\nImpresión Diagnóstica:\n${record.diagnosis || "—"}`);
+    lines.push(`\nPlan:\nSe indica:\n${record.plan || "—"}`);
+    return lines.join("\n");
+  }
+
+  function renderFooterItems(profile) {
+    const items = [];
+    if (profile.phone) {
+      items.push(`<span class="sheet-footer-item">📞 ${escapeHtml(profile.phone)}</span>`);
+    }
+    if (profile.email) {
+      items.push(`<span class="sheet-footer-item">✉️ ${escapeHtml(profile.email)}</span>`);
+    }
+    if (profile.social) {
+      items.push(`<span class="sheet-footer-item">📷 ${escapeHtml(profile.social)}</span>`);
+    }
+    if (!items.length) {
+      return `<span class="sheet-footer-item">${escapeHtml(profile.doctorName)}</span>`;
+    }
+    return items.join(`<span class="sheet-footer-sep">|</span>`);
+  }
+
+  function formatBodyWithBoldHeadings(text, isReport) {
+    const safe = escapeHtml(text || "");
+    if (!isReport) return safe;
+
+    // Resalta automáticamente los acápites clínicos estándar del Informe Médico
+    const headings = [
+      "Motivo de consulta:",
+      "Enfermedad actual:",
+      "Antecedentes:",
+      "A. Patológicos:",
+      "A. Alérgicos:",
+      "A. Quirúrgicos:",
+      "Examen físico:",
+      "Impresión Diagnóstica:",
+      "Plan:",
+      "Se indica:"
+    ];
+
+    let formatted = safe;
+    headings.forEach((h) => {
+      const regex = new RegExp(`(^|\\n)(${h.replace(".", "\\.")})`, "g");
+      formatted = formatted.replace(regex, `$1<strong>$2</strong>`);
+    });
+    return formatted;
+  }
+
+  function renderSheetHTML(docData, profile) {
+    const meta = TEMPLATE_META[docData.type] || TEMPLATE_META.medicamentos;
+    const initials = getInitials(profile.doctorName);
+    const logoHtml = profile.logoDataUrl
+      ? `<img src="${profile.logoDataUrl}" alt="Logo" />`
+      : `<div class="sheet-monogram-fallback">${escapeHtml(initials)}</div>`;
+
+    const watermarkHtml = profile.logoDataUrl
+      ? `<img src="${profile.logoDataUrl}" alt="" />`
+      : `<span class="sheet-watermark-text">${escapeHtml(initials)}</span>`;
+
+    const secondLabel = meta.secondField === "cedula" ? "Cédula / ID:" : "Diagnóstico:";
+    const secondValue = meta.secondField === "cedula" ? docData.patientId : docData.diagnosis;
+
+    let checksHtml = "";
+    if (meta.checks) {
+      const selected = Array.isArray(docData.checks) ? docData.checks : [];
+      const boxes = meta.checks.options
+        .map((opt) => {
+          const isChecked = selected.includes(opt);
+          return `
+            <span class="sheet-check-item">
+              <span class="sheet-checkbox-box">${isChecked ? "✓" : ""}</span>
+              <span>${escapeHtml(opt)}</span>
+            </span>`;
+        })
+        .join("");
+
+      checksHtml = `
+        <div class="sheet-checks-row">
+          <span>${escapeHtml(meta.checks.label)}</span>
+          ${boxes}
+        </div>`;
+    }
+
+    const sectionHeadingHtml = meta.sectionHeading
+      ? `<div class="sheet-section-heading">${escapeHtml(meta.sectionHeading)}</div>`
+      : "";
+
+    const signatureVisual =
+      profile.useDigitalStamp && profile.stampDataUrl
+        ? `<img class="signature-stamp-img" src="${profile.stampDataUrl}" alt="Firma y sello" />`
+        : `<div class="signature-space"></div>`;
+
+    const licenseHtml = profile.license
+      ? `<div class="signature-license">${escapeHtml(profile.license)}</div>`
+      : "";
+
+    const bodyFormatted = formatBodyWithBoldHeadings(docData.body, docData.type === "informe");
+
+    return `
+      <article class="medical-sheet">
+        <div class="sheet-top-bar"></div>
+
+        <header class="sheet-header">
+          <div class="sheet-logo-area">${logoHtml}</div>
+          <div class="sheet-doctor-block">
+            <div class="sheet-doctor-name">${escapeHtml(profile.doctorName || "DR. NOMBRE DEL MÉDICO")}</div>
+            <div class="sheet-gold-divider">
+              <span class="line"></span>
+              <span class="diamond"></span>
+              <span class="line"></span>
+            </div>
+            ${profile.specLine1 ? `<div class="sheet-spec-1">${escapeHtml(profile.specLine1)}</div>` : ""}
+            ${profile.specLine2 ? `<div class="sheet-spec-2">${escapeHtml(profile.specLine2)}</div>` : ""}
+          </div>
+        </header>
+
+        ${meta.extraRule ? `<div class="sheet-extra-rule"></div>` : ""}
+
+        <div class="sheet-pill-row">
+          <span class="pill-line"></span>
+          <span class="sheet-pill-title">${escapeHtml(meta.pillTitle)}</span>
+          <span class="pill-line"></span>
+        </div>
+
+        <div class="sheet-body">
+          <div class="sheet-watermark">${watermarkHtml}</div>
+          <div class="sheet-content-layer">
+            <div class="sheet-meta-grid">
+              <div class="sheet-field">
+                <span class="sheet-field-label">Nombre del paciente:</span>
+                <span class="sheet-field-value">${escapeHtml(docData.patientName)}</span>
+              </div>
+              <div class="sheet-field">
+                <span class="sheet-field-label">Fecha:</span>
+                <span class="sheet-field-value">${escapeHtml(formatDateDisplay(docData.date))}</span>
+              </div>
+              <div class="sheet-field">
+                <span class="sheet-field-label">${secondLabel}</span>
+                <span class="sheet-field-value">${escapeHtml(secondValue)}</span>
+              </div>
+              <div class="sheet-field">
+                <span class="sheet-field-label">Edad:</span>
+                <span class="sheet-field-value">${escapeHtml(docData.age)}</span>
+              </div>
+            </div>
+
+            ${checksHtml}
+            ${sectionHeadingHtml}
+
+            <div class="sheet-main-text ${docData.type === "informe" ? "sheet-structured-report" : ""}">${bodyFormatted}</div>
+
+            <div class="sheet-signature-zone">
+              <div class="signature-block">
+                ${signatureVisual}
+                <div class="signature-line">Firma y sello</div>
+                ${licenseHtml}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="sheet-footer">
+          ${renderFooterItems(profile)}
+        </footer>
+      </article>
+    `;
+  }
+
+  window.CliniApp.Templates = {
+    TEMPLATE_META,
+    getInitials,
+    formatDateDisplay,
+    formatLongSpanishDate,
+    buildReportTextFromRecord,
+    renderSheetHTML
+  };
+})();
+
+
+// === APP ===
+(function () {
+  const { CONFIG, Storage, Templates } = window.CliniApp;
+
+  // Estado en memoria
+  let workspace = null;
+  let activePatientId = null;
+  let calendarDate = new Date();
+  let selectedCalendarISO = Storage.getTodayISO();
+  let currentDocChecks = [];
+  let recordSubmitMode = "save";
+
+  // ==================== UTILIDADES ====================
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function calculateAge(dobISO) {
+    if (!dobISO) return "";
+    const today = new Date();
+    const dob = new Date(dobISO + "T00:00:00");
+    if (isNaN(dob.getTime())) return "";
+    let age = today.getFullYear() - dob.getFullYear();
+    const m = today.getMonth() - dob.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
+    return age >= 0 ? age : "";
+  }
+
+  function showToast(message) {
+    const container = $("toast-container");
+    const el = document.createElement("div");
+    el.className = "toast";
+    el.textContent = message;
+    container.appendChild(el);
+    setTimeout(() => el.remove(), 3200);
+  }
+
+  function applyBrandTheme() {
+    const p = workspace.profile;
+    const root = document.documentElement;
+    root.style.setProperty("--doc-primary", p.primaryColor || "#122b49");
+    root.style.setProperty("--doc-accent", p.accentColor || "#c5a059");
+
+    // Actualizar sidebar y nombres
+    $("sidebar-doctor-name").textContent = p.doctorName || "Consultorio Médico";
+    $("sidebar-doctor-specialty").textContent = p.specLine1 || "Especialidad Médica";
+    $("dashboard-welcome").textContent = `Bienvenido(a), ${p.doctorName || "Doctor"}`;
+    $("sidebar-powered-by").textContent = `Impulsado por ${CONFIG.PLATFORM_NAME}`;
+
+    const logoContainer = $("sidebar-logo-container");
+    if (p.logoDataUrl) {
+      logoContainer.innerHTML = `<img src="${p.logoDataUrl}" alt="Logo" />`;
+    } else {
+      logoContainer.innerHTML = `<span class="logo-initials">${escapeHtml(Templates.getInitials(p.doctorName))}</span>`;
+    }
+  }
+
+  function saveAndRefresh() {
+    Storage.save(workspace);
+    updateGlobalStats();
+  }
+
+  function updateGlobalStats() {
+    const totalPatients = workspace.patients.length;
+    const totalRecords = workspace.patients.reduce((acc, p) => acc + (p.records ? p.records.length : 0), 0);
+    const totalDocs = workspace.patients.reduce((acc, p) => acc + (p.documents ? p.documents.length : 0), 0);
+    const todayISO = Storage.getTodayISO();
+    const todayAppts = workspace.appointments.filter((a) => a.date === todayISO).length;
+
+    $("kpi-patients").textContent = totalPatients;
+    $("kpi-records").textContent = totalRecords;
+    $("kpi-docs").textContent = totalDocs;
+    $("kpi-today-appts").textContent = todayAppts;
+    $("sidebar-storage-stats").textContent = `${totalPatients} pacientes • ${totalRecords} historias`;
+  }
+
+  // ==================== NAVEGACIÓN ====================
+  const VIEW_TITLES = {
+    dashboard: "Inicio y Agenda",
+    patients: "Pacientes e Historias Clínicas",
+    "history-search": "Buscador Clínico Avanzado",
+    documents: "Plantillas e Indicaciones",
+    settings: "Mi Perfil y Diseño Marca Blanca"
+  };
+
+  function navigateTo(viewName) {
+    document.querySelectorAll(".view-section").forEach((s) => s.classList.remove("active"));
+    const target = $(`view-${viewName}`);
+    if (target) target.classList.add("active");
+
+    document.querySelectorAll(".nav-item[data-view]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.view === viewName);
+    });
+
+    $("topbar-title").textContent = VIEW_TITLES[viewName] || CONFIG.PLATFORM_NAME;
+    closeMobileSidebar();
+
+    if (viewName === "dashboard") {
+      renderCalendar();
+      renderDayAppointments();
+    } else if (viewName === "patients") {
+      if (!activePatientId) {
+        showPatientsList();
+      }
+      renderPatientsTable();
+    } else if (viewName === "history-search") {
+      runAdvancedSearch();
+    } else if (viewName === "documents") {
+      populateDocPatientDropdown();
+      renderDocumentPreview();
+    } else if (viewName === "settings") {
+      loadSettingsForm();
+    }
+  }
+
+  function closeMobileSidebar() {
+    $("sidebar").classList.remove("open");
+    $("sidebar-overlay").classList.add("hidden");
+  }
+
+  // ==================== DASHBOARD Y CALENDARIO ====================
+  function renderCalendar() {
+    const year = calendarDate.getFullYear();
+    const month = calendarDate.getMonth();
+    const monthName = calendarDate.toLocaleDateString("es-ES", { month: "long", year: "numeric" });
+    $("calendar-month-label").textContent = monthName.charAt(0).toUpperCase() + monthName.slice(1);
+
+    const firstDay = new Date(year, month, 1);
+    let startOffset = firstDay.getDay() - 1; // Lunes = 0
+    if (startOffset < 0) startOffset = 6;
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const todayISO = Storage.getTodayISO();
+
+    const grid = $("calendar-grid");
+    grid.innerHTML = "";
+
+    for (let i = 0; i < startOffset; i++) {
+      const empty = document.createElement("div");
+      empty.className = "cal-day empty";
+      grid.appendChild(empty);
+    }
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const iso = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      const count = workspace.appointments.filter((a) => a.date === iso).length;
+      const cell = document.createElement("div");
+      cell.className = "cal-day";
+      if (iso === todayISO) cell.classList.add("today");
+      if (iso === selectedCalendarISO) cell.classList.add("selected");
+
+      cell.innerHTML = `
+        <span class="cal-num">${d}</span>
+        ${count > 0 ? `<span class="cal-dot-count">${count} cita${count > 1 ? "s" : ""}</span>` : ""}
+      `;
+      cell.addEventListener("click", () => {
+        selectedCalendarISO = iso;
+        renderCalendar();
+        renderDayAppointments();
+      });
+      grid.appendChild(cell);
+    }
+  }
+
+  function renderDayAppointments() {
+    $("selected-day-title").textContent = `Citas — ${Templates.formatDateDisplay(selectedCalendarISO)}`;
+    const list = $("day-appointments-list");
+    const appts = workspace.appointments
+      .filter((a) => a.date === selectedCalendarISO)
+      .sort((a, b) => (a.time || "").localeCompare(b.time || ""));
+
+    if (!appts.length) {
+      list.innerHTML = `<div class="empty-state">No hay citas agendadas para este día.</div>`;
+      return;
+    }
+
+    list.innerHTML = appts
+      .map(
+        (a) => `
+      <div class="appt-item">
+        <div>
+          <div class="appt-time">🕒 ${escapeHtml(a.time || "Sin hora")}</div>
+          <div class="appt-name">${escapeHtml(a.patientName)}</div>
+          <div class="appt-reason">${escapeHtml(a.reason || "Consulta médica")}</div>
+        </div>
+        <div class="toolbar-inline">
+          ${
+            a.patientId
+              ? `<button class="btn btn-sm btn-primary" data-open-pat="${a.patientId}">Expediente</button>`
+              : ""
+          }
+          <button class="btn btn-sm btn-outline" data-del-appt="${a.id}" title="Eliminar cita">✕</button>
+        </div>
+      </div>
+    `
+      )
+      .join("");
+
+    list.querySelectorAll("[data-open-pat]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        openPatientChart(btn.dataset.openPat);
+        navigateTo("patients");
+      });
+    });
+
+    list.querySelectorAll("[data-del-appt]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        workspace.appointments = workspace.appointments.filter((x) => x.id !== btn.dataset.delAppt);
+        saveAndRefresh();
+        renderCalendar();
+        renderDayAppointments();
+        showToast("Cita eliminada de la agenda.");
+      });
+    });
+  }
+
+  // ==================== DIRECTORIO DE PACIENTES ====================
+  function showPatientsList() {
+    activePatientId = null;
+    $("patients-list-panel").classList.remove("hidden");
+    $("patient-chart-panel").classList.add("hidden");
+    renderPatientsTable();
+  }
+
+  function renderPatientsTable() {
+    const q = ($("quick-patient-filter").value || "").trim().toLowerCase();
+    const tbody = $("patients-table-body");
+    const filtered = workspace.patients.filter((p) => {
+      if (!q) return true;
+      return (
+        (p.name || "").toLowerCase().includes(q) ||
+        (p.cedula || "").toLowerCase().includes(q) ||
+        (p.phone || "").toLowerCase().includes(q)
+      );
+    });
+
+    if (!filtered.length) {
+      tbody.innerHTML = `<tr><td colspan="7" class="empty-state">No se encontraron pacientes. Haz clic en "+ Registrar Paciente" para iniciar.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtered
+      .map((p) => {
+        const age = calculateAge(p.dob);
+        const records = p.records || [];
+        const sortedRecs = [...records].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+        const lastDate = sortedRecs.length ? Templates.formatDateDisplay(sortedRecs[0].date) : "Sin consultas";
+        return `
+          <tr>
+            <td><strong>${escapeHtml(p.name)}</strong></td>
+            <td>${escapeHtml(p.cedula || "—")}</td>
+            <td>${age !== "" ? `${age} años` : "—"} / ${escapeHtml(p.sex || "—")}</td>
+            <td>${escapeHtml(p.phone || "—")}</td>
+            <td><span class="badge-local">${records.length} registro${records.length === 1 ? "" : "s"}</span></td>
+            <td>${lastDate}</td>
+            <td>
+              <div class="toolbar-inline">
+                <button class="btn btn-sm btn-primary" data-view-chart="${p.id}">Abrir Expediente</button>
+                <button class="btn btn-sm btn-outline" data-quick-evo="${p.id}">+ Evolución</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      })
+      .join("");
+
+    tbody.querySelectorAll("[data-view-chart]").forEach((btn) => {
+      btn.addEventListener("click", () => openPatientChart(btn.dataset.viewChart));
+    });
+
+    tbody.querySelectorAll("[data-quick-evo]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        openPatientChart(btn.dataset.quickEvo);
+        openNewRecordEditor();
+      });
+    });
+  }
+
+  // ==================== EXPEDIENTE INDIVIDUAL E HISTORIAS INMUTABLES ====================
+  function getActivePatient() {
+    return workspace.patients.find((p) => p.id === activePatientId) || null;
+  }
+
+  function getLatestRecord(patient) {
+    if (!patient || !patient.records || !patient.records.length) return null;
+    return [...patient.records].sort((a, b) => {
+      const cmp = (b.date || "").localeCompare(a.date || "");
+      if (cmp !== 0) return cmp;
+      return (b.createdAt || "").localeCompare(a.createdAt || "");
+    })[0];
+  }
+
+  function openPatientChart(patientId) {
+    activePatientId = patientId;
+    const pat = getActivePatient();
+    if (!pat) return;
+
+    $("patients-list-panel").classList.add("hidden");
+    $("patient-chart-panel").classList.remove("hidden");
+
+    const age = calculateAge(pat.dob);
+    $("chart-avatar").textContent = Templates.getInitials(pat.name);
+    $("chart-patient-name").textContent = pat.name;
+    $("chart-patient-meta").innerHTML = `
+      <span>🆔 <strong>Cédula:</strong> ${escapeHtml(pat.cedula || "—")}</span>
+      <span>🎂 <strong>Edad:</strong> ${age !== "" ? `${age} años` : "—"} (${Templates.formatDateDisplay(pat.dob)})</span>
+      <span>⚧ ${escapeHtml(pat.sex || "—")}</span>
+      <span>📞 ${escapeHtml(pat.phone || "—")}</span>
+      ${pat.insurance ? `<span>🏥 <strong>Seguro:</strong> ${escapeHtml(pat.insurance)}</span>` : ""}
+    `;
+
+    // Alerta automática de alergias según la última historia registrada
+    const latest = getLatestRecord(pat);
+    const allergyText = latest ? (latest.antAlergicos || "").trim() : "";
+    const isNegated = !allergyText || /^negad[oa]s?\.?$|^ningun[ao]\.?$|^no\.?$|^sin alergias\.?$/i.test(allergyText);
+    if (!isNegated) {
+      $("chart-allergy-alert").classList.remove("hidden");
+      $("chart-allergy-text").textContent = allergyText;
+    } else {
+      $("chart-allergy-alert").classList.add("hidden");
+    }
+
+    const hasRecords = pat.records && pat.records.length > 0;
+    $("btn-new-initial-or-evo").textContent = hasRecords
+      ? "+ Nueva Hoja de Evolución"
+      : "+ Nueva Historia Inicial";
+
+    switchChartTab("timeline");
+    renderPatientTimeline(pat);
+    renderPatientDocsHistory(pat);
+  }
+
+  function switchChartTab(tabName) {
+    document.querySelectorAll("[data-chart-tab]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.chartTab === tabName);
+    });
+    document.querySelectorAll(".chart-tab-content").forEach((el) => {
+      el.classList.toggle("active", el.id === `chart-tab-${tabName}`);
+    });
+  }
+
+  function renderPatientTimeline(pat) {
+    const container = $("patient-timeline-list");
+    const records = [...(pat.records || [])].sort((a, b) => {
+      const cmp = (b.date || "").localeCompare(a.date || "");
+      if (cmp !== 0) return cmp;
+      return (b.createdAt || "").localeCompare(a.createdAt || "");
+    });
+
+    if (!records.length) {
+      container.innerHTML = `
+        <div class="card empty-state">
+          <p style="margin-bottom: 1rem;">Este paciente aún no tiene historias clínicas registradas.</p>
+          <button class="btn btn-primary" id="btn-empty-first-history">+ Redactar Primera Historia Médica</button>
+        </div>
+      `;
+      $("btn-empty-first-history").addEventListener("click", openNewRecordEditor);
+      return;
+    }
+
+    container.innerHTML = records
+      .map((rec, index) => {
+        const num = records.length - index;
+        const isEvo = rec.type !== "Historia Inicial";
+        return `
+          <article class="record-card ${isEvo ? "is-evolution" : ""}">
+            <div class="record-card-header">
+              <div class="record-badges">
+                <span class="badge-type ${isEvo ? "evo" : ""}">#${num} • ${escapeHtml(rec.type)}</span>
+                <strong>${Templates.formatLongSpanishDate(rec.date)}</strong>
+                ${rec.city ? `<span style="color:var(--text-muted); font-size:0.82rem;">(${escapeHtml(rec.city)})</span>` : ""}
+                <span class="badge-locked">🔒 Archivada (Inmutable)</span>
+              </div>
+              <div class="toolbar-inline">
+                <button class="btn btn-sm btn-outline" data-print-record="${rec.id}">🖨️ Imprimir Informe Médico</button>
+                <button class="btn btn-sm btn-primary" data-evo-from="${rec.id}">+ Evolución basada en esta</button>
+              </div>
+            </div>
+
+            <div class="record-section-block"><strong>Motivo de consulta:</strong> ${escapeHtml(rec.motive)}</div>
+            <div class="record-section-block"><strong>Enfermedad actual:</strong>\n${escapeHtml(rec.illness)}</div>
+
+            <div class="record-antecedentes-grid">
+              <div><strong>A. Patológicos:</strong> ${escapeHtml(rec.antPatologicos || "Negados.")}</div>
+              <div><strong>A. Alérgicos:</strong> ${escapeHtml(rec.antAlergicos || "Negados.")}</div>
+              <div><strong>A. Quirúrgicos:</strong> ${escapeHtml(rec.antQuirurgicos || "Negados.")}</div>
+            </div>
+
+            <div class="record-section-block"><strong>Examen físico:</strong>\n${escapeHtml(rec.exam)}</div>
+            <div class="record-section-block"><strong>Impresión Diagnóstica:</strong>\n${escapeHtml(rec.diagnosis)}</div>
+            <div class="record-section-block"><strong>Plan (Se indica):</strong>\n${escapeHtml(rec.plan)}</div>
+          </article>
+        `;
+      })
+      .join("");
+
+    container.querySelectorAll("[data-print-record]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const rec = pat.records.find((r) => r.id === btn.dataset.printRecord);
+        if (rec) openRecordInDocumentGenerator(pat, rec, true);
+      });
+    });
+
+    container.querySelectorAll("[data-evo-from]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const rec = pat.records.find((r) => r.id === btn.dataset.evoFrom);
+        openNewRecordEditor(rec);
+      });
+    });
+  }
+
+  function renderSpecialtySnippets() {
+    const bar = $("exam-snippets-bar");
+    const specKey = workspace.profile.specialtyKey || "general";
+    const spec = CONFIG.SPECIALTIES[specKey] || CONFIG.SPECIALTIES.general;
+    bar.innerHTML = (spec.snippets || [])
+      .map(
+        (s, idx) =>
+          `<button type="button" class="snippet-chip" data-snippet-idx="${idx}">+ ${escapeHtml(s.label)}</button>`
+      )
+      .join("");
+
+    bar.querySelectorAll(".snippet-chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const snippet = spec.snippets[Number(btn.dataset.snippetIdx)];
+        const area = $("rec-exam");
+        area.value = area.value.trim() ? `${area.value.trim()}\n${snippet.text}` : snippet.text;
+        area.focus();
+      });
+    });
+  }
+
+  function openNewRecordEditor(baseRecord) {
+    const pat = getActivePatient();
+    if (!pat) return;
+
+    const prevRec = baseRecord || getLatestRecord(pat);
+    const isEvolution = Boolean(prevRec);
+
+    $("clinical-record-form").reset();
+    $("rec-date").value = Storage.getTodayISO();
+    $("rec-city").value = workspace.profile.city || "";
+    renderSpecialtySnippets();
+
+    if (isEvolution) {
+      $("editor-record-heading").textContent = "Nueva Hoja de Evolución / Seguimiento";
+      $("editor-record-subheading").textContent =
+        "Se heredan los Antecedentes e Impresión Diagnóstica previos. La historia anterior permanece intacta.";
+      $("rec-type").value = "Hoja de Evolución";
+
+      // Herencia automática de acápites permanentes + diagnóstico
+      $("rec-ant-pat").value = prevRec.antPatologicos || "Negados.";
+      $("rec-ant-ale").value = prevRec.antAlergicos || "Negados.";
+      $("rec-ant-qui").value = prevRec.antQuirurgicos || "Negados.";
+      $("rec-diagnosis").value = prevRec.diagnosis || "";
+      $("rec-motive").value = "Control / Evolución";
+
+      $("evolution-inheritance-bar").style.display = "flex";
+      $("prev-record-reference").classList.add("hidden");
+      $("prev-record-reference").innerHTML = `
+        <strong>Referencia de consulta anterior (${Templates.formatDateDisplay(prevRec.date)} — ${escapeHtml(prevRec.type)}):</strong>
+        <div style="margin-top:6px;"><strong>Motivo:</strong> ${escapeHtml(prevRec.motive)}</div>
+        <div><strong>Enfermedad actual:</strong> ${escapeHtml(prevRec.illness)}</div>
+        <div><strong>Examen físico:</strong> ${escapeHtml(prevRec.exam)}</div>
+        <div><strong>Diagnóstico:</strong> ${escapeHtml(prevRec.diagnosis)}</div>
+        <div><strong>Plan previo:</strong> ${escapeHtml(prevRec.plan)}</div>
+      `;
+
+      // Guardar referencia para clonado rápido a 1 clic
+      $("btn-clone-prev-full").onclick = () => {
+        $("rec-motive").value = prevRec.motive || "";
+        $("rec-illness").value = prevRec.illness || "";
+        $("rec-ant-pat").value = prevRec.antPatologicos || "Negados.";
+        $("rec-ant-ale").value = prevRec.antAlergicos || "Negados.";
+        $("rec-ant-qui").value = prevRec.antQuirurgicos || "Negados.";
+        $("rec-exam").value = prevRec.exam || "";
+        $("rec-diagnosis").value = prevRec.diagnosis || "";
+        $("rec-plan").value = prevRec.plan || "";
+        showToast("Datos anteriores cargados en la nueva hoja. Edita solo los cambios.");
+      };
+    } else {
+      $("editor-record-heading").textContent = "Nueva Historia Médica Inicial";
+      $("editor-record-subheading").textContent =
+        "Completa los acápites clínicos. Al guardar quedará archivada de forma inmutable.";
+      $("rec-type").value = "Historia Inicial";
+      $("rec-ant-pat").value = "Negados.";
+      $("rec-ant-ale").value = "Negados.";
+      $("rec-ant-qui").value = "Negados.";
+      $("evolution-inheritance-bar").style.display = "none";
+      $("prev-record-reference").classList.add("hidden");
+    }
+
+    switchChartTab("editor");
+  }
+
+  function renderPatientDocsHistory(pat) {
+    const container = $("patient-docs-list");
+    const docs = [...(pat.documents || [])].sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+
+    if (!docs.length) {
+      container.innerHTML = `<div class="empty-state">Aún no se han guardado indicaciones o certificados en este expediente.</div>`;
+      return;
+    }
+
+    container.innerHTML = docs
+      .map(
+        (d) => `
+      <div class="doc-history-item">
+        <div>
+          <strong>${escapeHtml(d.title)}</strong>
+          <div style="font-size:0.8rem; color:var(--text-muted);">
+            Fecha: ${Templates.formatDateDisplay(d.date)} ${d.diagnosis ? `• Dx: ${escapeHtml(d.diagnosis)}` : ""}
+          </div>
+          <div style="font-size:0.82rem; margin-top:4px; white-space:pre-line;">${escapeHtml((d.body || "").slice(0, 160))}${(d.body || "").length > 160 ? "..." : ""}</div>
+        </div>
+        <button class="btn btn-sm btn-outline" data-reopen-doc="${d.id}">🖨️ Abrir / Imprimir</button>
+      </div>
+    `
+      )
+      .join("");
+
+    container.querySelectorAll("[data-reopen-doc]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const doc = docs.find((x) => x.id === btn.dataset.reopenDoc);
+        if (!doc) return;
+        navigateTo("documents");
+        $("doc-type-select").value = doc.type;
+        onDocTypeChanged();
+        $("doc-patient-select").value = pat.id;
+        $("doc-patient-name").value = pat.name;
+        $("doc-patient-id").value = pat.cedula || "";
+        const age = calculateAge(pat.dob);
+        $("doc-age").value = age !== "" ? `${age} años` : "";
+        $("doc-date").value = doc.date;
+        $("doc-diagnosis").value = doc.diagnosis || "";
+        $("doc-body-text").value = doc.body || "";
+        currentDocChecks = Array.isArray(doc.checks) ? [...doc.checks] : [];
+        renderDynamicChecksUI();
+        renderDocumentPreview();
+      });
+    });
+  }
+
+  // ==================== BUSCADOR CLÍNICO AVANZADO ====================
+  function runAdvancedSearch() {
+    const fName = ($("sf-name").value || "").trim().toLowerCase();
+    const fId = ($("sf-id").value || "").trim().toLowerCase();
+    const fFrom = $("sf-date-from").value;
+    const fTo = $("sf-date-to").value;
+    const fAgeMin = $("sf-age-min").value !== "" ? Number($("sf-age-min").value) : null;
+    const fAgeMax = $("sf-age-max").value !== "" ? Number($("sf-age-max").value) : null;
+    const fDiag = ($("sf-diagnosis").value || "").trim().toLowerCase();
+    const fKey = ($("sf-keyword").value || "").trim().toLowerCase();
+
+    const rows = [];
+    workspace.patients.forEach((pat) => {
+      const age = calculateAge(pat.dob);
+      (pat.records || []).forEach((rec) => {
+        if (fName && !(pat.name || "").toLowerCase().includes(fName)) return;
+        if (fId && !(pat.cedula || "").toLowerCase().includes(fId)) return;
+        if (fFrom && rec.date < fFrom) return;
+        if (fTo && rec.date > fTo) return;
+        if (fAgeMin !== null && (age === "" || age < fAgeMin)) return;
+        if (fAgeMax !== null && (age === "" || age > fAgeMax)) return;
+        if (fDiag && !(rec.diagnosis || "").toLowerCase().includes(fDiag)) return;
+        if (fKey) {
+          const haystack = [
+            pat.name,
+            rec.motive,
+            rec.illness,
+            rec.antPatologicos,
+            rec.antAlergicos,
+            rec.antQuirurgicos,
+            rec.exam,
+            rec.diagnosis,
+            rec.plan
+          ]
+            .join(" ")
+            .toLowerCase();
+          if (!haystack.includes(fKey)) return;
+        }
+        rows.push({ pat, rec, age });
+      });
+    });
+
+    rows.sort((a, b) => (b.rec.date || "").localeCompare(a.rec.date || ""));
+    $("search-results-count").textContent = rows.length;
+    const tbody = $("search-results-body");
+
+    if (!rows.length) {
+      tbody.innerHTML = `<tr><td colspan="6" class="empty-state">No hay historias médicas que coincidan con los filtros aplicados.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = rows
+      .map(
+        ({ pat, rec, age }) => `
+      <tr>
+        <td>${Templates.formatDateDisplay(rec.date)}</td>
+        <td><span class="badge-type ${rec.type !== "Historia Inicial" ? "evo" : ""}">${escapeHtml(rec.type)}</span></td>
+        <td><strong>${escapeHtml(pat.name)}</strong><br><small style="color:var(--text-muted)">${escapeHtml(pat.cedula || "")}</small></td>
+        <td>${age !== "" ? `${age} años` : "—"}</td>
+        <td>${escapeHtml(rec.diagnosis || "—")}</td>
+        <td>
+          <div class="toolbar-inline">
+            <button class="btn btn-sm btn-primary" data-s-open="${pat.id}">Expediente</button>
+            <button class="btn btn-sm btn-outline" data-s-print="${pat.id}|${rec.id}">🖨️ Informe</button>
+          </div>
+        </td>
+      </tr>
+    `
+      )
+      .join("");
+
+    tbody.querySelectorAll("[data-s-open]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        openPatientChart(btn.dataset.sOpen);
+        navigateTo("patients");
+      });
+    });
+
+    tbody.querySelectorAll("[data-s-print]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const [pid, rid] = btn.dataset.sPrint.split("|");
+        const pat = workspace.patients.find((p) => p.id === pid);
+        const rec = pat && pat.records.find((r) => r.id === rid);
+        if (pat && rec) openRecordInDocumentGenerator(pat, rec, true);
+      });
+    });
+  }
+
+  // ==================== MOTOR DE PLANTILLAS E INDICACIONES ====================
+  function populateDocPatientDropdown() {
+    const sel = $("doc-patient-select");
+    const prevVal = sel.value;
+    sel.innerHTML = `<option value="">— Paciente libre (escribir manual) —</option>`;
+    workspace.patients.forEach((p) => {
+      const opt = document.createElement("option");
+      opt.value = p.id;
+      opt.textContent = `${p.name} (${p.cedula || "Sin ID"})`;
+      sel.appendChild(opt);
+    });
+    if (prevVal && workspace.patients.some((p) => p.id === prevVal)) {
+      sel.value = prevVal;
+    }
+    populateDocHistoryDropdown();
+  }
+
+  function populateDocHistoryDropdown() {
+    const type = $("doc-type-select").value;
+    const pid = $("doc-patient-select").value;
+    const box = $("doc-import-history-box");
+    const sel = $("doc-history-select");
+
+    if (type !== "informe" || !pid) {
+      box.classList.add("hidden");
+      return;
+    }
+
+    const pat = workspace.patients.find((p) => p.id === pid);
+    if (!pat || !pat.records || !pat.records.length) {
+      box.classList.add("hidden");
+      return;
+    }
+
+    box.classList.remove("hidden");
+    sel.innerHTML = `<option value="">— Selecciona una historia/evolución para auto-llenar —</option>`;
+    [...pat.records]
+      .sort((a, b) => (b.date || "").localeCompare(a.date || ""))
+      .forEach((r) => {
+        const opt = document.createElement("option");
+        opt.value = r.id;
+        opt.textContent = `${Templates.formatDateDisplay(r.date)} — ${r.type} (${(r.diagnosis || "").slice(0, 35)})`;
+        sel.appendChild(opt);
+      });
+  }
+
+  function onDocTypeChanged() {
+    const type = $("doc-type-select").value;
+    const meta = Templates.TEMPLATE_META[type];
+    $("preview-template-badge").textContent = meta.pillTitle;
+    $("doc-body-label").textContent = meta.bodyLabel;
+
+    if (meta.secondField === "cedula") {
+      $("doc-field-diagnosis-wrap").classList.add("hidden");
+      $("doc-field-id-wrap").classList.remove("hidden");
+    } else {
+      $("doc-field-diagnosis-wrap").classList.remove("hidden");
+      $("doc-field-id-wrap").classList.add("hidden");
+    }
+
+    currentDocChecks = [];
+    renderDynamicChecksUI();
+    populateDocHistoryDropdown();
+    renderDocumentPreview();
+  }
+
+  function renderDynamicChecksUI() {
+    const type = $("doc-type-select").value;
+    const meta = Templates.TEMPLATE_META[type];
+    const box = $("doc-dynamic-checks");
+
+    if (!meta.checks) {
+      box.classList.add("hidden");
+      box.innerHTML = "";
+      return;
+    }
+
+    box.classList.remove("hidden");
+    box.innerHTML = `
+      <span class="checks-title">${escapeHtml(meta.checks.label)}</span>
+      <div class="checks-list">
+        ${meta.checks.options
+          .map(
+            (opt) => `
+          <label class="checkbox-inline">
+            <input type="checkbox" value="${escapeHtml(opt)}" ${currentDocChecks.includes(opt) ? "checked" : ""} />
+            <span>${escapeHtml(opt)}</span>
+          </label>`
+          )
+          .join("")}
+      </div>
+    `;
+
+    box.querySelectorAll("input[type='checkbox']").forEach((chk) => {
+      chk.addEventListener("change", () => {
+        currentDocChecks = Array.from(box.querySelectorAll("input[type='checkbox']:checked")).map((c) => c.value);
+        renderDocumentPreview();
+      });
+    });
+  }
+
+  function getCurrentDocData() {
+    return {
+      type: $("doc-type-select").value,
+      patientName: $("doc-patient-name").value,
+      patientId: $("doc-patient-id").value,
+      date: $("doc-date").value || Storage.getTodayISO(),
+      diagnosis: $("doc-diagnosis").value,
+      age: $("doc-age").value,
+      checks: [...currentDocChecks],
+      body: $("doc-body-text").value
+    };
+  }
+
+  function renderDocumentPreview() {
+    const data = getCurrentDocData();
+    $("print-sheet-container").innerHTML = Templates.renderSheetHTML(data, workspace.profile);
+  }
+
+  function openRecordInDocumentGenerator(pat, rec, autoPrint) {
+    navigateTo("documents");
+    $("doc-type-select").value = "informe";
+    onDocTypeChanged();
+    $("doc-patient-select").value = pat.id;
+    populateDocHistoryDropdown();
+    $("doc-history-select").value = rec.id;
+
+    const age = calculateAge(pat.dob);
+    $("doc-patient-name").value = pat.name;
+    $("doc-patient-id").value = pat.cedula || "";
+    $("doc-age").value = age !== "" ? `${age} años` : "";
+    $("doc-date").value = rec.date || Storage.getTodayISO();
+    $("doc-diagnosis").value = rec.diagnosis || "";
+    $("doc-body-text").value = Templates.buildReportTextFromRecord(rec, workspace.profile);
+
+    renderDocumentPreview();
+    if (autoPrint) {
+      setTimeout(() => window.print(), 250);
+    }
+  }
+
+  // ==================== CONFIGURACIÓN MARCA BLANCA ====================
+  function loadSettingsForm() {
+    const p = workspace.profile;
+
+    // Llenar selector de especialidades
+    const specSel = $("set-specialty-key");
+    if (!specSel.options.length) {
+      Object.entries(CONFIG.SPECIALTIES).forEach(([key, val]) => {
+        const opt = document.createElement("option");
+        opt.value = key;
+        opt.textContent = val.label;
+        specSel.appendChild(opt);
+      });
+    }
+
+    $("set-doc-name").value = p.doctorName || "";
+    $("set-specialty-key").value = p.specialtyKey || "general";
+    $("set-spec-line1").value = p.specLine1 || "";
+    $("set-spec-line2").value = p.specLine2 || "";
+    $("set-city").value = p.city || "";
+    $("set-license").value = p.license || "";
+    $("set-phone").value = p.phone || "";
+    $("set-email").value = p.email || "";
+    $("set-social").value = p.social || "";
+    $("set-color-primary").value = p.primaryColor || "#122b49";
+    $("set-color-accent").value = p.accentColor || "#c5a059";
+    $("hex-primary-label").textContent = p.primaryColor || "#122b49";
+    $("hex-accent-label").textContent = p.accentColor || "#c5a059";
+
+    $("settings-logo-preview").innerHTML = p.logoDataUrl
+      ? `<img src="${p.logoDataUrl}" alt="Logo" />`
+      : "Sin logo";
+
+    $("set-use-digital-stamp").checked = Boolean(p.useDigitalStamp);
+    $("digital-stamp-uploader").classList.toggle("hidden", !p.useDigitalStamp);
+    $("settings-stamp-preview").innerHTML = p.stampDataUrl
+      ? `<img src="${p.stampDataUrl}" alt="Sello" />`
+      : "Sin sello";
+
+    // Paletas rápidas
+    const presetsEl = $("palette-presets");
+    presetsEl.innerHTML = CONFIG.PALETTES.map(
+      (pal, i) => `
+      <button type="button" class="palette-btn" data-pal-idx="${i}">
+        <span class="swatch" style="background:${pal.primary}"></span>
+        <span class="swatch" style="background:${pal.accent}"></span>
+        <span>${escapeHtml(pal.name)}</span>
+      </button>`
+    ).join("");
+
+    presetsEl.querySelectorAll(".palette-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const pal = CONFIG.PALETTES[Number(btn.dataset.palIdx)];
+        $("set-color-primary").value = pal.primary;
+        $("set-color-accent").value = pal.accent;
+        $("hex-primary-label").textContent = pal.primary;
+        $("hex-accent-label").textContent = pal.accent;
+      });
+    });
+  }
+
+  // ==================== MODALES ====================
+  function openModal(id) {
+    $(id).classList.remove("hidden");
+  }
+
+  function closeModal(id) {
+    $(id).classList.add("hidden");
+  }
+
+  function openPatientModal(existingPatient) {
+    $("patient-form").reset();
+    if (existingPatient) {
+      $("modal-patient-title").textContent = "Editar Datos del Paciente";
+      $("pat-id-hidden").value = existingPatient.id;
+      $("pat-name").value = existingPatient.name || "";
+      $("pat-cedula").value = existingPatient.cedula || "";
+      $("pat-dob").value = existingPatient.dob || "";
+      $("pat-sex").value = existingPatient.sex || "Femenino";
+      $("pat-phone").value = existingPatient.phone || "";
+      $("pat-insurance").value = existingPatient.insurance || "";
+      $("pat-email").value = existingPatient.email || "";
+    } else {
+      $("modal-patient-title").textContent = "Registrar Nuevo Paciente";
+      $("pat-id-hidden").value = "";
+    }
+    openModal("modal-patient");
+  }
+
+  function openAppointmentModal(defaultDate) {
+    $("appointment-form").reset();
+    $("appt-date").value = defaultDate || selectedCalendarISO || Storage.getTodayISO();
+    $("appt-time").value = "09:00";
+
+    const sel = $("appt-patient-select");
+    sel.innerHTML = `<option value="">— Escribir nombre manual —</option>`;
+    workspace.patients.forEach((p) => {
+      const opt = document.createElement("option");
+      opt.value = p.id;
+      opt.textContent = p.name;
+      sel.appendChild(opt);
+    });
+    openModal("modal-appointment");
+  }
+
+  // ==================== INICIALIZACIÓN Y EVENTOS ====================
+  function enterApp(email) {
+    workspace = Storage.load(email);
+    if (email && !workspace.accountEmail) {
+      workspace.accountEmail = email;
+      Storage.save(workspace);
+    }
+
+    $("login-screen").classList.add("hidden");
+    $("app-shell").classList.remove("hidden");
+
+    const nowText = new Date().toLocaleDateString("es-ES", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
+    $("topbar-date").textContent = nowText;
+    $("doc-date").value = Storage.getTodayISO();
+
+    applyBrandTheme();
+    updateGlobalStats();
+    navigateTo("dashboard");
+    showToast(`Sesión iniciada • ${workspace.profile.doctorName}`);
+  }
+
+  function bindEvents() {
+    // Nombre de plataforma en login
+    $("login-platform-name").textContent = CONFIG.PLATFORM_NAME;
+    document.title = `${CONFIG.PLATFORM_NAME} — Plataforma Médica Inteligente`;
+
+    // Login
+    $("login-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      enterApp($("login-email").value.trim());
+    });
+    $("btn-demo-login").addEventListener("click", () => enterApp("dr.fps23@gmail.com"));
+    $("btn-logout").addEventListener("click", () => {
+      $("app-shell").classList.add("hidden");
+      $("login-screen").classList.remove("hidden");
+    });
+
+    // Navegación Sidebar
+    document.querySelectorAll(".nav-item[data-view]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.dataset.view === "patients") activePatientId = null;
+        navigateTo(btn.dataset.view);
+      });
+    });
+
+    document.querySelectorAll(".kpi-card[data-goto]").forEach((card) => {
+      card.addEventListener("click", () => {
+        if (card.dataset.goto === "patients") activePatientId = null;
+        navigateTo(card.dataset.goto);
+      });
+    });
+
+    // Sidebar móvil
+    $("btn-toggle-sidebar").addEventListener("click", () => {
+      $("sidebar").classList.add("open");
+      $("sidebar-overlay").classList.remove("hidden");
+    });
+    $("btn-close-sidebar").addEventListener("click", closeMobileSidebar);
+    $("sidebar-overlay").addEventListener("click", closeMobileSidebar);
+
+    // Botones Topbar y Dashboard
+    $("btn-topbar-new-patient").addEventListener("click", () => openPatientModal(null));
+    $("btn-open-new-patient").addEventListener("click", () => openPatientModal(null));
+    $("btn-topbar-new-doc").addEventListener("click", () => navigateTo("documents"));
+    $("btn-dash-new-appt").addEventListener("click", () => openAppointmentModal(selectedCalendarISO));
+    $("btn-add-appt-selected").addEventListener("click", () => openAppointmentModal(selectedCalendarISO));
+
+    // Calendario
+    $("btn-cal-prev").addEventListener("click", () => {
+      calendarDate = new Date(calendarDate.getFullYear(), calendarDate.getMonth() - 1, 1);
+      renderCalendar();
+    });
+    $("btn-cal-next").addEventListener("click", () => {
+      calendarDate = new Date(calendarDate.getFullYear(), calendarDate.getMonth() + 1, 1);
+      renderCalendar();
+    });
+    $("btn-cal-today").addEventListener("click", () => {
+      calendarDate = new Date();
+      selectedCalendarISO = Storage.getTodayISO();
+      renderCalendar();
+      renderDayAppointments();
+    });
+
+    // Directorio y Expediente
+    $("quick-patient-filter").addEventListener("input", renderPatientsTable);
+    $("btn-back-to-patients").addEventListener("click", showPatientsList);
+    $("btn-edit-patient-info").addEventListener("click", () => {
+      const pat = getActivePatient();
+      if (pat) openPatientModal(pat);
+    });
+    $("btn-new-initial-or-evo").addEventListener("click", () => openNewRecordEditor());
+
+    const openDocForActivePatient = () => {
+      const pat = getActivePatient();
+      if (!pat) return;
+      navigateTo("documents");
+      $("doc-patient-select").value = pat.id;
+      $("doc-patient-select").dispatchEvent(new Event("change"));
+    };
+    $("btn-chart-new-doc").addEventListener("click", openDocForActivePatient);
+    $("btn-tab-new-doc").addEventListener("click", openDocForActivePatient);
+
+    document.querySelectorAll("[data-chart-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.dataset.chartTab === "editor") {
+          openNewRecordEditor();
+        } else {
+          switchChartTab(btn.dataset.chartTab);
+        }
+      });
+    });
+
+    $("btn-toggle-prev-ref").addEventListener("click", () => {
+      $("prev-record-reference").classList.toggle("hidden");
+    });
+
+    $("btn-cancel-record").addEventListener("click", () => switchChartTab("timeline"));
+
+    document.querySelectorAll("#clinical-record-form button[type='submit']").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        recordSubmitMode = btn.dataset.after || "save";
+      });
+    });
+
+    // Guardar Historia / Hoja de Evolución Inmutable
+    $("clinical-record-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const pat = getActivePatient();
+      if (!pat) return;
+
+      const newRecord = {
+        id: "rec_" + Date.now(),
+        type: $("rec-type").value,
+        date: $("rec-date").value || Storage.getTodayISO(),
+        city: $("rec-city").value.trim(),
+        motive: $("rec-motive").value.trim(),
+        illness: $("rec-illness").value.trim(),
+        antPatologicos: $("rec-ant-pat").value.trim() || "Negados.",
+        antAlergicos: $("rec-ant-ale").value.trim() || "Negados.",
+        antQuirurgicos: $("rec-ant-qui").value.trim() || "Negados.",
+        exam: $("rec-exam").value.trim(),
+        diagnosis: $("rec-diagnosis").value.trim(),
+        plan: $("rec-plan").value.trim(),
+        locked: true,
+        createdAt: new Date().toISOString()
+      };
+
+      pat.records = pat.records || [];
+      pat.records.push(newRecord);
+      saveAndRefresh();
+      openPatientChart(pat.id);
+      showToast(`${newRecord.type} archivada de forma inmutable en el expediente.`);
+
+      if (recordSubmitMode === "print") {
+        openRecordInDocumentGenerator(pat, newRecord, true);
+      }
+    });
+
+    // Buscador Avanzado
+    $("advanced-search-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      runAdvancedSearch();
+    });
+    $("btn-clear-search").addEventListener("click", () => {
+      $("advanced-search-form").reset();
+      runAdvancedSearch();
+    });
+
+    // Generador de Documentos (7 plantillas)
+    $("doc-type-select").addEventListener("change", onDocTypeChanged);
+
+    $("doc-patient-select").addEventListener("change", () => {
+      const pid = $("doc-patient-select").value;
+      const pat = workspace.patients.find((p) => p.id === pid);
+      if (pat) {
+        const age = calculateAge(pat.dob);
+        const latest = getLatestRecord(pat);
+        $("doc-patient-name").value = pat.name;
+        $("doc-patient-id").value = pat.cedula || "";
+        $("doc-age").value = age !== "" ? `${age} años` : "";
+        if (latest && latest.diagnosis) {
+          $("doc-diagnosis").value = latest.diagnosis;
+        }
+      }
+      populateDocHistoryDropdown();
+      renderDocumentPreview();
+    });
+
+    $("doc-history-select").addEventListener("change", () => {
+      const pid = $("doc-patient-select").value;
+      const rid = $("doc-history-select").value;
+      const pat = workspace.patients.find((p) => p.id === pid);
+      const rec = pat && pat.records.find((r) => r.id === rid);
+      if (rec) {
+        $("doc-date").value = rec.date || Storage.getTodayISO();
+        $("doc-diagnosis").value = rec.diagnosis || "";
+        $("doc-body-text").value = Templates.buildReportTextFromRecord(rec, workspace.profile);
+        renderDocumentPreview();
+      }
+    });
+
+    ["doc-patient-name", "doc-patient-id", "doc-date", "doc-diagnosis", "doc-age", "doc-body-text"].forEach((id) => {
+      $(id).addEventListener("input", renderDocumentPreview);
+    });
+
+    $("btn-print-doc").addEventListener("click", () => {
+      renderDocumentPreview();
+      window.print();
+    });
+
+    $("btn-save-doc-to-patient").addEventListener("click", () => {
+      const pid = $("doc-patient-select").value;
+      const pat = workspace.patients.find((p) => p.id === pid);
+      if (!pat) {
+        showToast("Selecciona primero un paciente vinculado para archivar el documento en su expediente.");
+        return;
+      }
+      const data = getCurrentDocData();
+      const meta = Templates.TEMPLATE_META[data.type];
+      pat.documents = pat.documents || [];
+      pat.documents.push({
+        id: "doc_" + Date.now(),
+        type: data.type,
+        title: meta.pillTitle,
+        date: data.date,
+        diagnosis: data.diagnosis,
+        checks: data.checks,
+        body: data.body,
+        createdAt: new Date().toISOString()
+      });
+      saveAndRefresh();
+      showToast(`"${meta.pillTitle}" archivado en el expediente de ${pat.name}.`);
+    });
+
+    // Configuración Marca Blanca
+    $("set-color-primary").addEventListener("input", (e) => {
+      $("hex-primary-label").textContent = e.target.value;
+    });
+    $("set-color-accent").addEventListener("input", (e) => {
+      $("hex-accent-label").textContent = e.target.value;
+    });
+
+    $("set-specialty-key").addEventListener("change", (e) => {
+      const spec = CONFIG.SPECIALTIES[e.target.value];
+      if (spec) {
+        if (!$("set-spec-line1").value.trim()) $("set-spec-line1").value = spec.line1;
+        if (!$("set-spec-line2").value.trim()) $("set-spec-line2").value = spec.line2;
+      }
+    });
+
+    $("set-logo-file").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        workspace.profile.logoDataUrl = ev.target.result;
+        $("settings-logo-preview").innerHTML = `<img src="${ev.target.result}" alt="Logo" />`;
+        applyBrandTheme();
+        saveAndRefresh();
+        showToast("Logotipo cargado y aplicado.");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    $("btn-remove-logo").addEventListener("click", () => {
+      workspace.profile.logoDataUrl = "";
+      $("set-logo-file").value = "";
+      $("settings-logo-preview").textContent = "Sin logo";
+      applyBrandTheme();
+      saveAndRefresh();
+      showToast("Logotipo removido.");
+    });
+
+    $("set-use-digital-stamp").addEventListener("change", (e) => {
+      $("digital-stamp-uploader").classList.toggle("hidden", !e.target.checked);
+    });
+
+    $("set-stamp-file").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        workspace.profile.stampDataUrl = ev.target.result;
+        $("settings-stamp-preview").innerHTML = `<img src="${ev.target.result}" alt="Sello" />`;
+        saveAndRefresh();
+        showToast("Firma/sello digital cargado.");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    $("btn-remove-stamp").addEventListener("click", () => {
+      workspace.profile.stampDataUrl = "";
+      $("set-stamp-file").value = "";
+      $("settings-stamp-preview").textContent = "Sin sello";
+      saveAndRefresh();
+    });
+
+    $("settings-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      Object.assign(workspace.profile, {
+        doctorName: $("set-doc-name").value.trim(),
+        specialtyKey: $("set-specialty-key").value,
+        specLine1: $("set-spec-line1").value.trim(),
+        specLine2: $("set-spec-line2").value.trim(),
+        city: $("set-city").value.trim(),
+        license: $("set-license").value.trim(),
+        phone: $("set-phone").value.trim(),
+        email: $("set-email").value.trim(),
+        social: $("set-social").value.trim(),
+        primaryColor: $("set-color-primary").value,
+        accentColor: $("set-color-accent").value,
+        useDigitalStamp: $("set-use-digital-stamp").checked
+      });
+      applyBrandTheme();
+      saveAndRefresh();
+      showToast("Perfil profesional y diseño guardados correctamente.");
+    });
+
+    // Respaldos JSON
+    const doExport = () => {
+      Storage.exportJSON(workspace);
+      showToast("Respaldo JSON descargado.");
+    };
+    $("btn-quick-backup").addEventListener("click", doExport);
+    $("btn-export-json").addEventListener("click", doExport);
+
+    $("input-import-json").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      Storage.importJSON(file, (err, data) => {
+        if (err) {
+          showToast(err.message);
+          return;
+        }
+        workspace = data;
+        applyBrandTheme();
+        updateGlobalStats();
+        navigateTo("dashboard");
+        showToast("Respaldo importado con éxito.");
+      });
+      e.target.value = "";
+    });
+
+    $("btn-reset-demo").addEventListener("click", () => {
+      if (!confirm("¿Seguro que deseas restaurar los datos de demostración? Se perderán los cambios locales no exportados.")) return;
+      workspace = Storage.resetDemo(workspace.accountEmail);
+      applyBrandTheme();
+      updateGlobalStats();
+      loadSettingsForm();
+      showToast("Datos de demostración restaurados.");
+    });
+
+    // Formularios Modales
+    document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+      btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
+    });
+
+    $("patient-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const existingId = $("pat-id-hidden").value;
+      const payload = {
+        name: $("pat-name").value.trim(),
+        cedula: $("pat-cedula").value.trim(),
+        dob: $("pat-dob").value,
+        sex: $("pat-sex").value,
+        phone: $("pat-phone").value.trim(),
+        insurance: $("pat-insurance").value.trim(),
+        email: $("pat-email").value.trim()
+      };
+
+      if (existingId) {
+        const pat = workspace.patients.find((p) => p.id === existingId);
+        if (pat) Object.assign(pat, payload);
+        saveAndRefresh();
+        closeModal("modal-patient");
+        if (activePatientId === existingId) openPatientChart(existingId);
+        renderPatientsTable();
+        showToast("Datos del paciente actualizados.");
+      } else {
+        const newPat = {
+          id: "pat_" + Date.now(),
+          ...payload,
+          createdAt: new Date().toISOString(),
+          records: [],
+          documents: []
+        };
+        workspace.patients.unshift(newPat);
+        saveAndRefresh();
+        closeModal("modal-patient");
+        navigateTo("patients");
+        openPatientChart(newPat.id);
+        openNewRecordEditor();
+        showToast("Paciente registrado. Listo para redactar su primera historia.");
+      }
+    });
+
+    $("appt-patient-select").addEventListener("change", (e) => {
+      const pat = workspace.patients.find((p) => p.id === e.target.value);
+      if (pat) $("appt-patient-name").value = pat.name;
+    });
+
+    $("appointment-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const newAppt = {
+        id: "appt_" + Date.now(),
+        date: $("appt-date").value,
+        time: $("appt-time").value,
+        patientId: $("appt-patient-select").value || "",
+        patientName: $("appt-patient-name").value.trim(),
+        reason: $("appt-reason").value.trim()
+      };
+      workspace.appointments.push(newAppt);
+      selectedCalendarISO = newAppt.date;
+      saveAndRefresh();
+      closeModal("modal-appointment");
+      renderCalendar();
+      renderDayAppointments();
+      showToast("Cita agendada correctamente.");
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", bindEvents);
+})();
+
+  </script>
+</body>
+</html>
