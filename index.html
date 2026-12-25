@@ -2,22 +2,27 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CliniFlow — Plataforma Médica Inteligente</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#122b49" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MedDesk" />
+  <title>MedDesk — Plataforma Médica en la Nube</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23122b49'/%3E%3Cpath d='M32 16v32M16 32h32' stroke='%23c5a059' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@300;400;500;600;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+  <!-- Google Identity Services (OAuth 2.0 para Google Sign-In y Google Drive) -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
-/* === THEME === */
+/* ==================== THEME & VARIABLES ==================== */
 :root {
-  /* Colores dinámicos personalizables por cada médico */
   --doc-primary: #122b49;
   --doc-primary-dark: #0a1b30;
   --doc-primary-soft: rgba(18, 43, 73, 0.08);
   --doc-accent: #c5a059;
-  --doc-accent-soft: rgba(197, 160, 89, 0.14);
+  --doc-accent-soft: rgba(197, 160, 89, 0.15);
 
-  /* Superficies e interfaz limpia */
   --bg-app: #f3f6fa;
   --bg-card: #ffffff;
   --bg-subtle: #f8fafc;
@@ -28,13 +33,13 @@
   --danger-bg: #fef2f2;
   --success: #059669;
   --success-bg: #ecfdf5;
+  --warning: #b45309;
+  --warning-bg: #fffbeb;
 
-  /* Tipografías */
   --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-serif-title: 'Cinzel', Georgia, 'Times New Roman', serif;
   --font-doc-body: 'Inter', 'Segoe UI', Arial, sans-serif;
 
-  /* Radios y sombras */
   --radius-sm: 6px;
   --radius-md: 12px;
   --radius-lg: 16px;
@@ -42,8 +47,7 @@
   --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
 }
 
-
-/* === MAIN === */
+/* ==================== RESET & BASE ==================== */
 * {
   box-sizing: border-box;
   margin: 0;
@@ -62,50 +66,126 @@ body {
   display: none !important;
 }
 
-/* ==================== LOGIN ==================== */
+/* ==================== LOGIN SCREEN ==================== */
 .login-screen {
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 1.5rem;
-  background: linear-gradient(135deg, var(--doc-primary-dark) 0%, var(--doc-primary) 60%, #1e426e 100%);
+  background: radial-gradient(circle at top right, #1e426e 0%, var(--doc-primary) 48%, var(--doc-primary-dark) 100%);
 }
 
 .login-card {
   width: 100%;
-  max-width: 440px;
+  max-width: 460px;
   background: #ffffff;
   border-radius: var(--radius-lg);
   padding: 2.25rem;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.3);
 }
 
 .login-brand {
   display: flex;
   align-items: center;
   gap: 1rem;
-  margin-bottom: 1.75rem;
+  margin-bottom: 1.5rem;
 }
 
 .platform-badge {
-  width: 52px;
-  height: 52px;
-  color: var(--doc-primary);
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  background: var(--doc-primary);
+  color: var(--doc-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
+  box-shadow: 0 8px 18px rgba(18, 43, 73, 0.22);
+}
+
+.platform-badge svg {
+  width: 34px;
+  height: 34px;
 }
 
 .login-brand h1 {
-  font-size: 1.6rem;
+  font-size: 1.7rem;
   font-weight: 700;
   color: var(--doc-primary);
   line-height: 1.1;
+  letter-spacing: -0.02em;
 }
 
 .login-subtitle {
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   color: var(--text-muted);
-  margin-top: 2px;
+  margin-top: 3px;
+}
+
+.login-highlight-box {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-left: 3.5px solid var(--doc-accent);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 1rem;
+  font-size: 0.82rem;
+  color: var(--text-main);
+  margin-bottom: 1.25rem;
+}
+
+.login-highlight-box strong {
+  color: var(--doc-primary);
+}
+
+.btn-google {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1.25rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 0.95rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  transition: all 0.15s ease;
+}
+
+.btn-google:hover:not(:disabled) {
+  background: #f8fafc;
+  border-color: var(--doc-primary);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12);
+}
+
+.btn-google:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.login-status-msg {
+  margin-top: 0.75rem;
+  font-size: 0.8rem;
+  text-align: center;
+  color: var(--doc-primary);
+  min-height: 1.2em;
+}
+
+.login-warning-banner {
+  background: var(--warning-bg);
+  border: 1px solid #fcd34d;
+  color: var(--warning);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 0.9rem;
+  font-size: 0.8rem;
+  margin-bottom: 1rem;
 }
 
 .login-divider {
@@ -128,25 +208,26 @@ body {
   position: relative;
   background: #fff;
   padding: 0 0.75rem;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   color: var(--text-muted);
 }
 
 .login-footer {
-  margin-top: 1.5rem;
+  margin-top: 1.4rem;
   text-align: center;
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   color: var(--text-muted);
+  line-height: 1.5;
 }
 
-/* ==================== LAYOUT APP ==================== */
+/* ==================== APP SHELL ==================== */
 .app-shell {
   display: flex;
   min-height: 100vh;
 }
 
 .sidebar {
-  width: 270px;
+  width: 274px;
   background: #ffffff;
   border-right: 1px solid var(--border-color);
   display: flex;
@@ -160,7 +241,7 @@ body {
 }
 
 .sidebar-brand {
-  padding: 1.25rem 1rem;
+  padding: 1.15rem 1rem;
   border-bottom: 1px solid var(--border-color);
   display: flex;
   align-items: center;
@@ -218,11 +299,12 @@ body {
 }
 
 .sidebar-nav {
-  padding: 1rem 0.75rem;
+  padding: 0.9rem 0.75rem;
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: 0.28rem;
+  overflow-y: auto;
 }
 
 .nav-item {
@@ -234,12 +316,13 @@ body {
   border: none;
   background: transparent;
   color: var(--text-main);
-  font-size: 0.9rem;
+  font-size: 0.89rem;
   font-weight: 500;
   border-radius: var(--radius-sm);
   cursor: pointer;
   text-align: left;
   transition: all 0.15s ease;
+  font-family: inherit;
 }
 
 .nav-item:hover {
@@ -268,47 +351,75 @@ body {
   border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
   padding: 0.75rem;
-  margin-bottom: 0.6rem;
+  margin-bottom: 0.55rem;
 }
 
 .storage-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 600;
-  margin-bottom: 0.3rem;
+  margin-bottom: 0.28rem;
+  gap: 0.4rem;
+}
+
+.badge-pill {
+  padding: 2px 7px;
+  border-radius: 99px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge-drive-ok {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.badge-drive-sync {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.badge-drive-warn {
+  background: var(--warning-bg);
+  color: var(--warning);
 }
 
 .badge-local {
   background: var(--doc-accent-soft);
   color: var(--doc-primary);
-  padding: 2px 6px;
-  border-radius: 99px;
-  font-size: 0.68rem;
 }
 
 .storage-meta {
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   color: var(--text-muted);
   margin-bottom: 0.55rem;
+  word-break: break-word;
+}
+
+.storage-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.35rem;
 }
 
 .nav-logout {
   color: #b91c1c;
-  padding: 0.55rem 0.75rem;
+  padding: 0.52rem 0.75rem;
 }
 
 .powered-by {
   text-align: center;
   font-size: 0.7rem;
   color: var(--text-muted);
-  margin-top: 0.5rem;
+  margin-top: 0.45rem;
 }
 
 /* ==================== MAIN CONTENT ==================== */
 .main-content {
-  margin-left: 270px;
+  margin-left: 274px;
   flex: 1;
   min-width: 0;
   display: flex;
@@ -318,7 +429,7 @@ body {
 .topbar {
   background: #ffffff;
   border-bottom: 1px solid var(--border-color);
-  padding: 0.9rem 1.75rem;
+  padding: 0.85rem 1.75rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -332,24 +443,58 @@ body {
   display: flex;
   align-items: center;
   gap: 0.85rem;
+  min-width: 0;
 }
 
 .topbar h2 {
-  font-size: 1.15rem;
+  font-size: 1.12rem;
   color: var(--doc-primary);
   line-height: 1.2;
 }
 
 .topbar-date {
-  font-size: 0.78rem;
+  font-size: 0.77rem;
   color: var(--text-muted);
   text-transform: capitalize;
 }
 
 .topbar-actions {
   display: flex;
+  align-items: center;
   gap: 0.55rem;
   flex-wrap: wrap;
+}
+
+.sync-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 99px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: 1px solid var(--border-color);
+  background: var(--bg-subtle);
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.sync-chip.ok {
+  background: var(--success-bg);
+  border-color: #a7f3d0;
+  color: var(--success);
+}
+
+.sync-chip.syncing {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+}
+
+.sync-chip.warn {
+  background: var(--warning-bg);
+  border-color: #fde68a;
+  color: var(--warning);
 }
 
 .views-container {
@@ -365,7 +510,7 @@ body {
   display: block;
 }
 
-/* ==================== COMPONENTES UI ==================== */
+/* ==================== UI COMPONENTS ==================== */
 .card {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
@@ -404,12 +549,13 @@ body {
   gap: 0.45rem;
   padding: 0.58rem 1rem;
   border-radius: var(--radius-sm);
-  font-size: 0.875rem;
+  font-size: 0.86rem;
   font-weight: 500;
   border: 1px solid transparent;
   cursor: pointer;
   transition: all 0.15s ease;
   font-family: inherit;
+  text-decoration: none;
 }
 
 .btn-primary {
@@ -430,6 +576,15 @@ body {
   filter: brightness(0.95);
 }
 
+.btn-success {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+.btn-success:hover {
+  background: #15803d;
+}
+
 .btn-outline {
   background: #ffffff;
   border-color: var(--border-color);
@@ -442,14 +597,24 @@ body {
   background: var(--bg-subtle);
 }
 
+.btn-danger-outline {
+  background: #ffffff;
+  border-color: #fca5a5;
+  color: #b91c1c;
+}
+
+.btn-danger-outline:hover {
+  background: var(--danger-bg);
+}
+
 .btn-sm {
-  padding: 0.4rem 0.75rem;
-  font-size: 0.8rem;
+  padding: 0.38rem 0.72rem;
+  font-size: 0.79rem;
 }
 
 .btn-lg {
   padding: 0.78rem 1.25rem;
-  font-size: 0.95rem;
+  font-size: 0.94rem;
 }
 
 .btn-block {
@@ -467,7 +632,7 @@ body {
   font-size: 1.4rem;
   color: var(--text-main);
   cursor: pointer;
-  padding: 0.25rem 0.45rem;
+  padding: 0.22rem 0.45rem;
   border-radius: 6px;
 }
 
@@ -482,7 +647,7 @@ body {
   flex-wrap: wrap;
 }
 
-/* ==================== FORMULARIOS ==================== */
+/* ==================== FORMS ==================== */
 .form-group {
   margin-bottom: 0.95rem;
 }
@@ -559,11 +724,11 @@ textarea {
   flex-wrap: wrap;
 }
 
-/* ==================== DASHBOARD Y CALENDARIO ==================== */
+/* ==================== DASHBOARD & CALENDAR ==================== */
 .welcome-banner {
   background: linear-gradient(120deg, var(--doc-primary) 0%, #1d3f6b 100%);
   color: #ffffff;
-  padding: 1.35rem 1.5rem;
+  padding: 1.3rem 1.5rem;
   border-radius: var(--radius-md);
   display: flex;
   align-items: center;
@@ -574,12 +739,12 @@ textarea {
 }
 
 .welcome-banner h3 {
-  font-size: 1.25rem;
+  font-size: 1.22rem;
   margin-bottom: 0.2rem;
 }
 
 .welcome-banner p {
-  font-size: 0.86rem;
+  font-size: 0.85rem;
   opacity: 0.88;
 }
 
@@ -592,7 +757,7 @@ textarea {
 
 .kpi-card {
   border-radius: var(--radius-md);
-  padding: 1.2rem;
+  padding: 1.15rem;
   color: #ffffff;
   display: flex;
   align-items: center;
@@ -621,18 +786,18 @@ textarea {
 
 .kpi-value {
   display: block;
-  font-size: 1.9rem;
+  font-size: 1.85rem;
   line-height: 1.2;
-  margin: 0.25rem 0;
+  margin: 0.22rem 0;
 }
 
 .kpi-link {
-  font-size: 0.76rem;
-  opacity: 0.85;
+  font-size: 0.75rem;
+  opacity: 0.86;
 }
 
 .kpi-icon {
-  font-size: 2rem;
+  font-size: 1.95rem;
   opacity: 0.85;
 }
 
@@ -659,7 +824,7 @@ textarea {
 }
 
 .cal-day {
-  min-height: 62px;
+  min-height: 60px;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
   padding: 0.35rem;
@@ -698,7 +863,7 @@ textarea {
 }
 
 .cal-dot-count {
-  font-size: 0.68rem;
+  font-size: 0.67rem;
   background: var(--doc-primary);
   color: #fff;
   padding: 1px 5px;
@@ -740,7 +905,7 @@ textarea {
   color: var(--text-muted);
 }
 
-/* ==================== TABLAS ==================== */
+/* ==================== TABLES ==================== */
 .table-responsive {
   overflow-x: auto;
 }
@@ -756,7 +921,7 @@ textarea {
   padding: 0.7rem 0.75rem;
   background: var(--bg-subtle);
   color: var(--text-muted);
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   text-transform: uppercase;
   letter-spacing: 0.03em;
   border-bottom: 1px solid var(--border-color);
@@ -772,7 +937,7 @@ textarea {
   background: #f8fafc;
 }
 
-/* ==================== EXPEDIENTE E HISTORIAS INMUTABLES ==================== */
+/* ==================== PATIENT CHART & IMMUTABLE RECORDS ==================== */
 .chart-topbar {
   display: flex;
   align-items: center;
@@ -834,16 +999,17 @@ textarea {
 }
 
 .tab-btn {
-  padding: 0.65rem 1.1rem;
+  padding: 0.65rem 1.05rem;
   background: transparent;
   border: none;
   border-bottom: 2px solid transparent;
   margin-bottom: -2px;
-  font-size: 0.88rem;
+  font-size: 0.87rem;
   font-weight: 600;
   color: var(--text-muted);
   cursor: pointer;
   white-space: nowrap;
+  font-family: inherit;
 }
 
 .tab-btn.active {
@@ -991,7 +1157,72 @@ textarea {
   border-color: var(--doc-primary);
 }
 
-/* ==================== BUSCADOR AVANZADO ==================== */
+/* ==================== ATTACHMENTS (DRIVE) ==================== */
+.upload-drop-area {
+  border: 1.5px dashed #94a3b8;
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  background: var(--bg-subtle);
+  margin-bottom: 1.15rem;
+}
+
+.attachments-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0.9rem;
+}
+
+.attachment-card {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 0.9rem;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.attachment-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+}
+
+.attachment-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: var(--doc-primary-soft);
+  color: var(--doc-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.attachment-name {
+  font-weight: 600;
+  font-size: 0.86rem;
+  word-break: break-word;
+}
+
+.attachment-meta {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.attachment-note {
+  font-size: 0.8rem;
+  color: var(--text-main);
+  background: var(--bg-subtle);
+  padding: 0.45rem 0.6rem;
+  border-radius: 4px;
+}
+
+/* ==================== ADVANCED SEARCH ==================== */
 .search-grid-form {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -1004,7 +1235,7 @@ textarea {
   justify-content: flex-end;
 }
 
-/* ==================== GENERADOR DE DOCUMENTOS ==================== */
+/* ==================== DOCUMENT GENERATOR ==================== */
 .documents-workspace {
   display: grid;
   grid-template-columns: 390px 1fr;
@@ -1074,6 +1305,8 @@ textarea {
   font-size: 0.82rem;
   font-weight: 600;
   color: #334155;
+  gap: 0.5rem;
+  flex-wrap: wrap;
 }
 
 .preview-badge {
@@ -1108,7 +1341,7 @@ textarea {
   flex-wrap: wrap;
 }
 
-/* ==================== CONFIGURACIÓN ==================== */
+/* ==================== SETTINGS ==================== */
 .settings-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -1204,7 +1437,20 @@ textarea {
   min-width: 0;
 }
 
-/* ==================== MODALES Y TOASTS ==================== */
+.drive-status-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+/* ==================== MODALS & TOASTS ==================== */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1219,10 +1465,15 @@ textarea {
 .modal-box {
   width: 100%;
   max-width: 560px;
+  max-height: 92vh;
+  overflow-y: auto;
   background: #ffffff;
   border-radius: var(--radius-md);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
-  overflow: hidden;
+}
+
+.modal-box.modal-lg {
+  max-width: 820px;
 }
 
 .modal-header {
@@ -1244,6 +1495,29 @@ textarea {
   margin-top: 1rem;
 }
 
+.preview-media-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  background: #0f172a;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.preview-media-container img {
+  max-width: 100%;
+  max-height: 70vh;
+  object-fit: contain;
+}
+
+.preview-media-container iframe {
+  width: 100%;
+  height: 70vh;
+  border: none;
+  background: #fff;
+}
+
 .toast-container {
   position: fixed;
   bottom: 1.25rem;
@@ -1262,6 +1536,7 @@ textarea {
   font-size: 0.85rem;
   box-shadow: var(--shadow-md);
   animation: fadeInToast 0.2s ease;
+  max-width: 360px;
 }
 
 @keyframes fadeInToast {
@@ -1271,7 +1546,7 @@ textarea {
 
 .empty-state {
   text-align: center;
-  padding: 2.25rem 1rem;
+  padding: 2.2rem 1rem;
   color: var(--text-muted);
   font-size: 0.9rem;
 }
@@ -1309,10 +1584,9 @@ textarea {
   .kpi-grid { grid-template-columns: 1fr; }
   .form-row.cols-2 { grid-template-columns: 1fr; }
   .doc-action-buttons { grid-template-columns: 1fr; }
+  .topbar-actions .btn-outline { display: none; }
 }
 
-
-/* === PRINT DOCS === */
 /* ==================== HOJA EDITORIAL TAMAÑO CARTA ==================== */
 .medical-sheet {
   width: 8.5in;
@@ -1327,7 +1601,6 @@ textarea {
   overflow: hidden;
 }
 
-/* Franja superior bicolor */
 .sheet-top-bar {
   height: 14px;
   background: var(--doc-primary);
@@ -1335,7 +1608,6 @@ textarea {
   flex-shrink: 0;
 }
 
-/* Encabezado Editorial */
 .sheet-header {
   padding: 24px 44px 12px;
   display: flex;
@@ -1428,7 +1700,6 @@ textarea {
   margin-top: 2px;
 }
 
-/* Separador con Píldora de Título */
 .sheet-pill-row {
   padding: 6px 44px 14px;
   display: flex;
@@ -1457,14 +1728,12 @@ textarea {
   white-space: nowrap;
 }
 
-/* Línea superior extra para Densitometría */
 .sheet-extra-rule {
   margin: 0 44px 10px;
   height: 1.5px;
   background: var(--doc-accent);
 }
 
-/* Cuerpo de la Hoja + Marca de Agua */
 .sheet-body {
   flex: 1;
   padding: 6px 48px 24px;
@@ -1510,7 +1779,6 @@ textarea {
   flex-direction: column;
 }
 
-/* Campos de Datos del Paciente */
 .sheet-meta-grid {
   display: grid;
   grid-template-columns: 1fr 220px;
@@ -1540,7 +1808,6 @@ textarea {
   font-weight: 600;
 }
 
-/* Casillas de verificación (RMN, TAC, Densitometría) */
 .sheet-checks-row {
   display: flex;
   align-items: center;
@@ -1576,7 +1843,6 @@ textarea {
   margin: 4px 0 10px;
 }
 
-/* Texto clínico principal */
 .sheet-main-text {
   flex: 1;
   font-size: 0.94rem;
@@ -1586,7 +1852,6 @@ textarea {
   padding-top: 4px;
 }
 
-/* Formato estructurado para Informe Médico (Estilo acápites claros) */
 .sheet-structured-report {
   font-family: 'Merriweather', Georgia, serif;
   font-size: 0.87rem;
@@ -1594,28 +1859,6 @@ textarea {
   color: #111827;
 }
 
-.sheet-report-date-right {
-  text-align: right;
-  font-size: 0.84rem;
-  color: #334155;
-  margin-bottom: 10px;
-}
-
-.sheet-report-block {
-  margin-bottom: 8px;
-}
-
-.sheet-report-block .block-title {
-  font-weight: 700;
-  color: #0f172a;
-}
-
-.sheet-report-block .block-body {
-  white-space: pre-wrap;
-  margin-top: 2px;
-}
-
-/* Firma y Sello */
 .sheet-signature-zone {
   margin-top: 28px;
   display: flex;
@@ -1653,7 +1896,6 @@ textarea {
   margin-top: 2px;
 }
 
-/* Pie de página bicolor */
 .sheet-footer {
   background: var(--doc-primary);
   border-top: 3.5px solid var(--doc-accent);
@@ -1680,7 +1922,6 @@ textarea {
   opacity: 0.45;
 }
 
-/* ==================== REGLAS DE IMPRESIÓN / PDF ==================== */
 @page {
   size: letter portrait;
   margin: 0;
@@ -1741,64 +1982,67 @@ textarea {
     break-inside: avoid;
   }
 }
-
   </style>
 </head>
 <body>
 
-  <!-- ==================== PANTALLA DE ACCESO (LOGIN) ==================== -->
+  <!-- ==================== PANTALLA DE ACCESO (LOGIN GOOGLE + DEMO) ==================== -->
   <section id="login-screen" class="login-screen">
     <div class="login-card">
       <div class="login-brand">
-        <div class="platform-badge" id="login-platform-logo">
+        <div class="platform-badge">
           <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="40" height="40" rx="10" fill="currentColor" fill-opacity="0.12"/>
-            <path d="M20 9V31M9 20H31" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
-            <circle cx="20" cy="20" r="14" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3"/>
+            <path d="M20 9V31M9 20H31" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="20" cy="20" r="15" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.55" stroke-dasharray="3 3"/>
           </svg>
         </div>
         <div>
-          <h1 id="login-platform-name">CliniFlow</h1>
-          <p class="login-subtitle">Plataforma de Gestión Clínica y Papelería Médica</p>
+          <h1 id="login-platform-name">MedDesk</h1>
+          <p class="login-subtitle">Historias Clínicas y Papelería Médica en tu Google Drive</p>
         </div>
       </div>
 
-      <form id="login-form" class="login-form">
-        <div class="form-group">
-          <label for="login-email">Correo profesional del médico</label>
-          <input type="email" id="login-email" placeholder="ejemplo@gmail.com" required />
-        </div>
-        <div class="form-group">
-          <label for="login-password">Contraseña de acceso local</label>
-          <input type="password" id="login-password" placeholder="••••••••" value="demo1234" required />
-          <small class="help-text">Fase 1: Acceso local por perfil. En Fase 2 se enlazará con Google Sign-In y tu Google Drive.</small>
-        </div>
-        <button type="submit" class="btn btn-primary btn-block btn-lg">
-          Ingresar al Consultorio
-        </button>
-      </form>
+      <div id="login-file-warning" class="login-warning-banner hidden">
+        ⚠️ Estás abriendo el archivo desde tu PC (<code>file://</code>). Para iniciar sesión con <strong>Google Drive</strong>, abre la app desde tu enlace web (<code>https://drfps23.github.io/MedDesk/</code>). Aquí puedes usar el Modo Demostración.
+      </div>
 
-      <div class="login-divider"><span>o prueba rápida</span></div>
+      <div class="login-highlight-box">
+        <strong>Privacidad total:</strong> Cada médico entra con su cuenta de Google. MedDesk guarda los expedientes, evoluciones y estudios adjuntos directamente en tu carpeta privada <code>MedDesk_Consultorio/</code> en Google Drive.
+      </div>
+
+      <button type="button" id="btn-google-signin" class="btn-google">
+        <svg width="20" height="20" viewBox="0 0 48 48">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        <span>Continuar con Google (Google Drive)</span>
+      </button>
+
+      <div id="login-status-msg" class="login-status-msg"></div>
+
+      <div class="login-divider"><span>o explorar sin cuenta</span></div>
+
       <button type="button" id="btn-demo-login" class="btn btn-outline btn-block">
-        Entrar con Perfil de Demostración
+        Entrar en Modo Demostración Local
       </button>
 
       <div class="login-footer">
-        <p>Multi-especialidad • Historias Inmutables • Privacidad en tu propio Google Drive</p>
+        <p>Multi-especialidad • Historias Inmutables • PC, Tablet y Celular<br/>Permiso mínimo seguro: <code>drive.file</code> (solo archivos creados por MedDesk)</p>
       </div>
     </div>
   </section>
 
   <!-- ==================== APLICACIÓN PRINCIPAL ==================== -->
   <div id="app-shell" class="app-shell hidden">
-    <!-- Overlay móvil -->
     <div id="sidebar-overlay" class="sidebar-overlay hidden"></div>
 
-    <!-- Menú Lateral (Sidebar) -->
+    <!-- Menú Lateral -->
     <aside id="sidebar" class="sidebar">
       <div class="sidebar-brand">
         <div class="clinic-logo-box" id="sidebar-logo-container">
-          <span class="logo-initials" id="sidebar-logo-initials">MD</span>
+          <span class="logo-initials">MD</span>
         </div>
         <div class="clinic-brand-info">
           <strong id="sidebar-doctor-name">Dr. Médico</strong>
@@ -1833,23 +2077,25 @@ textarea {
       <div class="sidebar-footer">
         <div class="storage-card">
           <div class="storage-header">
-            <span>Almacenamiento</span>
-            <span class="badge-local">Local / Drive Ready</span>
+            <span>Google Drive</span>
+            <span class="badge-pill badge-local" id="sidebar-drive-badge">Local</span>
           </div>
           <p class="storage-meta" id="sidebar-storage-stats">0 pacientes • 0 historias</p>
-          <button id="btn-quick-backup" class="btn btn-sm btn-outline btn-block">⬇ Respaldar JSON</button>
+          <div class="storage-actions">
+            <button id="btn-sidebar-sync" class="btn btn-sm btn-primary" title="Sincronizar con Google Drive">☁️ Sync</button>
+            <button id="btn-sidebar-open-drive" class="btn btn-sm btn-outline" title="Abrir carpeta en Google Drive">📁 Drive</button>
+          </div>
         </div>
         <button id="btn-logout" class="nav-item nav-logout">
           <span class="nav-icon">🚪</span>
           <span>Cerrar Sesión</span>
         </button>
-        <div class="powered-by" id="sidebar-powered-by">Impulsado por CliniFlow</div>
+        <div class="powered-by" id="sidebar-powered-by">Impulsado por MedDesk</div>
       </div>
     </aside>
 
     <!-- Contenido Principal -->
     <main class="main-content">
-      <!-- Barra Superior -->
       <header class="topbar no-print">
         <div class="topbar-left">
           <button id="btn-toggle-sidebar" class="icon-btn mobile-only" aria-label="Abrir menú">☰</button>
@@ -1859,20 +2105,22 @@ textarea {
           </div>
         </div>
         <div class="topbar-actions">
+          <button id="topbar-sync-chip" class="sync-chip" title="Estado de sincronización con Google Drive">
+            <span id="sync-chip-text">Modo Local</span>
+          </button>
           <button id="btn-topbar-new-patient" class="btn btn-outline btn-sm">+ Nuevo Paciente</button>
-          <button id="btn-topbar-new-doc" class="btn btn-primary btn-sm">📄 Nueva Indicación</button>
+          <button id="btn-topbar-new-doc" class="btn btn-primary btn-sm">📄 Indicación</button>
         </div>
       </header>
 
-      <!-- VISTAS DINÁMICAS -->
       <div class="views-container">
 
-        <!-- 1. VISTA DASHBOARD Y AGENDA -->
+        <!-- 1. DASHBOARD Y AGENDA -->
         <section id="view-dashboard" class="view-section active">
           <div class="welcome-banner">
             <div>
               <h3 id="dashboard-welcome">Bienvenido(a)</h3>
-              <p>Resumen de actividad clínica y agenda de consultas.</p>
+              <p id="dashboard-account-subtitle">Resumen de actividad clínica y agenda de consultas.</p>
             </div>
             <button class="btn btn-accent" id="btn-dash-new-appt">+ Agendar Cita</button>
           </div>
@@ -1913,7 +2161,6 @@ textarea {
           </div>
 
           <div class="dashboard-grid">
-            <!-- Calendario Mensual -->
             <div class="card">
               <div class="card-header">
                 <h4 id="calendar-month-label">Calendario</h4>
@@ -1929,7 +2176,6 @@ textarea {
               <div id="calendar-grid" class="calendar-grid"></div>
             </div>
 
-            <!-- Panel de Citas del Día Seleccionado -->
             <div class="card">
               <div class="card-header">
                 <h4 id="selected-day-title">Citas del día</h4>
@@ -1940,15 +2186,14 @@ textarea {
           </div>
         </section>
 
-        <!-- 2. VISTA PACIENTES Y EXPEDIENTE INDIVIDUAL -->
+        <!-- 2. PACIENTES Y EXPEDIENTE INDIVIDUAL -->
         <section id="view-patients" class="view-section">
-          <!-- Subvista: Lista de pacientes -->
           <div id="patients-list-panel">
             <div class="card">
               <div class="card-header wrap">
                 <div>
                   <h4>Directorio de Pacientes</h4>
-                  <p class="card-subtitle">Selecciona un paciente para ver su línea de tiempo inmutable, crear hojas de evolución o emitir indicaciones.</p>
+                  <p class="card-subtitle">Cada paciente tiene su historial inmutable, hojas de evolución, indicaciones y carpeta propia en Google Drive.</p>
                 </div>
                 <div class="toolbar-inline">
                   <input type="text" id="quick-patient-filter" class="input-search" placeholder="Filtrar por nombre o cédula..." />
@@ -1974,18 +2219,17 @@ textarea {
             </div>
           </div>
 
-          <!-- Subvista: Expediente Individual del Paciente -->
           <div id="patient-chart-panel" class="hidden">
             <div class="chart-topbar">
               <button id="btn-back-to-patients" class="btn btn-outline btn-sm">← Volver al Directorio</button>
               <div class="toolbar-inline">
+                <button id="btn-open-patient-drive-folder" class="btn btn-outline btn-sm hidden">📁 Carpeta Drive</button>
                 <button id="btn-edit-patient-info" class="btn btn-outline btn-sm">✏️ Editar Datos</button>
                 <button id="btn-chart-new-doc" class="btn btn-outline btn-sm">📄 Emitir Indicación</button>
                 <button id="btn-new-initial-or-evo" class="btn btn-primary btn-sm">+ Nueva Historia / Evolución</button>
               </div>
             </div>
 
-            <!-- Cabecera del Expediente -->
             <div class="patient-banner card">
               <div class="patient-banner-main">
                 <div class="patient-avatar" id="chart-avatar">JP</div>
@@ -1999,11 +2243,11 @@ textarea {
               </div>
             </div>
 
-            <!-- Tabs del Expediente -->
             <div class="tabs-bar">
               <button class="tab-btn active" data-chart-tab="timeline">📋 Historias y Evoluciones</button>
               <button class="tab-btn" data-chart-tab="editor" id="tab-btn-editor">✍️ Redactar Consulta / Evolución</button>
               <button class="tab-btn" data-chart-tab="patient-docs">📄 Indicaciones Emitidas</button>
+              <button class="tab-btn" data-chart-tab="attachments">📎 Estudios y Adjuntos (Drive)</button>
             </div>
 
             <!-- Tab 1: Línea de tiempo inmutable -->
@@ -2011,7 +2255,7 @@ textarea {
               <div id="patient-timeline-list" class="timeline-list"></div>
             </div>
 
-            <!-- Tab 2: Editor de Historia Inicial / Hoja de Evolución -->
+            <!-- Tab 2: Editor de Historia / Evolución -->
             <div id="chart-tab-editor" class="chart-tab-content">
               <div class="card">
                 <div class="card-header wrap">
@@ -2025,7 +2269,6 @@ textarea {
                   </div>
                 </div>
 
-                <!-- Referencia colapsable de consulta anterior -->
                 <div id="prev-record-reference" class="prev-reference-box hidden"></div>
 
                 <form id="clinical-record-form" class="clinical-form">
@@ -2050,7 +2293,7 @@ textarea {
 
                   <div class="form-group">
                     <label for="rec-motive">Motivo de consulta:</label>
-                    <input type="text" id="rec-motive" placeholder="Ej. Dolor lumbar irradiado a miembro inferior derecho / Control postoperatorio..." required />
+                    <input type="text" id="rec-motive" placeholder="Ej. Dolor lumbar irradiado / Control postoperatorio..." required />
                   </div>
 
                   <div class="form-group">
@@ -2058,7 +2301,6 @@ textarea {
                     <textarea id="rec-illness" rows="3" placeholder="Se trata de paciente masculino/femenino de X años de edad, quien acude a consulta por presentar..."></textarea>
                   </div>
 
-                  <!-- ACÁPITES DE ANTECEDENTES SEPARADOS -->
                   <fieldset class="antecedentes-fieldset">
                     <legend>Antecedentes (se heredan automáticamente en futuras evoluciones)</legend>
                     <div class="form-group">
@@ -2104,7 +2346,7 @@ textarea {
               </div>
             </div>
 
-            <!-- Tab 3: Documentos e indicaciones emitidos al paciente -->
+            <!-- Tab 3: Indicaciones emitidas -->
             <div id="chart-tab-patient-docs" class="chart-tab-content">
               <div class="card">
                 <div class="card-header">
@@ -2114,10 +2356,41 @@ textarea {
                 <div id="patient-docs-list" class="docs-history-list"></div>
               </div>
             </div>
+
+            <!-- Tab 4: Estudios y Adjuntos en Google Drive -->
+            <div id="chart-tab-attachments" class="chart-tab-content">
+              <div class="card">
+                <div class="card-header wrap">
+                  <div>
+                    <h4>Estudios e Imágenes Adjuntas (Google Drive)</h4>
+                    <p class="card-subtitle">Sube fotos de radiografías, resonancias, laboratorios o PDFs directamente a la carpeta privada de este paciente en tu Google Drive.</p>
+                  </div>
+                </div>
+
+                <div class="upload-drop-area">
+                  <div class="form-row cols-2">
+                    <div class="form-group" style="margin-bottom:0;">
+                      <label for="att-file-input">Seleccionar archivo (Imagen, foto de cámara o PDF)</label>
+                      <input type="file" id="att-file-input" accept="image/*,.pdf" />
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                      <label for="att-note-input">Descripción / Nota del estudio</label>
+                      <input type="text" id="att-note-input" placeholder="Ej. Rx Columna Lumbar AP/Lat — Dic 2026" />
+                    </div>
+                  </div>
+                  <div class="toolbar-inline" style="margin-top: 0.85rem;">
+                    <button type="button" id="btn-upload-attachment" class="btn btn-primary">☁️ Subir a Google Drive del Paciente</button>
+                    <span id="att-upload-status" class="help-text" style="margin:0;"></span>
+                  </div>
+                </div>
+
+                <div id="patient-attachments-list" class="attachments-grid"></div>
+              </div>
+            </div>
           </div>
         </section>
 
-        <!-- 3. VISTA BUSCADOR CLÍNICO AVANZADO (Estilo VIP Médicos) -->
+        <!-- 3. BUSCADOR CLÍNICO AVANZADO -->
         <section id="view-history-search" class="view-section">
           <div class="card">
             <div class="card-header">
@@ -2188,10 +2461,9 @@ textarea {
           </div>
         </section>
 
-        <!-- 4. VISTA PLANTILLAS E INDICACIONES (7 FORMATOS + INFORME MULTIPÁGINA) -->
+        <!-- 4. GENERADOR DE PLANTILLAS -->
         <section id="view-documents" class="view-section">
           <div class="documents-workspace">
-            <!-- Panel de controles izquierdo -->
             <div class="doc-controls-panel card no-print">
               <div class="card-header">
                 <h4>Generador de Papelería</h4>
@@ -2217,7 +2489,6 @@ textarea {
                 </select>
               </div>
 
-              <!-- Auto-llenar desde historia si es Informe Médico -->
               <div id="doc-import-history-box" class="form-group hidden">
                 <label for="doc-history-select">Importar Historia / Evolución al Informe</label>
                 <select id="doc-history-select">
@@ -2251,7 +2522,6 @@ textarea {
                 </div>
               </div>
 
-              <!-- Casillas dinámicas para RMN / TAC / Densitometría -->
               <div id="doc-dynamic-checks" class="dynamic-checks-box hidden"></div>
 
               <div class="form-group">
@@ -2261,14 +2531,16 @@ textarea {
 
               <div class="doc-action-buttons">
                 <button type="button" id="btn-save-doc-to-patient" class="btn btn-outline btn-block">💾 Guardar en Expediente</button>
-                <button type="button" id="btn-print-doc" class="btn btn-primary btn-block">🖨️ Imprimir / Guardar PDF</button>
+                <button type="button" id="btn-print-doc" class="btn btn-primary btn-block">🖨️ Imprimir / PDF</button>
               </div>
+              <button type="button" id="btn-whatsapp-doc" class="btn btn-success btn-block" style="margin-top: 0.55rem;">
+                📲 Enviar resumen por WhatsApp
+              </button>
               <p class="help-text" style="margin-top:8px; text-align:center;">
-                Espacio reservado para firma y sello físico. En <em>Mi Perfil y Diseño</em> puedes activar sello digital opcional.
+                Espacio limpio para firma y sello físico. En <em>Mi Perfil y Diseño</em> puedes activar sello digital opcional.
               </p>
             </div>
 
-            <!-- Vista Previa en Vivo tamaño Carta -->
             <div class="doc-preview-panel">
               <div class="preview-toolbar no-print">
                 <span>Vista Previa — Hoja Carta (8.5" × 11")</span>
@@ -2281,10 +2553,9 @@ textarea {
           </div>
         </section>
 
-        <!-- 5. VISTA CONFIGURACIÓN MARCA BLANCA -->
+        <!-- 5. CONFIGURACIÓN MARCA BLANCA Y GOOGLE DRIVE -->
         <section id="view-settings" class="view-section">
           <form id="settings-form" class="settings-grid">
-            <!-- Datos Profesionales -->
             <div class="card">
               <div class="card-header">
                 <h4>Perfil Profesional del Médico</h4>
@@ -2331,7 +2602,6 @@ textarea {
               </div>
             </div>
 
-            <!-- Identidad Visual y Marca Blanca -->
             <div class="card">
               <div class="card-header">
                 <h4>Identidad Visual y Papelería</h4>
@@ -2368,7 +2638,7 @@ textarea {
                     <button type="button" id="btn-remove-logo" class="btn btn-sm btn-outline">Quitar Logo</button>
                   </div>
                 </div>
-                <small class="help-text">Se usa en el menú lateral, encabezado de tus 7 plantillas y marca de agua central.</small>
+                <small class="help-text">Se optimiza automáticamente para sincronizar rápido con tu Google Drive.</small>
               </div>
 
               <div class="form-group">
@@ -2386,25 +2656,35 @@ textarea {
               </div>
 
               <div class="form-actions-bar" style="margin-top: 1.5rem;">
-                <button type="submit" class="btn btn-primary btn-block">💾 Guardar Perfil y Aplicar Diseño</button>
+                <button type="submit" class="btn btn-primary btn-block">💾 Guardar Perfil y Sincronizar</button>
               </div>
             </div>
 
-            <!-- Respaldo y Google Drive -->
+            <!-- Panel de Google Drive y Respaldos -->
             <div class="card settings-full-width">
               <div class="card-header">
-                <h4>Respaldo de Datos y Preparación para Google Drive</h4>
+                <h4>Conexión con Google Drive y Respaldo de Datos</h4>
               </div>
-              <p class="card-subtitle" style="margin-bottom: 1rem;">
-                Toda tu información clínica se almacena localmente en este navegador con estructura compatible con carpetas de Google Drive. En la Fase 2 activaremos la sincronización automática con tu cuenta de Google.
-              </p>
+
+              <div class="drive-status-panel">
+                <div>
+                  <strong id="settings-drive-title">Estado de Google Drive</strong>
+                  <p class="card-subtitle" id="settings-drive-desc">Sin conexión activa a Google Drive.</p>
+                </div>
+                <div class="toolbar-inline">
+                  <button type="button" id="btn-settings-connect-drive" class="btn btn-primary btn-sm">☁️ Conectar / Reconectar Google Drive</button>
+                  <button type="button" id="btn-settings-sync-now" class="btn btn-outline btn-sm">🔄 Sincronizar Ahora</button>
+                  <button type="button" id="btn-settings-open-folder" class="btn btn-outline btn-sm hidden">📁 Abrir Carpeta en Drive</button>
+                </div>
+              </div>
+
               <div class="toolbar-inline wrap">
-                <button type="button" id="btn-export-json" class="btn btn-primary">⬇ Exportar Respaldo Completo (.JSON)</button>
+                <button type="button" id="btn-export-json" class="btn btn-outline">⬇ Descargar Respaldo Completo (.JSON)</button>
                 <label class="btn btn-outline" style="cursor:pointer;">
                   ⬆ Importar Respaldo (.JSON)
                   <input type="file" id="input-import-json" accept=".json" hidden />
                 </label>
-                <button type="button" id="btn-reset-demo" class="btn btn-outline" style="color:#b91c1c; border-color:#fca5a5;">
+                <button type="button" id="btn-reset-demo" class="btn btn-danger-outline">
                   ↺ Restaurar Datos de Demostración
                 </button>
               </div>
@@ -2512,25 +2792,42 @@ textarea {
     </div>
   </div>
 
+  <!-- Modal: Visor de Estudios Adjuntos -->
+  <div id="modal-media-preview" class="modal-backdrop hidden">
+    <div class="modal-box modal-lg">
+      <div class="modal-header">
+        <h4 id="media-preview-title">Vista Previa del Estudio</h4>
+        <button class="icon-btn" data-close-modal="modal-media-preview">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="media-preview-stage" class="preview-media-container"></div>
+        <div class="modal-footer">
+          <a id="media-preview-download" href="#" download class="btn btn-outline">⬇ Descargar</a>
+          <a id="media-preview-drive-link" href="#" target="_blank" rel="noopener" class="btn btn-primary">📁 Abrir en Google Drive</a>
+          <button type="button" class="btn btn-outline" data-close-modal="modal-media-preview">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast de Notificaciones -->
   <div id="toast-container" class="toast-container no-print"></div>
 
-  <!-- Código Unificado (1 solo archivo listo para GitHub Pages) -->
   <script>
-// === CONFIG ===
+// ==================== 1. CONFIGURACIÓN ====================
 (function () {
-  window.CliniApp = window.CliniApp || {};
+  window.MedDeskApp = window.MedDeskApp || {};
 
-  // =========================================================
-  // CONFIGURACIÓN COMERCIAL DE LA PLATAFORMA
-  // Cambia PLATFORM_NAME cuando elijas el nombre definitivo
-  // =========================================================
-  window.CliniApp.CONFIG = {
-    PLATFORM_NAME: "CliniFlow",
-    VERSION: "1.0.0-fase1",
-    STORAGE_KEY: "cliniflow_workspace_v1",
+  window.MedDeskApp.CONFIG = {
+    PLATFORM_NAME: "MedDesk",
+    VERSION: "2.0.0-drive",
+    GOOGLE_CLIENT_ID: "628646243292-tj8gs6la3rfd0bbd0tesrfb8g3h1pt4c.apps.googleusercontent.com",
+    GOOGLE_SCOPES: "https://www.googleapis.com/auth/drive.file openid email profile",
+    DRIVE_ROOT_FOLDER: "MedDesk_Consultorio",
+    DRIVE_PATIENTS_FOLDER: "Pacientes",
+    DRIVE_DB_FILENAME: "meddesk_db.json",
+    STORAGE_KEY_PREFIX: "meddesk_ws_v2_",
 
-    // Paletas profesionales para personalización rápida de cualquier médico
     PALETTES: [
       { name: "Azul Marino & Dorado", primary: "#122b49", accent: "#c5a059" },
       { name: "Esmeralda & Plata", primary: "#064e3b", accent: "#64748b" },
@@ -2539,7 +2836,6 @@ textarea {
       { name: "Grafito & Turquesa", primary: "#1e293b", accent: "#0d9488" }
     ],
 
-    // Especialidades y atajos rápidos opcionales de examen físico
     SPECIALTIES: {
       traumatologia: {
         label: "Traumatología, Ortopedia y Cirugía de Columna",
@@ -2637,10 +2933,10 @@ textarea {
   };
 })();
 
-
-// === STORAGE ===
+// ==================== 2. ALMACENAMIENTO LOCAL & WORKSPACE ====================
 (function () {
-  window.CliniApp = window.CliniApp || {};
+  window.MedDeskApp = window.MedDeskApp || {};
+  const { CONFIG } = window.MedDeskApp;
 
   function getTodayISO() {
     const d = new Date();
@@ -2650,165 +2946,217 @@ textarea {
     return `${y}-${m}-${day}`;
   }
 
-  function createDefaultWorkspace(email) {
+  function storageKeyFor(email) {
+    const clean = (email || "demo").toLowerCase().replace(/[^a-z0-9@._-]/g, "");
+    return CONFIG.STORAGE_KEY_PREFIX + clean;
+  }
+
+  function createFreshWorkspaceForDoctor(userInfo, includeDemoPatients) {
+    const email = (userInfo && userInfo.email) ? userInfo.email : "demo@meddesk.app";
+    const isDrFausto = email.toLowerCase() === "dr.fps23@gmail.com";
     const today = getTodayISO();
+
+    let doctorName = "DR. NOMBRE DEL MÉDICO";
+    if (isDrFausto) {
+      doctorName = "DR. FAUSTO PANIAGUA";
+    } else if (userInfo && userInfo.name) {
+      const n = userInfo.name.trim().toUpperCase();
+      doctorName = n.startsWith("DR") ? n : `DR. ${n}`;
+    }
+
+    const profile = isDrFausto
+      ? {
+          doctorName: "DR. FAUSTO PANIAGUA",
+          specialtyKey: "traumatologia",
+          specLine1: "TRAUMATOLOGÍA Y ORTOPEDIA",
+          specLine2: "CIRUGÍA DE COLUMNA",
+          city: "Santiago de los Caballeros",
+          license: "",
+          phone: "809-481-2570",
+          email: "dr.fps23@gmail.com",
+          social: "@fausto_paniaguasev",
+          primaryColor: "#122b49",
+          accentColor: "#c5a059",
+          logoDataUrl: "",
+          useDigitalStamp: false,
+          stampDataUrl: ""
+        }
+      : {
+          doctorName,
+          specialtyKey: "general",
+          specLine1: "MEDICINA GENERAL",
+          specLine2: "CONSULTA MÉDICA",
+          city: "",
+          license: "",
+          phone: "",
+          email,
+          social: "",
+          primaryColor: "#122b49",
+          accentColor: "#c5a059",
+          logoDataUrl: "",
+          useDigitalStamp: false,
+          stampDataUrl: ""
+        };
+
+    const demoPatients = includeDemoPatients
+      ? [
+          {
+            id: "pat_demo_1",
+            name: "Mariangel Nazareth Gómez Tapias",
+            cedula: "32283782",
+            dob: "2007-05-14",
+            sex: "Femenino",
+            phone: "809-555-0148",
+            insurance: "Privado",
+            email: "",
+            driveFolderId: "",
+            attachmentsFolderId: "",
+            createdAt: "2026-08-11T10:00:00.000Z",
+            records: [
+              {
+                id: "rec_demo_1",
+                type: "Historia Inicial",
+                date: "2026-08-11",
+                city: "Santiago de los Caballeros",
+                motive: "Deformidad Espinal",
+                illness: "Se trata de paciente femenino de 19 años, la cual es traída por sus familiares a consulta médica por presentar deformidad espinal y dolor lumbar que ha ido en aumento con el tiempo, razón por la cual es evaluada.",
+                antPatologicos: "Negados.",
+                antAlergicos: "Negados.",
+                antQuirurgicos: "Cirugía por mielomeningocele posterior al nacimiento, válvulas de derivación, liberación de cono medular y reducción de luxación de cadera.",
+                exam: "Paciente orientada, afebril, eupneica, tolerando oxígeno ambiente. Se observa deformidad espinal con pinzamiento costo-ilíaco izquierdo, cicatriz quirúrgica lumbar tratada al momento del nacimiento.",
+                diagnosis: "Escoliosis neuromuscular secundaria a mielomeningocele.",
+                plan: "- Estudios de imágenes tipo resonancia magnética de columna vertebral (cervical, torácica y lumbar).\n- Evaluación integral preoperatoria para corrección de deformidad vertebral y artrodesis posterior.",
+                locked: true,
+                createdAt: "2026-08-11T10:30:00.000Z"
+              }
+            ],
+            documents: [
+              {
+                id: "doc_demo_1",
+                type: "resonancia",
+                title: "INDICACIÓN DE RESONANCIA MAGNÉTICA",
+                date: "2026-08-11",
+                diagnosis: "Escoliosis neuromuscular",
+                checks: ["Simple"],
+                body: "Resonancia Magnética de columna vertebral completa (cervical, torácica y lumbar) simple para evaluación de canal medular y planificación quirúrgica.",
+                createdAt: "2026-08-11T10:35:00.000Z"
+              }
+            ],
+            attachments: []
+          },
+          {
+            id: "pat_demo_2",
+            name: "Carlos Eduardo Martínez Peña",
+            cedula: "031-0458921-4",
+            dob: "1981-03-22",
+            sex: "Masculino",
+            phone: "809-555-0299",
+            insurance: "ARS Humano",
+            email: "cmartinez@ejemplo.com",
+            driveFolderId: "",
+            attachmentsFolderId: "",
+            createdAt: "2026-11-18T14:00:00.000Z",
+            records: [
+              {
+                id: "rec_demo_2",
+                type: "Historia Inicial",
+                date: "2026-11-18",
+                city: "Moca",
+                motive: "Lumbociatalgia derecha",
+                illness: "Paciente masculino de 45 años quien refiere dolor lumbar de 3 meses de evolución con irradiación a cara posterior del muslo y pierna derecha que empeora con la sedestación prolongada.",
+                antPatologicos: "Hipertensión arterial controlada con Losartán 50 mg/día.",
+                antAlergicos: "Alergia a Penicilina (rash cutáneo).",
+                antQuirurgicos: "Apendicectomía en 2012.",
+                exam: "Marcha antálgica. Dolor a la palpación lumbar baja L4-S1. Maniobra de Lasègue positiva derecha a 45°. Fuerza muscular 5/5 en ambos miembros inferiores.",
+                diagnosis: "Hernia discal lumbar L4-L5 derecha a descartar.",
+                plan: "- Indicación de Resonancia Magnética de columna lumbosacra simple.\n- Indicación de Radiografía AP y Lateral dinámica de columna lumbar.\n- Manejo analgésico y neuromodulador.\n- Reevaluación con resultados de imágenes.",
+                locked: true,
+                createdAt: "2026-11-18T14:20:00.000Z"
+              }
+            ],
+            documents: [],
+            attachments: []
+          }
+        ]
+      : [];
+
+    const demoAppointments = includeDemoPatients
+      ? [
+          {
+            id: "appt_demo_1",
+            date: today,
+            time: "09:30",
+            patientId: "pat_demo_2",
+            patientName: "Carlos Eduardo Martínez Peña",
+            reason: "Revisión de Resonancia Magnética Lumbar"
+          },
+          {
+            id: "appt_demo_2",
+            date: today,
+            time: "11:00",
+            patientId: "pat_demo_1",
+            patientName: "Mariangel Nazareth Gómez Tapias",
+            reason: "Control de planificación quirúrgica"
+          }
+        ]
+      : [];
+
     return {
-      schemaVersion: "1.0",
-      accountEmail: email || "dr.fps23@gmail.com",
-      profile: {
-        doctorName: "DR. FAUSTO PANIAGUA",
-        specialtyKey: "traumatologia",
-        specLine1: "TRAUMATOLOGÍA Y ORTOPEDIA",
-        specLine2: "CIRUGÍA DE COLUMNA",
-        city: "Santiago de los Caballeros",
-        license: "",
-        phone: "809-481-2570",
-        email: email || "dr.fps23@gmail.com",
-        social: "@fausto_paniaguasev",
-        primaryColor: "#122b49",
-        accentColor: "#c5a059",
-        logoDataUrl: "",
-        useDigitalStamp: false,
-        stampDataUrl: ""
-      },
-      patients: [
-        {
-          id: "pat_demo_1",
-          name: "Mariangel Nazareth Gómez Tapias",
-          cedula: "32283782",
-          dob: "2007-05-14",
-          sex: "Femenino",
-          phone: "809-555-0148",
-          insurance: "Privado",
-          email: "",
-          createdAt: "2026-08-11T10:00:00.000Z",
-          records: [
-            {
-              id: "rec_demo_1",
-              type: "Historia Inicial",
-              date: "2026-08-11",
-              city: "Santiago de los Caballeros",
-              motive: "Deformidad Espinal",
-              illness: "Se trata de paciente femenino de 19 años, la cual es traída por sus familiares a consulta médica por presentar deformidad espinal y dolor lumbar que ha ido en aumento con el tiempo, razón por la cual es evaluada.",
-              antPatologicos: "Negados.",
-              antAlergicos: "Negados.",
-              antQuirurgicos: "Cirugía por mielomeningocele posterior al nacimiento, válvulas de derivación, liberación de cono medular y reducción de luxación de cadera.",
-              exam: "Paciente orientada, afebril, eupneica, tolerando oxígeno ambiente. Se observa deformidad espinal con pinzamiento costo-ilíaco izquierdo, cicatriz quirúrgica lumbar tratada al momento del nacimiento.",
-              diagnosis: "Escoliosis neuromuscular secundaria a mielomeningocele.",
-              plan: "- Estudios de imágenes tipo resonancia magnética de columna vertebral (cervical, torácica y lumbar).\n- Evaluación integral preoperatoria para corrección de deformidad vertebral y artrodesis posterior.",
-              locked: true,
-              createdAt: "2026-08-11T10:30:00.000Z"
-            }
-          ],
-          documents: [
-            {
-              id: "doc_demo_1",
-              type: "resonancia",
-              title: "INDICACIÓN DE RESONANCIA MAGNÉTICA",
-              date: "2026-08-11",
-              diagnosis: "Escoliosis neuromuscular",
-              checks: ["Simple"],
-              body: "Resonancia Magnética de columna vertebral completa (cervical, torácica y lumbar) simple para evaluación de canal medular y planificación quirúrgica.",
-              createdAt: "2026-08-11T10:35:00.000Z"
-            }
-          ]
-        },
-        {
-          id: "pat_demo_2",
-          name: "Carlos Eduardo Martínez Peña",
-          cedula: "031-0458921-4",
-          dob: "1981-03-22",
-          sex: "Masculino",
-          phone: "809-555-0299",
-          insurance: "ARS Humano",
-          email: "cmartinez@ejemplo.com",
-          createdAt: "2026-11-18T14:00:00.000Z",
-          records: [
-            {
-              id: "rec_demo_2",
-              type: "Historia Inicial",
-              date: "2026-11-18",
-              city: "Moca",
-              motive: "Lumbociatalgia derecha",
-              illness: "Paciente masculino de 45 años quien refiere dolor lumbar de 3 meses de evolución con irradiación a cara posterior del muslo y pierna derecha que empeora con la sedestación prolongada.",
-              antPatologicos: "Hipertensión arterial controlada con Losartán 50 mg/día.",
-              antAlergicos: "Alergia a Penicilina (rash cutáneo).",
-              antQuirurgicos: "Apendicectomía en 2012.",
-              exam: "Marcha antálgica. Dolor a la palpación lumbar baja L4-S1. Maniobra de Lasègue positiva derecha a 45°. Fuerza muscular 5/5 en ambos miembros inferiores.",
-              diagnosis: "Hernia discal lumbar L4-L5 derecha a descartar.",
-              plan: "- Indicación de Resonancia Magnética de columna lumbosacra simple.\n- Indicación de Radiografía AP y Lateral dinámica de columna lumbar.\n- Manejo analgésico y neuromodulador.\n- Reevaluación con resultados de imágenes.",
-              locked: true,
-              createdAt: "2026-11-18T14:20:00.000Z"
-            }
-          ],
-          documents: []
-        }
-      ],
-      appointments: [
-        {
-          id: "appt_demo_1",
-          date: today,
-          time: "09:30",
-          patientId: "pat_demo_2",
-          patientName: "Carlos Eduardo Martínez Peña",
-          reason: "Revisión de Resonancia Magnética Lumbar"
-        },
-        {
-          id: "appt_demo_2",
-          date: today,
-          time: "11:00",
-          patientId: "pat_demo_1",
-          patientName: "Mariangel Nazareth Gómez Tapias",
-          reason: "Control de planificación quirúrgica"
-        }
-      ]
+      schemaVersion: "2.0",
+      accountEmail: email,
+      updatedAt: new Date().toISOString(),
+      profile,
+      patients: demoPatients,
+      appointments: demoAppointments
     };
   }
 
-  window.CliniApp.Storage = {
-    getTodayISO,
+  function normalizeWorkspace(ws, email) {
+    ws.schemaVersion = "2.0";
+    ws.accountEmail = ws.accountEmail || email || "demo@meddesk.app";
+    ws.updatedAt = ws.updatedAt || new Date().toISOString();
+    ws.patients = Array.isArray(ws.patients) ? ws.patients : [];
+    ws.appointments = Array.isArray(ws.appointments) ? ws.appointments : [];
+    ws.patients.forEach((p) => {
+      p.records = Array.isArray(p.records) ? p.records : [];
+      p.documents = Array.isArray(p.documents) ? p.documents : [];
+      p.attachments = Array.isArray(p.attachments) ? p.attachments : [];
+    });
+    return ws;
+  }
 
-    load(email) {
-      const key = window.CliniApp.CONFIG.STORAGE_KEY;
+  window.MedDeskApp.Storage = {
+    getTodayISO,
+    createFreshWorkspaceForDoctor,
+    normalizeWorkspace,
+
+    loadLocal(email) {
       try {
-        const raw = localStorage.getItem(key);
-        if (!raw) {
-          const fresh = createDefaultWorkspace(email);
-          this.save(fresh);
-          return fresh;
-        }
+        const raw = localStorage.getItem(storageKeyFor(email));
+        if (!raw) return null;
         const parsed = JSON.parse(raw);
-        if (!parsed.patients || !parsed.profile) {
-          throw new Error("Estructura inválida");
-        }
-        return parsed;
+        if (!parsed.profile || !Array.isArray(parsed.patients)) return null;
+        return normalizeWorkspace(parsed, email);
       } catch (e) {
-        const fresh = createDefaultWorkspace(email);
-        this.save(fresh);
-        return fresh;
+        return null;
       }
     },
 
-    save(workspace) {
-      const key = window.CliniApp.CONFIG.STORAGE_KEY;
-      localStorage.setItem(key, JSON.stringify(workspace));
-    },
-
-    resetDemo(email) {
-      const fresh = createDefaultWorkspace(email);
-      this.save(fresh);
-      return fresh;
+    saveLocal(workspace) {
+      workspace.updatedAt = new Date().toISOString();
+      try {
+        localStorage.setItem(storageKeyFor(workspace.accountEmail), JSON.stringify(workspace));
+      } catch (e) {
+        console.warn("LocalStorage lleno o no disponible:", e);
+      }
     },
 
     exportJSON(workspace) {
-      const blob = new Blob([JSON.stringify(workspace, null, 2)], {
-        type: "application/json"
-      });
+      const blob = new Blob([JSON.stringify(workspace, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      const safeDate = getTodayISO();
       a.href = url;
-      a.download = `respaldo_clinico_${safeDate}.json`;
+      a.download = `MedDesk_Respaldo_${getTodayISO()}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -2821,11 +3169,10 @@ textarea {
         try {
           const data = JSON.parse(e.target.result);
           if (!data.profile || !Array.isArray(data.patients)) {
-            callback(new Error("El archivo no corresponde a un respaldo válido de la plataforma."));
+            callback(new Error("El archivo no es un respaldo válido de MedDesk."));
             return;
           }
-          this.save(data);
-          callback(null, data);
+          callback(null, normalizeWorkspace(data, data.accountEmail));
         } catch (err) {
           callback(new Error("Error al leer el archivo JSON."));
         }
@@ -2835,10 +3182,369 @@ textarea {
   };
 })();
 
-
-// === TEMPLATES ===
+// ==================== 3. MOTOR DE GOOGLE DRIVE API v3 ====================
 (function () {
-  window.CliniApp = window.CliniApp || {};
+  window.MedDeskApp = window.MedDeskApp || {};
+  const { CONFIG } = window.MedDeskApp;
+
+  const DRIVE_API = "https://www.googleapis.com/drive/v3";
+  const UPLOAD_API = "https://www.googleapis.com/upload/drive/v3";
+
+  let tokenClient = null;
+  let accessToken = null;
+  let tokenExpiresAt = 0;
+  let currentUser = null;
+
+  // IDs en caché de la sesión
+  const cache = {
+    rootFolderId: null,
+    patientsFolderId: null,
+    dbFileId: null
+  };
+
+  let onStatusChange = () => {};
+
+  function setStatus(state, text) {
+    onStatusChange(state, text);
+  }
+
+  function isConnected() {
+    return Boolean(accessToken && Date.now() < tokenExpiresAt - 15000);
+  }
+
+  function hasSession() {
+    return Boolean(currentUser && currentUser.email);
+  }
+
+  function escapeQuery(str) {
+    return String(str || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+  }
+
+  function sanitizeFolderName(name, cedula) {
+    const cleanName = String(name || "Paciente")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-zA-Z0-9\s_-]/g, "")
+      .trim()
+      .replace(/\s+/g, "_")
+      .slice(0, 45);
+    const cleanId = String(cedula || "")
+      .replace(/[^a-zA-Z0-9_-]/g, "")
+      .slice(0, 20);
+    return cleanId ? `${cleanName}_${cleanId}` : cleanName || "Paciente";
+  }
+
+  async function apiFetch(url, options = {}) {
+    if (!accessToken) {
+      throw new Error("AUTH_REQUIRED");
+    }
+    const headers = Object.assign({}, options.headers || {}, {
+      Authorization: `Bearer ${accessToken}`
+    });
+    const res = await fetch(url, Object.assign({}, options, { headers }));
+    if (res.status === 401) {
+      accessToken = null;
+      tokenExpiresAt = 0;
+      setStatus("warn", "Sesión Drive expirada — Clic para reconectar");
+      throw new Error("AUTH_EXPIRED");
+    }
+    if (!res.ok) {
+      const errText = await res.text().catch(() => "");
+      throw new Error(`Drive API ${res.status}: ${errText.slice(0, 200)}`);
+    }
+    return res;
+  }
+
+  async function fetchUserInfo() {
+    // Intento 1: OAuth userinfo
+    try {
+      const res = await apiFetch("https://www.googleapis.com/oauth2/v3/userinfo");
+      const info = await res.json();
+      if (info && info.email) {
+        return { email: info.email, name: info.name || info.email.split("@")[0], picture: info.picture || "" };
+      }
+    } catch (e) {
+      // Fallback a Drive about
+    }
+    const res2 = await apiFetch(`${DRIVE_API}/about?fields=user(displayName,emailAddress,photoLink)`);
+    const data2 = await res2.json();
+    const u = data2.user || {};
+    return {
+      email: u.emailAddress || "medico@gmail.com",
+      name: u.displayName || "Médico",
+      picture: u.photoLink || ""
+    };
+  }
+
+  async function findFolder(name, parentId) {
+    let q = `name='${escapeQuery(name)}' and mimeType='application/vnd.google-apps.folder' and trashed=false`;
+    if (parentId) {
+      q += ` and '${parentId}' in parents`;
+    } else {
+      q += ` and 'root' in parents`;
+    }
+    const res = await apiFetch(
+      `${DRIVE_API}/files?q=${encodeURIComponent(q)}&fields=files(id,name,webViewLink)&spaces=drive`
+    );
+    const data = await res.json();
+    return data.files && data.files.length ? data.files[0] : null;
+  }
+
+  async function createFolder(name, parentId) {
+    const metadata = {
+      name,
+      mimeType: "application/vnd.google-apps.folder"
+    };
+    if (parentId) metadata.parents = [parentId];
+    const res = await apiFetch(`${DRIVE_API}/files?fields=id,name,webViewLink`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(metadata)
+    });
+    return await res.json();
+  }
+
+  async function ensureFolder(name, parentId) {
+    const existing = await findFolder(name, parentId);
+    if (existing) return existing;
+    return await createFolder(name, parentId);
+  }
+
+  async function findFile(name, parentId) {
+    const q = `name='${escapeQuery(name)}' and '${parentId}' in parents and trashed=false`;
+    const res = await apiFetch(
+      `${DRIVE_API}/files?q=${encodeURIComponent(q)}&fields=files(id,name,modifiedTime,webViewLink)&spaces=drive`
+    );
+    const data = await res.json();
+    return data.files && data.files.length ? data.files[0] : null;
+  }
+
+  async function writeJsonFile(fileName, parentId, jsonObj, existingFileId) {
+    const jsonString = JSON.stringify(jsonObj, null, 2);
+
+    if (existingFileId) {
+      try {
+        const res = await apiFetch(
+          `${UPLOAD_API}/files/${existingFileId}?uploadType=media&fields=id,name,modifiedTime`,
+          {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json; charset=UTF-8" },
+            body: jsonString
+          }
+        );
+        return await res.json();
+      } catch (e) {
+        if (e.message === "AUTH_EXPIRED" || e.message === "AUTH_REQUIRED") throw e;
+        // Si el archivo fue borrado manualmente en Drive, lo volvemos a crear abajo
+      }
+    }
+
+    const boundary = "-------MedDeskBoundary" + Date.now();
+    const metadata = {
+      name: fileName,
+      mimeType: "application/json",
+      parents: [parentId]
+    };
+    const multipartBody =
+      `--${boundary}\r\n` +
+      `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
+      `${JSON.stringify(metadata)}\r\n` +
+      `--${boundary}\r\n` +
+      `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
+      `${jsonString}\r\n` +
+      `--${boundary}--`;
+
+    const res = await apiFetch(
+      `${UPLOAD_API}/files?uploadType=multipart&fields=id,name,modifiedTime`,
+      {
+        method: "POST",
+        headers: { "Content-Type": `multipart/related; boundary=${boundary}` },
+        body: multipartBody
+      }
+    );
+    return await res.json();
+  }
+
+  async function ensureRootStructure() {
+    if (!cache.rootFolderId) {
+      const root = await ensureFolder(CONFIG.DRIVE_ROOT_FOLDER, null);
+      cache.rootFolderId = root.id;
+    }
+    if (!cache.patientsFolderId) {
+      const pats = await ensureFolder(CONFIG.DRIVE_PATIENTS_FOLDER, cache.rootFolderId);
+      cache.patientsFolderId = pats.id;
+    }
+    return { rootFolderId: cache.rootFolderId, patientsFolderId: cache.patientsFolderId };
+  }
+
+  async function loadDatabaseFromDrive() {
+    setStatus("syncing", "Conectando con Drive...");
+    await ensureRootStructure();
+    const dbFile = await findFile(CONFIG.DRIVE_DB_FILENAME, cache.rootFolderId);
+    if (!dbFile) {
+      cache.dbFileId = null;
+      return null;
+    }
+    cache.dbFileId = dbFile.id;
+    const res = await apiFetch(`${DRIVE_API}/files/${dbFile.id}?alt=media`);
+    const json = await res.json();
+    setStatus("ok", "Sincronizado con Drive");
+    return json;
+  }
+
+  async function saveDatabaseToDrive(workspace) {
+    if (!isConnected()) {
+      setStatus("warn", "Drive desconectado — Guardado local");
+      return false;
+    }
+    setStatus("syncing", "Guardando en Drive...");
+    await ensureRootStructure();
+    if (!cache.dbFileId) {
+      const existing = await findFile(CONFIG.DRIVE_DB_FILENAME, cache.rootFolderId);
+      if (existing) cache.dbFileId = existing.id;
+    }
+    const saved = await writeJsonFile(CONFIG.DRIVE_DB_FILENAME, cache.rootFolderId, workspace, cache.dbFileId);
+    cache.dbFileId = saved.id;
+    const nowTime = new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+    setStatus("ok", `Guardado en Drive (${nowTime})`);
+    return true;
+  }
+
+  async function ensurePatientFolders(patient) {
+    await ensureRootStructure();
+    const folderName = sanitizeFolderName(patient.name, patient.cedula);
+    if (!patient.driveFolderId) {
+      const pf = await ensureFolder(folderName, cache.patientsFolderId);
+      patient.driveFolderId = pf.id;
+    }
+    if (!patient.attachmentsFolderId) {
+      const af = await ensureFolder("Estudios_Adjuntos", patient.driveFolderId);
+      patient.attachmentsFolderId = af.id;
+    }
+    return {
+      patientFolderId: patient.driveFolderId,
+      attachmentsFolderId: patient.attachmentsFolderId
+    };
+  }
+
+  // Guarda también un resumen individual del paciente dentro de su propia carpeta en Drive
+  async function syncPatientSummaryFile(patient) {
+    if (!isConnected()) return;
+    try {
+      const { patientFolderId } = await ensurePatientFolders(patient);
+      const existing = await findFile("expediente_paciente.json", patientFolderId);
+      await writeJsonFile("expediente_paciente.json", patientFolderId, patient, existing ? existing.id : null);
+    } catch (e) {
+      console.warn("No se pudo actualizar resumen individual del paciente:", e);
+    }
+  }
+
+  async function uploadPatientAttachment(patient, file, note) {
+    if (!isConnected()) throw new Error("AUTH_REQUIRED");
+    const { attachmentsFolderId } = await ensurePatientFolders(patient);
+
+    const metadata = {
+      name: file.name,
+      parents: [attachmentsFolderId],
+      description: note || ""
+    };
+    const form = new FormData();
+    form.append("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json" }));
+    form.append("file", file);
+
+    const res = await apiFetch(
+      `${UPLOAD_API}/files?uploadType=multipart&fields=id,name,mimeType,size,webViewLink`,
+      {
+        method: "POST",
+        body: form
+      }
+    );
+    return await res.json();
+  }
+
+  async function downloadFileAsBlobUrl(driveFileId) {
+    const res = await apiFetch(`${DRIVE_API}/files/${driveFileId}?alt=media`);
+    const blob = await res.blob();
+    return URL.createObjectURL(blob);
+  }
+
+  async function trashDriveFile(driveFileId) {
+    if (!isConnected() || !driveFileId) return;
+    await apiFetch(`${DRIVE_API}/files/${driveFileId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ trashed: true })
+    });
+  }
+
+  function requestGoogleAuth(promptMode = "select_account") {
+    return new Promise((resolve, reject) => {
+      if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
+        reject(new Error("Los servicios de Google aún se están cargando. Espera 2 segundos e intenta de nuevo."));
+        return;
+      }
+
+      tokenClient = window.google.accounts.oauth2.initTokenClient({
+        client_id: CONFIG.GOOGLE_CLIENT_ID,
+        scope: CONFIG.GOOGLE_SCOPES,
+        callback: async (tokenResponse) => {
+          if (tokenResponse.error) {
+            reject(new Error(tokenResponse.error_description || tokenResponse.error));
+            return;
+          }
+          accessToken = tokenResponse.access_token;
+          tokenExpiresAt = Date.now() + (Number(tokenResponse.expires_in || 3500) * 1000);
+          try {
+            currentUser = await fetchUserInfo();
+            resolve(currentUser);
+          } catch (err) {
+            reject(err);
+          }
+        },
+        error_callback: (err) => {
+          reject(new Error(err && err.message ? err.message : "Ventana de inicio de sesión cerrada o bloqueada."));
+        }
+      });
+
+      tokenClient.requestAccessToken({ prompt: promptMode });
+    });
+  }
+
+  function signOut() {
+    if (accessToken && window.google && window.google.accounts && window.google.accounts.oauth2) {
+      try {
+        window.google.accounts.oauth2.revoke(accessToken);
+      } catch (e) {}
+    }
+    accessToken = null;
+    tokenExpiresAt = 0;
+    currentUser = null;
+    cache.rootFolderId = null;
+    cache.patientsFolderId = null;
+    cache.dbFileId = null;
+  }
+
+  window.MedDeskApp.Drive = {
+    setStatusListener(fn) { onStatusChange = fn; },
+    isConnected,
+    hasSession,
+    getUser: () => currentUser,
+    getRootFolderUrl: () => (cache.rootFolderId ? `https://drive.google.com/drive/folders/${cache.rootFolderId}` : "https://drive.google.com"),
+    requestGoogleAuth,
+    loadDatabaseFromDrive,
+    saveDatabaseToDrive,
+    ensurePatientFolders,
+    syncPatientSummaryFile,
+    uploadPatientAttachment,
+    downloadFileAsBlobUrl,
+    trashDriveFile,
+    signOut
+  };
+})();
+
+// ==================== 4. MOTOR DE PLANTILLAS EDITORIALES ====================
+(function () {
+  window.MedDeskApp = window.MedDeskApp || {};
 
   const TEMPLATE_META = {
     medicamentos: {
@@ -2943,7 +3649,6 @@ textarea {
     return formatted.charAt(0).toUpperCase() + formatted.slice(1);
   }
 
-  // Convierte una historia médica en texto estructurado listo para el Informe Médico
   function buildReportTextFromRecord(record, profile) {
     const city = record.city || profile.city || "";
     const longDate = formatLongSpanishDate(record.date);
@@ -2967,18 +3672,10 @@ textarea {
 
   function renderFooterItems(profile) {
     const items = [];
-    if (profile.phone) {
-      items.push(`<span class="sheet-footer-item">📞 ${escapeHtml(profile.phone)}</span>`);
-    }
-    if (profile.email) {
-      items.push(`<span class="sheet-footer-item">✉️ ${escapeHtml(profile.email)}</span>`);
-    }
-    if (profile.social) {
-      items.push(`<span class="sheet-footer-item">📷 ${escapeHtml(profile.social)}</span>`);
-    }
-    if (!items.length) {
-      return `<span class="sheet-footer-item">${escapeHtml(profile.doctorName)}</span>`;
-    }
+    if (profile.phone) items.push(`<span class="sheet-footer-item">📞 ${escapeHtml(profile.phone)}</span>`);
+    if (profile.email) items.push(`<span class="sheet-footer-item">✉️ ${escapeHtml(profile.email)}</span>`);
+    if (profile.social) items.push(`<span class="sheet-footer-item">📷 ${escapeHtml(profile.social)}</span>`);
+    if (!items.length) return `<span class="sheet-footer-item">${escapeHtml(profile.doctorName)}</span>`;
     return items.join(`<span class="sheet-footer-sep">|</span>`);
   }
 
@@ -2986,7 +3683,6 @@ textarea {
     const safe = escapeHtml(text || "");
     if (!isReport) return safe;
 
-    // Resalta automáticamente los acápites clínicos estándar del Informe Médico
     const headings = [
       "Motivo de consulta:",
       "Enfermedad actual:",
@@ -3035,12 +3731,7 @@ textarea {
             </span>`;
         })
         .join("");
-
-      checksHtml = `
-        <div class="sheet-checks-row">
-          <span>${escapeHtml(meta.checks.label)}</span>
-          ${boxes}
-        </div>`;
+      checksHtml = `<div class="sheet-checks-row"><span>${escapeHtml(meta.checks.label)}</span>${boxes}</div>`;
     }
 
     const sectionHeadingHtml = meta.sectionHeading
@@ -3128,7 +3819,7 @@ textarea {
     `;
   }
 
-  window.CliniApp.Templates = {
+  window.MedDeskApp.Templates = {
     TEMPLATE_META,
     getInitials,
     formatDateDisplay,
@@ -3138,20 +3829,24 @@ textarea {
   };
 })();
 
-
-// === APP ===
+// ==================== 5. CONTROLADOR PRINCIPAL DE LA APP ====================
 (function () {
-  const { CONFIG, Storage, Templates } = window.CliniApp;
+  const { CONFIG, Storage, Drive, Templates } = window.MedDeskApp;
 
-  // Estado en memoria
   let workspace = null;
   let activePatientId = null;
   let calendarDate = new Date();
   let selectedCalendarISO = Storage.getTodayISO();
   let currentDocChecks = [];
   let recordSubmitMode = "save";
+  let isDemoMode = false;
 
-  // ==================== UTILIDADES ====================
+  // Cola de sincronización segura para evitar choques con Google Drive
+  let syncTimer = null;
+  let isSyncRunning = false;
+  let pendingSync = false;
+  let lastPreviewBlobUrl = null;
+
   function $(id) {
     return document.getElementById(id);
   }
@@ -3175,26 +3870,160 @@ textarea {
     return age >= 0 ? age : "";
   }
 
+  function formatBytes(bytes) {
+    const b = Number(bytes || 0);
+    if (!b) return "";
+    if (b < 1024) return `${b} B`;
+    if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} KB`;
+    return `${(b / (1024 * 1024)).toFixed(2)} MB`;
+  }
+
   function showToast(message) {
     const container = $("toast-container");
     const el = document.createElement("div");
     el.className = "toast";
     el.textContent = message;
     container.appendChild(el);
-    setTimeout(() => el.remove(), 3200);
+    setTimeout(() => el.remove(), 3500);
   }
 
+  // Optimiza imágenes de logotipo y sello (máx 520px) manteniendo transparencia PNG
+  function compressImageFile(file, maxSize, callback) {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        let w = img.width;
+        let h = img.height;
+        if (w > maxSize || h > maxSize) {
+          if (w > h) {
+            h = Math.round((h * maxSize) / w);
+            w = maxSize;
+          } else {
+            w = Math.round((w * maxSize) / h);
+            h = maxSize;
+          }
+        }
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        callback(canvas.toDataURL("image/png"));
+      };
+      img.onerror = () => callback(ev.target.result);
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // ==================== ESTADO DE SINCRONIZACIÓN DRIVE ====================
+  function updateDriveUIStatus(state, text) {
+    const chip = $("topbar-sync-chip");
+    const chipText = $("sync-chip-text");
+    const badge = $("sidebar-drive-badge");
+    const settingsTitle = $("settings-drive-title");
+    const settingsDesc = $("settings-drive-desc");
+    const openFolderBtn = $("btn-settings-open-folder");
+
+    chip.className = "sync-chip";
+    badge.className = "badge-pill";
+
+    if (isDemoMode || !Drive.hasSession()) {
+      chip.classList.add("warn");
+      chipText.textContent = "Modo Demo Local";
+      badge.classList.add("badge-local");
+      badge.textContent = "Local";
+      settingsTitle.textContent = "Modo Demostración Local (sin Google Drive)";
+      settingsDesc.textContent = "Haz clic en 'Conectar Google Drive' para vincular tu cuenta de Gmail y guardar todo en la nube.";
+      openFolderBtn.classList.add("hidden");
+      return;
+    }
+
+    const user = Drive.getUser();
+    if (state === "ok") {
+      chip.classList.add("ok");
+      chipText.textContent = `☁️ ${text}`;
+      badge.classList.add("badge-drive-ok");
+      badge.textContent = "Drive OK";
+      settingsTitle.textContent = `Conectado a Google Drive (${user.email})`;
+      settingsDesc.textContent = `Carpeta activa: ${CONFIG.DRIVE_ROOT_FOLDER}/ — ${text}`;
+      openFolderBtn.classList.remove("hidden");
+    } else if (state === "syncing") {
+      chip.classList.add("syncing");
+      chipText.textContent = `🔄 ${text}`;
+      badge.classList.add("badge-drive-sync");
+      badge.textContent = "Guardando...";
+    } else {
+      chip.classList.add("warn");
+      chipText.textContent = `⚠️ ${text}`;
+      badge.classList.add("badge-drive-warn");
+      badge.textContent = "Reconectar";
+      settingsTitle.textContent = `Sesión pausada (${user.email})`;
+      settingsDesc.textContent = "Tu respaldo local está seguro. Pulsa 'Conectar / Reconectar' para reanudar Google Drive.";
+    }
+  }
+
+  async function executeCloudSync(patientToAlsoSync) {
+    if (isDemoMode || !Drive.isConnected()) return;
+    if (isSyncRunning) {
+      pendingSync = true;
+      return;
+    }
+    isSyncRunning = true;
+    try {
+      await Drive.saveDatabaseToDrive(workspace);
+      if (patientToAlsoSync) {
+        await Drive.syncPatientSummaryFile(patientToAlsoSync);
+      }
+    } catch (err) {
+      console.error("Error sincronizando con Drive:", err);
+      if (err.message === "AUTH_EXPIRED" || err.message === "AUTH_REQUIRED") {
+        showToast("Tu sesión de Google Drive expiró. Haz clic en el botón de sincronización para reconectar.");
+      } else {
+        updateDriveUIStatus("warn", "Error al guardar en Drive");
+        showToast("Guardado en local. No se pudo sincronizar con Drive ahora.");
+      }
+    } finally {
+      isSyncRunning = false;
+      if (pendingSync) {
+        pendingSync = false;
+        executeCloudSync(null);
+      }
+    }
+  }
+
+  function saveAndRefresh(patientToAlsoSync) {
+    Storage.saveLocal(workspace);
+    updateGlobalStats();
+
+    if (!isDemoMode && Drive.isConnected()) {
+      clearTimeout(syncTimer);
+      updateDriveUIStatus("syncing", "Sincronizando...");
+      syncTimer = setTimeout(() => executeCloudSync(patientToAlsoSync || null), 650);
+    }
+  }
+
+  // ==================== TEMA Y ESTADÍSTICAS ====================
   function applyBrandTheme() {
     const p = workspace.profile;
     const root = document.documentElement;
     root.style.setProperty("--doc-primary", p.primaryColor || "#122b49");
     root.style.setProperty("--doc-accent", p.accentColor || "#c5a059");
 
-    // Actualizar sidebar y nombres
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) themeMeta.setAttribute("content", p.primaryColor || "#122b49");
+
     $("sidebar-doctor-name").textContent = p.doctorName || "Consultorio Médico";
     $("sidebar-doctor-specialty").textContent = p.specLine1 || "Especialidad Médica";
     $("dashboard-welcome").textContent = `Bienvenido(a), ${p.doctorName || "Doctor"}`;
     $("sidebar-powered-by").textContent = `Impulsado por ${CONFIG.PLATFORM_NAME}`;
+
+    const user = Drive.getUser();
+    $("dashboard-account-subtitle").textContent =
+      !isDemoMode && user
+        ? `Cuenta sincronizada: ${user.email} • Carpeta privada en Google Drive.`
+        : "Modo Demostración Local • Conecta Google Drive desde Mi Perfil cuando quieras.";
 
     const logoContainer = $("sidebar-logo-container");
     if (p.logoDataUrl) {
@@ -3202,11 +4031,6 @@ textarea {
     } else {
       logoContainer.innerHTML = `<span class="logo-initials">${escapeHtml(Templates.getInitials(p.doctorName))}</span>`;
     }
-  }
-
-  function saveAndRefresh() {
-    Storage.save(workspace);
-    updateGlobalStats();
   }
 
   function updateGlobalStats() {
@@ -3248,9 +4072,7 @@ textarea {
       renderCalendar();
       renderDayAppointments();
     } else if (viewName === "patients") {
-      if (!activePatientId) {
-        showPatientsList();
-      }
+      if (!activePatientId) showPatientsList();
       renderPatientsTable();
     } else if (viewName === "history-search") {
       runAdvancedSearch();
@@ -3267,7 +4089,7 @@ textarea {
     $("sidebar-overlay").classList.add("hidden");
   }
 
-  // ==================== DASHBOARD Y CALENDARIO ====================
+  // ==================== DASHBOARD & CALENDARIO ====================
   function renderCalendar() {
     const year = calendarDate.getFullYear();
     const month = calendarDate.getMonth();
@@ -3275,7 +4097,7 @@ textarea {
     $("calendar-month-label").textContent = monthName.charAt(0).toUpperCase() + monthName.slice(1);
 
     const firstDay = new Date(year, month, 1);
-    let startOffset = firstDay.getDay() - 1; // Lunes = 0
+    let startOffset = firstDay.getDay() - 1;
     if (startOffset < 0) startOffset = 6;
     const daysInMonth = new Date(year, month + 1, 0).getDate();
     const todayISO = Storage.getTodayISO();
@@ -3332,11 +4154,7 @@ textarea {
           <div class="appt-reason">${escapeHtml(a.reason || "Consulta médica")}</div>
         </div>
         <div class="toolbar-inline">
-          ${
-            a.patientId
-              ? `<button class="btn btn-sm btn-primary" data-open-pat="${a.patientId}">Expediente</button>`
-              : ""
-          }
+          ${a.patientId ? `<button class="btn btn-sm btn-primary" data-open-pat="${a.patientId}">Expediente</button>` : ""}
           <button class="btn btn-sm btn-outline" data-del-appt="${a.id}" title="Eliminar cita">✕</button>
         </div>
       </div>
@@ -3383,7 +4201,7 @@ textarea {
     });
 
     if (!filtered.length) {
-      tbody.innerHTML = `<tr><td colspan="7" class="empty-state">No se encontraron pacientes. Haz clic en "+ Registrar Paciente" para iniciar.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="7" class="empty-state">No hay pacientes registrados aún. Pulsa "+ Registrar Paciente" para comenzar.</td></tr>`;
       return;
     }
 
@@ -3399,7 +4217,7 @@ textarea {
             <td>${escapeHtml(p.cedula || "—")}</td>
             <td>${age !== "" ? `${age} años` : "—"} / ${escapeHtml(p.sex || "—")}</td>
             <td>${escapeHtml(p.phone || "—")}</td>
-            <td><span class="badge-local">${records.length} registro${records.length === 1 ? "" : "s"}</span></td>
+            <td><span class="badge-pill badge-local">${records.length} registro${records.length === 1 ? "" : "s"}</span></td>
             <td>${lastDate}</td>
             <td>
               <div class="toolbar-inline">
@@ -3424,7 +4242,7 @@ textarea {
     });
   }
 
-  // ==================== EXPEDIENTE INDIVIDUAL E HISTORIAS INMUTABLES ====================
+  // ==================== EXPEDIENTE INDIVIDUAL ====================
   function getActivePatient() {
     return workspace.patients.find((p) => p.id === activePatientId) || null;
   }
@@ -3457,7 +4275,14 @@ textarea {
       ${pat.insurance ? `<span>🏥 <strong>Seguro:</strong> ${escapeHtml(pat.insurance)}</span>` : ""}
     `;
 
-    // Alerta automática de alergias según la última historia registrada
+    // Botón directo a carpeta del paciente en Google Drive
+    const driveFolderBtn = $("btn-open-patient-drive-folder");
+    if (!isDemoMode && Drive.isConnected() && pat.driveFolderId) {
+      driveFolderBtn.classList.remove("hidden");
+    } else {
+      driveFolderBtn.classList.add("hidden");
+    }
+
     const latest = getLatestRecord(pat);
     const allergyText = latest ? (latest.antAlergicos || "").trim() : "";
     const isNegated = !allergyText || /^negad[oa]s?\.?$|^ningun[ao]\.?$|^no\.?$|^sin alergias\.?$/i.test(allergyText);
@@ -3476,6 +4301,7 @@ textarea {
     switchChartTab("timeline");
     renderPatientTimeline(pat);
     renderPatientDocsHistory(pat);
+    renderPatientAttachments(pat);
   }
 
   function switchChartTab(tabName) {
@@ -3596,7 +4422,6 @@ textarea {
         "Se heredan los Antecedentes e Impresión Diagnóstica previos. La historia anterior permanece intacta.";
       $("rec-type").value = "Hoja de Evolución";
 
-      // Herencia automática de acápites permanentes + diagnóstico
       $("rec-ant-pat").value = prevRec.antPatologicos || "Negados.";
       $("rec-ant-ale").value = prevRec.antAlergicos || "Negados.";
       $("rec-ant-qui").value = prevRec.antQuirurgicos || "Negados.";
@@ -3614,7 +4439,6 @@ textarea {
         <div><strong>Plan previo:</strong> ${escapeHtml(prevRec.plan)}</div>
       `;
 
-      // Guardar referencia para clonado rápido a 1 clic
       $("btn-clone-prev-full").onclick = () => {
         $("rec-motive").value = prevRec.motive || "";
         $("rec-illness").value = prevRec.illness || "";
@@ -3689,6 +4513,89 @@ textarea {
     });
   }
 
+  // ==================== ESTUDIOS ADJUNTOS EN GOOGLE DRIVE ====================
+  function renderPatientAttachments(pat) {
+    const list = $("patient-attachments-list");
+    const items = [...(pat.attachments || [])].sort((a, b) => (b.uploadedAt || "").localeCompare(a.uploadedAt || ""));
+
+    if (!items.length) {
+      list.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">No hay estudios ni imágenes adjuntas aún para este paciente.</div>`;
+      return;
+    }
+
+    list.innerHTML = items
+      .map((att) => {
+        const isImg = (att.mimeType || "").startsWith("image/");
+        const icon = isImg ? "🩻" : "📑";
+        return `
+          <div class="attachment-card">
+            <div>
+              <div class="attachment-top">
+                <div class="attachment-icon">${icon}</div>
+                <div style="min-width:0; flex:1;">
+                  <div class="attachment-name">${escapeHtml(att.name)}</div>
+                  <div class="attachment-meta">${Templates.formatDateDisplay((att.uploadedAt || "").slice(0, 10))} ${att.size ? `• ${formatBytes(att.size)}` : ""}</div>
+                </div>
+              </div>
+              ${att.note ? `<div class="attachment-note" style="margin-top:0.55rem;">${escapeHtml(att.note)}</div>` : ""}
+            </div>
+            <div class="toolbar-inline">
+              <button class="btn btn-sm btn-primary" data-preview-att="${att.id}">👁️ Ver</button>
+              ${att.webViewLink ? `<a class="btn btn-sm btn-outline" href="${att.webViewLink}" target="_blank" rel="noopener">📁 Drive</a>` : ""}
+              <button class="btn btn-sm btn-danger-outline" data-delete-att="${att.id}" title="Mover a papelera">✕</button>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+
+    list.querySelectorAll("[data-preview-att]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const att = items.find((x) => x.id === btn.dataset.previewAtt);
+        if (!att) return;
+        if (!Drive.isConnected()) {
+          showToast("Conecta tu Google Drive para abrir archivos almacenados en la nube.");
+          return;
+        }
+        try {
+          showToast("Descargando estudio desde Google Drive...");
+          if (lastPreviewBlobUrl) URL.revokeObjectURL(lastPreviewBlobUrl);
+          lastPreviewBlobUrl = await Drive.downloadFileAsBlobUrl(att.driveFileId);
+          $("media-preview-title").textContent = att.note ? `${att.name} — ${att.note}` : att.name;
+          $("media-preview-download").href = lastPreviewBlobUrl;
+          $("media-preview-download").download = att.name;
+          $("media-preview-drive-link").href = att.webViewLink || "#";
+
+          const stage = $("media-preview-stage");
+          if ((att.mimeType || "").startsWith("image/")) {
+            stage.innerHTML = `<img src="${lastPreviewBlobUrl}" alt="${escapeHtml(att.name)}" />`;
+          } else {
+            stage.innerHTML = `<iframe src="${lastPreviewBlobUrl}"></iframe>`;
+          }
+          openModal("modal-media-preview");
+        } catch (e) {
+          showToast("No se pudo cargar la vista previa. Puedes abrirlo directamente en Drive.");
+        }
+      });
+    });
+
+    list.querySelectorAll("[data-delete-att]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const att = items.find((x) => x.id === btn.dataset.deleteAtt);
+        if (!att || !confirm(`¿Quitar "${att.name}" del expediente y moverlo a la papelera de Drive?`)) return;
+        try {
+          if (Drive.isConnected() && att.driveFileId) {
+            await Drive.trashDriveFile(att.driveFileId);
+          }
+        } catch (e) {}
+        pat.attachments = (pat.attachments || []).filter((x) => x.id !== att.id);
+        saveAndRefresh(pat);
+        renderPatientAttachments(pat);
+        showToast("Adjunto movido a la papelera.");
+      });
+    });
+  }
+
   // ==================== BUSCADOR CLÍNICO AVANZADO ====================
   function runAdvancedSearch() {
     const fName = ($("sf-name").value || "").trim().toLowerCase();
@@ -3713,18 +4620,9 @@ textarea {
         if (fDiag && !(rec.diagnosis || "").toLowerCase().includes(fDiag)) return;
         if (fKey) {
           const haystack = [
-            pat.name,
-            rec.motive,
-            rec.illness,
-            rec.antPatologicos,
-            rec.antAlergicos,
-            rec.antQuirurgicos,
-            rec.exam,
-            rec.diagnosis,
-            rec.plan
-          ]
-            .join(" ")
-            .toLowerCase();
+            pat.name, rec.motive, rec.illness, rec.antPatologicos,
+            rec.antAlergicos, rec.antQuirurgicos, rec.exam, rec.diagnosis, rec.plan
+          ].join(" ").toLowerCase();
           if (!haystack.includes(fKey)) return;
         }
         rows.push({ pat, rec, age });
@@ -3777,7 +4675,7 @@ textarea {
     });
   }
 
-  // ==================== MOTOR DE PLANTILLAS E INDICACIONES ====================
+  // ==================== GENERADOR DE PLANTILLAS ====================
   function populateDocPatientDropdown() {
     const sel = $("doc-patient-select");
     const prevVal = sel.value;
@@ -3921,8 +4819,6 @@ textarea {
   // ==================== CONFIGURACIÓN MARCA BLANCA ====================
   function loadSettingsForm() {
     const p = workspace.profile;
-
-    // Llenar selector de especialidades
     const specSel = $("set-specialty-key");
     if (!specSel.options.length) {
       Object.entries(CONFIG.SPECIALTIES).forEach(([key, val]) => {
@@ -3947,17 +4843,12 @@ textarea {
     $("hex-primary-label").textContent = p.primaryColor || "#122b49";
     $("hex-accent-label").textContent = p.accentColor || "#c5a059";
 
-    $("settings-logo-preview").innerHTML = p.logoDataUrl
-      ? `<img src="${p.logoDataUrl}" alt="Logo" />`
-      : "Sin logo";
+    $("settings-logo-preview").innerHTML = p.logoDataUrl ? `<img src="${p.logoDataUrl}" alt="Logo" />` : "Sin logo";
 
     $("set-use-digital-stamp").checked = Boolean(p.useDigitalStamp);
     $("digital-stamp-uploader").classList.toggle("hidden", !p.useDigitalStamp);
-    $("settings-stamp-preview").innerHTML = p.stampDataUrl
-      ? `<img src="${p.stampDataUrl}" alt="Sello" />`
-      : "Sin sello";
+    $("settings-stamp-preview").innerHTML = p.stampDataUrl ? `<img src="${p.stampDataUrl}" alt="Sello" />` : "Sin sello";
 
-    // Paletas rápidas
     const presetsEl = $("palette-presets");
     presetsEl.innerHTML = CONFIG.PALETTES.map(
       (pal, i) => `
@@ -3977,16 +4868,13 @@ textarea {
         $("hex-accent-label").textContent = pal.accent;
       });
     });
+
+    updateDriveUIStatus(Drive.isConnected() ? "ok" : "warn", Drive.isConnected() ? "Conectado" : "Desconectado");
   }
 
   // ==================== MODALES ====================
-  function openModal(id) {
-    $(id).classList.remove("hidden");
-  }
-
-  function closeModal(id) {
-    $(id).classList.add("hidden");
-  }
+  function openModal(id) { $(id).classList.remove("hidden"); }
+  function closeModal(id) { $(id).classList.add("hidden"); }
 
   function openPatientModal(existingPatient) {
     $("patient-form").reset();
@@ -4023,14 +4911,8 @@ textarea {
     openModal("modal-appointment");
   }
 
-  // ==================== INICIALIZACIÓN Y EVENTOS ====================
-  function enterApp(email) {
-    workspace = Storage.load(email);
-    if (email && !workspace.accountEmail) {
-      workspace.accountEmail = email;
-      Storage.save(workspace);
-    }
-
+  // ==================== ACCESO: GOOGLE DRIVE O DEMO ====================
+  function launchAppShell() {
     $("login-screen").classList.add("hidden");
     $("app-shell").classList.remove("hidden");
 
@@ -4046,26 +4928,129 @@ textarea {
     applyBrandTheme();
     updateGlobalStats();
     navigateTo("dashboard");
-    showToast(`Sesión iniciada • ${workspace.profile.doctorName}`);
   }
 
-  function bindEvents() {
-    // Nombre de plataforma en login
-    $("login-platform-name").textContent = CONFIG.PLATFORM_NAME;
-    document.title = `${CONFIG.PLATFORM_NAME} — Plataforma Médica Inteligente`;
+  async function handleGoogleLoginFlow(fromInsideApp) {
+    const btn = $("btn-google-signin");
+    const statusMsg = $("login-status-msg");
+    if (!fromInsideApp) {
+      btn.disabled = true;
+      statusMsg.textContent = "Abriendo ventana segura de Google...";
+    }
 
-    // Login
-    $("login-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      enterApp($("login-email").value.trim());
-    });
-    $("btn-demo-login").addEventListener("click", () => enterApp("dr.fps23@gmail.com"));
+    try {
+      const user = await Drive.requestGoogleAuth("select_account");
+      isDemoMode = false;
+
+      if (!fromInsideApp) {
+        statusMsg.textContent = `Hola ${user.name}. Cargando tu consultorio desde Google Drive...`;
+      } else {
+        showToast("Conectado a Google Drive. Sincronizando...");
+      }
+
+      const driveData = await Drive.loadDatabaseFromDrive();
+      const localData = Storage.loadLocal(user.email);
+
+      if (driveData && driveData.profile && Array.isArray(driveData.patients)) {
+        workspace = Storage.normalizeWorkspace(driveData, user.email);
+        Storage.saveLocal(workspace);
+        updateDriveUIStatus("ok", "Sincronizado con Drive");
+        showToast(`Expedientes cargados desde tu Google Drive (${workspace.patients.length} pacientes).`);
+      } else if (fromInsideApp && workspace) {
+        // El usuario venía de local/demo y acaba de conectar Drive: subimos su trabajo actual
+        workspace.accountEmail = user.email;
+        if (!workspace.profile.email) workspace.profile.email = user.email;
+        Storage.saveLocal(workspace);
+        await Drive.saveDatabaseToDrive(workspace);
+        showToast("Tu consultorio se vinculó y guardó en Google Drive.");
+      } else if (localData) {
+        workspace = localData;
+        await Drive.saveDatabaseToDrive(workspace);
+        showToast("Respaldo local sincronizado con tu nueva carpeta en Google Drive.");
+      } else {
+        // Primera vez del médico en MedDesk
+        workspace = Storage.createFreshWorkspaceForDoctor(user, false);
+        Storage.saveLocal(workspace);
+        await Drive.saveDatabaseToDrive(workspace);
+        showToast(`¡Bienvenido(a)! Se creó la carpeta ${CONFIG.DRIVE_ROOT_FOLDER} en tu Google Drive.`);
+      }
+
+      launchAppShell();
+    } catch (err) {
+      console.error("Error Google Login:", err);
+      const msg = err && err.message ? err.message : "No se pudo completar el inicio de sesión.";
+      if (!fromInsideApp) {
+        statusMsg.textContent = `Error: ${msg}`;
+      } else {
+        showToast(`Error conectando Drive: ${msg}`);
+      }
+    } finally {
+      if (!fromInsideApp) btn.disabled = false;
+    }
+  }
+
+  function enterDemoMode() {
+    isDemoMode = true;
+    const demoEmail = "dr.fps23@gmail.com";
+    workspace = Storage.loadLocal(demoEmail) || Storage.createFreshWorkspaceForDoctor({ email: demoEmail }, true);
+    Storage.saveLocal(workspace);
+    updateDriveUIStatus("warn", "Modo Demo Local");
+    launchAppShell();
+    showToast("Sesión iniciada en Modo Demostración Local.");
+  }
+
+  // ==================== EVENTOS ====================
+  function bindEvents() {
+    Drive.setStatusListener(updateDriveUIStatus);
+
+    if (window.location.protocol === "file:") {
+      $("login-file-warning").classList.remove("hidden");
+    }
+
+    $("btn-google-signin").addEventListener("click", () => handleGoogleLoginFlow(false));
+    $("btn-demo-login").addEventListener("click", enterDemoMode);
+
     $("btn-logout").addEventListener("click", () => {
+      Drive.signOut();
+      activePatientId = null;
       $("app-shell").classList.add("hidden");
       $("login-screen").classList.remove("hidden");
+      $("login-status-msg").textContent = "";
     });
 
-    // Navegación Sidebar
+    // Sincronización y Drive shortcuts
+    const triggerManualSyncOrConnect = async () => {
+      if (isDemoMode || !Drive.isConnected()) {
+        await handleGoogleLoginFlow(true);
+      } else {
+        await executeCloudSync(null);
+        showToast("Google Drive sincronizado al día.");
+      }
+    };
+
+    $("topbar-sync-chip").addEventListener("click", triggerManualSyncOrConnect);
+    $("btn-sidebar-sync").addEventListener("click", triggerManualSyncOrConnect);
+    $("btn-settings-connect-drive").addEventListener("click", () => handleGoogleLoginFlow(true));
+    $("btn-settings-sync-now").addEventListener("click", triggerManualSyncOrConnect);
+
+    const openDriveRoot = () => {
+      if (isDemoMode || !Drive.hasSession()) {
+        showToast("Inicia sesión con Google para abrir tu carpeta en Google Drive.");
+        return;
+      }
+      window.open(Drive.getRootFolderUrl(), "_blank", "noopener");
+    };
+    $("btn-sidebar-open-drive").addEventListener("click", openDriveRoot);
+    $("btn-settings-open-folder").addEventListener("click", openDriveRoot);
+
+    $("btn-open-patient-drive-folder").addEventListener("click", () => {
+      const pat = getActivePatient();
+      if (pat && pat.driveFolderId) {
+        window.open(`https://drive.google.com/drive/folders/${pat.driveFolderId}`, "_blank", "noopener");
+      }
+    });
+
+    // Navegación Sidebar y KPIs
     document.querySelectorAll(".nav-item[data-view]").forEach((btn) => {
       btn.addEventListener("click", () => {
         if (btn.dataset.view === "patients") activePatientId = null;
@@ -4080,7 +5065,6 @@ textarea {
       });
     });
 
-    // Sidebar móvil
     $("btn-toggle-sidebar").addEventListener("click", () => {
       $("sidebar").classList.add("open");
       $("sidebar-overlay").classList.remove("hidden");
@@ -4088,7 +5072,7 @@ textarea {
     $("btn-close-sidebar").addEventListener("click", closeMobileSidebar);
     $("sidebar-overlay").addEventListener("click", closeMobileSidebar);
 
-    // Botones Topbar y Dashboard
+    // Topbar y Dashboard
     $("btn-topbar-new-patient").addEventListener("click", () => openPatientModal(null));
     $("btn-open-new-patient").addEventListener("click", () => openPatientModal(null));
     $("btn-topbar-new-doc").addEventListener("click", () => navigateTo("documents"));
@@ -4152,7 +5136,7 @@ textarea {
       });
     });
 
-    // Guardar Historia / Hoja de Evolución Inmutable
+    // Guardar Historia / Evolución Inmutable
     $("clinical-record-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const pat = getActivePatient();
@@ -4177,12 +5161,62 @@ textarea {
 
       pat.records = pat.records || [];
       pat.records.push(newRecord);
-      saveAndRefresh();
+      saveAndRefresh(pat);
       openPatientChart(pat.id);
-      showToast(`${newRecord.type} archivada de forma inmutable en el expediente.`);
+      showToast(`${newRecord.type} archivada de forma inmutable.`);
 
       if (recordSubmitMode === "print") {
         openRecordInDocumentGenerator(pat, newRecord, true);
+      }
+    });
+
+    // Subir Estudio Adjunto a Google Drive del paciente
+    $("btn-upload-attachment").addEventListener("click", async () => {
+      const pat = getActivePatient();
+      if (!pat) return;
+      if (isDemoMode || !Drive.isConnected()) {
+        showToast("Conecta tu cuenta de Google Drive para subir estudios e imágenes a la carpeta del paciente.");
+        return;
+      }
+      const fileInput = $("att-file-input");
+      const file = fileInput.files[0];
+      if (!file) {
+        showToast("Selecciona primero una imagen o archivo PDF.");
+        return;
+      }
+      const note = $("att-note-input").value.trim();
+      const statusEl = $("att-upload-status");
+      const btn = $("btn-upload-attachment");
+
+      btn.disabled = true;
+      statusEl.textContent = "Subiendo a Google Drive...";
+
+      try {
+        const uploaded = await Drive.uploadPatientAttachment(pat, file, note);
+        pat.attachments = pat.attachments || [];
+        pat.attachments.push({
+          id: "att_" + Date.now(),
+          driveFileId: uploaded.id,
+          name: uploaded.name || file.name,
+          mimeType: uploaded.mimeType || file.type,
+          size: uploaded.size || file.size,
+          webViewLink: uploaded.webViewLink || "",
+          note,
+          uploadedAt: new Date().toISOString()
+        });
+        fileInput.value = "";
+        $("att-note-input").value = "";
+        saveAndRefresh(pat);
+        renderPatientAttachments(pat);
+        $("btn-open-patient-drive-folder").classList.remove("hidden");
+        statusEl.textContent = "✓ Subido con éxito.";
+        showToast(`"${file.name}" guardado en la carpeta del paciente en Google Drive.`);
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = "Error al subir archivo.";
+        showToast("No se pudo subir el archivo. Verifica tu conexión a Google Drive.");
+      } finally {
+        btn.disabled = false;
       }
     });
 
@@ -4196,7 +5230,7 @@ textarea {
       runAdvancedSearch();
     });
 
-    // Generador de Documentos (7 plantillas)
+    // Generador de Documentos
     $("doc-type-select").addEventListener("change", onDocTypeChanged);
 
     $("doc-patient-select").addEventListener("change", () => {
@@ -4208,9 +5242,7 @@ textarea {
         $("doc-patient-name").value = pat.name;
         $("doc-patient-id").value = pat.cedula || "";
         $("doc-age").value = age !== "" ? `${age} años` : "";
-        if (latest && latest.diagnosis) {
-          $("doc-diagnosis").value = latest.diagnosis;
-        }
+        if (latest && latest.diagnosis) $("doc-diagnosis").value = latest.diagnosis;
       }
       populateDocHistoryDropdown();
       renderDocumentPreview();
@@ -4258,17 +5290,36 @@ textarea {
         body: data.body,
         createdAt: new Date().toISOString()
       });
-      saveAndRefresh();
+      saveAndRefresh(pat);
       showToast(`"${meta.pillTitle}" archivado en el expediente de ${pat.name}.`);
     });
 
+    // Compartir resumen rápido por WhatsApp
+    $("btn-whatsapp-doc").addEventListener("click", () => {
+      const data = getCurrentDocData();
+      const meta = Templates.TEMPLATE_META[data.type];
+      const pid = $("doc-patient-select").value;
+      const pat = workspace.patients.find((p) => p.id === pid);
+      const rawPhone = pat && pat.phone ? pat.phone.replace(/\D/g, "") : "";
+      const phone = rawPhone.length === 10 ? `1${rawPhone}` : rawPhone;
+
+      const checksLine = data.checks.length ? `\nOpciones: ${data.checks.join(", ")}` : "";
+      const msg =
+        `*${workspace.profile.doctorName}*\n` +
+        `${meta.pillTitle}\n` +
+        `Paciente: ${data.patientName || "—"}\n` +
+        `Fecha: ${Templates.formatDateDisplay(data.date)}${checksLine}\n\n` +
+        `${data.body || ""}`;
+
+      const url = phone
+        ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(url, "_blank", "noopener");
+    });
+
     // Configuración Marca Blanca
-    $("set-color-primary").addEventListener("input", (e) => {
-      $("hex-primary-label").textContent = e.target.value;
-    });
-    $("set-color-accent").addEventListener("input", (e) => {
-      $("hex-accent-label").textContent = e.target.value;
-    });
+    $("set-color-primary").addEventListener("input", (e) => { $("hex-primary-label").textContent = e.target.value; });
+    $("set-color-accent").addEventListener("input", (e) => { $("hex-accent-label").textContent = e.target.value; });
 
     $("set-specialty-key").addEventListener("change", (e) => {
       const spec = CONFIG.SPECIALTIES[e.target.value];
@@ -4281,15 +5332,13 @@ textarea {
     $("set-logo-file").addEventListener("change", (e) => {
       const file = e.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        workspace.profile.logoDataUrl = ev.target.result;
-        $("settings-logo-preview").innerHTML = `<img src="${ev.target.result}" alt="Logo" />`;
+      compressImageFile(file, 480, (dataUrl) => {
+        workspace.profile.logoDataUrl = dataUrl;
+        $("settings-logo-preview").innerHTML = `<img src="${dataUrl}" alt="Logo" />`;
         applyBrandTheme();
         saveAndRefresh();
-        showToast("Logotipo cargado y aplicado.");
-      };
-      reader.readAsDataURL(file);
+        showToast("Logotipo optimizado, aplicado y sincronizado.");
+      });
     });
 
     $("btn-remove-logo").addEventListener("click", () => {
@@ -4308,14 +5357,12 @@ textarea {
     $("set-stamp-file").addEventListener("change", (e) => {
       const file = e.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        workspace.profile.stampDataUrl = ev.target.result;
-        $("settings-stamp-preview").innerHTML = `<img src="${ev.target.result}" alt="Sello" />`;
+      compressImageFile(file, 420, (dataUrl) => {
+        workspace.profile.stampDataUrl = dataUrl;
+        $("settings-stamp-preview").innerHTML = `<img src="${dataUrl}" alt="Sello" />`;
         saveAndRefresh();
         showToast("Firma/sello digital cargado.");
-      };
-      reader.readAsDataURL(file);
+      });
     });
 
     $("btn-remove-stamp").addEventListener("click", () => {
@@ -4343,16 +5390,14 @@ textarea {
       });
       applyBrandTheme();
       saveAndRefresh();
-      showToast("Perfil profesional y diseño guardados correctamente.");
+      showToast("Perfil profesional y diseño guardados.");
     });
 
     // Respaldos JSON
-    const doExport = () => {
+    $("btn-export-json").addEventListener("click", () => {
       Storage.exportJSON(workspace);
       showToast("Respaldo JSON descargado.");
-    };
-    $("btn-quick-backup").addEventListener("click", doExport);
-    $("btn-export-json").addEventListener("click", doExport);
+    });
 
     $("input-import-json").addEventListener("change", (e) => {
       const file = e.target.files[0];
@@ -4362,25 +5407,27 @@ textarea {
           showToast(err.message);
           return;
         }
+        const currentEmail = workspace.accountEmail;
         workspace = data;
+        if (currentEmail) workspace.accountEmail = currentEmail;
         applyBrandTheme();
-        updateGlobalStats();
+        saveAndRefresh();
         navigateTo("dashboard");
-        showToast("Respaldo importado con éxito.");
+        showToast("Respaldo importado y sincronizado.");
       });
       e.target.value = "";
     });
 
     $("btn-reset-demo").addEventListener("click", () => {
-      if (!confirm("¿Seguro que deseas restaurar los datos de demostración? Se perderán los cambios locales no exportados.")) return;
-      workspace = Storage.resetDemo(workspace.accountEmail);
+      if (!confirm("¿Seguro que deseas cargar los datos de demostración? Esto reemplazará tus pacientes actuales en pantalla.")) return;
+      workspace = Storage.createFreshWorkspaceForDoctor({ email: workspace.accountEmail }, true);
       applyBrandTheme();
-      updateGlobalStats();
+      saveAndRefresh();
       loadSettingsForm();
       showToast("Datos de demostración restaurados.");
     });
 
-    // Formularios Modales
+    // Modales
     document.querySelectorAll("[data-close-modal]").forEach((btn) => {
       btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
     });
@@ -4400,8 +5447,10 @@ textarea {
 
       if (existingId) {
         const pat = workspace.patients.find((p) => p.id === existingId);
-        if (pat) Object.assign(pat, payload);
-        saveAndRefresh();
+        if (pat) {
+          Object.assign(pat, payload);
+          saveAndRefresh(pat);
+        }
         closeModal("modal-patient");
         if (activePatientId === existingId) openPatientChart(existingId);
         renderPatientsTable();
@@ -4410,17 +5459,20 @@ textarea {
         const newPat = {
           id: "pat_" + Date.now(),
           ...payload,
+          driveFolderId: "",
+          attachmentsFolderId: "",
           createdAt: new Date().toISOString(),
           records: [],
-          documents: []
+          documents: [],
+          attachments: []
         };
         workspace.patients.unshift(newPat);
-        saveAndRefresh();
+        saveAndRefresh(newPat);
         closeModal("modal-patient");
         navigateTo("patients");
         openPatientChart(newPat.id);
         openNewRecordEditor();
-        showToast("Paciente registrado. Listo para redactar su primera historia.");
+        showToast("Paciente registrado. Listo para su primera historia.");
       }
     });
 
@@ -4451,7 +5503,6 @@ textarea {
 
   document.addEventListener("DOMContentLoaded", bindEvents);
 })();
-
   </script>
 </body>
 </html>
