@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#122b49" />
+  <meta name="theme-color" content="#0c2951" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="MedDesk" />
   <title>MedDesk — Plataforma Médica en la Nube</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23122b49'/%3E%3Cpath d='M32 16v32M16 32h32' stroke='%23c5a059' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c2951'/%3E%3Cpath d='M32 16v32M16 32h32' stroke='%23bb964f' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@300;400;500;600;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
@@ -17,11 +17,11 @@
   <style>
 /* ==================== THEME & VARIABLES ==================== */
 :root {
-  --doc-primary: #122b49;
-  --doc-primary-dark: #0a1b30;
-  --doc-primary-soft: rgba(18, 43, 73, 0.08);
-  --doc-accent: #c5a059;
-  --doc-accent-soft: rgba(197, 160, 89, 0.15);
+  --doc-primary: #0c2951;
+  --doc-primary-dark: #071b36;
+  --doc-primary-soft: rgba(12, 41, 81, 0.08);
+  --doc-accent: #bb964f;
+  --doc-accent-soft: rgba(187, 150, 79, 0.15);
 
   --bg-app: #f3f6fa;
   --bg-card: #ffffff;
@@ -73,7 +73,7 @@ body {
   align-items: center;
   justify-content: center;
   padding: 1.5rem;
-  background: radial-gradient(circle at top right, #1e426e 0%, var(--doc-primary) 48%, var(--doc-primary-dark) 100%);
+  background: radial-gradient(circle at top right, #1a3f73 0%, var(--doc-primary) 50%, var(--doc-primary-dark) 100%);
 }
 
 .login-card {
@@ -102,7 +102,7 @@ body {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 8px 18px rgba(18, 43, 73, 0.22);
+  box-shadow: 0 8px 18px rgba(12, 41, 81, 0.25);
 }
 
 .platform-badge svg {
@@ -249,10 +249,10 @@ body {
 }
 
 .clinic-logo-box {
-  width: 46px;
-  height: 46px;
+  width: 48px;
+  height: 48px;
   border-radius: 10px;
-  background: var(--doc-primary-soft);
+  background: #ffffff;
   border: 1px solid var(--border-color);
   display: flex;
   align-items: center;
@@ -265,7 +265,7 @@ body {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  padding: 3px;
+  padding: 2px;
 }
 
 .logo-initials {
@@ -372,25 +372,10 @@ body {
   white-space: nowrap;
 }
 
-.badge-drive-ok {
-  background: var(--success-bg);
-  color: var(--success);
-}
-
-.badge-drive-sync {
-  background: #eff6ff;
-  color: #1d4ed8;
-}
-
-.badge-drive-warn {
-  background: var(--warning-bg);
-  color: var(--warning);
-}
-
-.badge-local {
-  background: var(--doc-accent-soft);
-  color: var(--doc-primary);
-}
+.badge-drive-ok { background: var(--success-bg); color: var(--success); }
+.badge-drive-sync { background: #eff6ff; color: #1d4ed8; }
+.badge-drive-warn { background: var(--warning-bg); color: var(--warning); }
+.badge-local { background: var(--doc-accent-soft); color: var(--doc-primary); }
 
 .storage-meta {
   font-size: 0.74rem;
@@ -479,23 +464,9 @@ body {
   cursor: pointer;
 }
 
-.sync-chip.ok {
-  background: var(--success-bg);
-  border-color: #a7f3d0;
-  color: var(--success);
-}
-
-.sync-chip.syncing {
-  background: #eff6ff;
-  border-color: #bfdbfe;
-  color: #1d4ed8;
-}
-
-.sync-chip.warn {
-  background: var(--warning-bg);
-  border-color: #fde68a;
-  color: var(--warning);
-}
+.sync-chip.ok { background: var(--success-bg); border-color: #a7f3d0; color: var(--success); }
+.sync-chip.syncing { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+.sync-chip.warn { background: var(--warning-bg); border-color: #fde68a; color: var(--warning); }
 
 .views-container {
   padding: 1.5rem 1.75rem 2.5rem;
@@ -527,29 +498,18 @@ body {
   margin-bottom: 1rem;
 }
 
-.card-header.wrap {
-  flex-wrap: wrap;
-}
-
-.card-header h4 {
-  font-size: 1rem;
-  color: var(--doc-primary);
-}
-
-.card-subtitle {
-  font-size: 0.82rem;
-  color: var(--text-muted);
-  margin-top: 2px;
-}
+.card-header.wrap { flex-wrap: wrap; }
+.card-header h4 { font-size: 1rem; color: var(--doc-primary); }
+.card-subtitle { font-size: 0.82rem; color: var(--text-muted); margin-top: 2px; }
 
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
-  padding: 0.58rem 1rem;
+  gap: 0.42rem;
+  padding: 0.56rem 0.96rem;
   border-radius: var(--radius-sm);
-  font-size: 0.86rem;
+  font-size: 0.85rem;
   font-weight: 500;
   border: 1px solid transparent;
   cursor: pointer;
@@ -558,73 +518,21 @@ body {
   text-decoration: none;
 }
 
-.btn-primary {
-  background: var(--doc-primary);
-  color: #ffffff;
-}
-
-.btn-primary:hover {
-  filter: brightness(1.12);
-}
-
-.btn-accent {
-  background: var(--doc-accent);
-  color: #ffffff;
-}
-
-.btn-accent:hover {
-  filter: brightness(0.95);
-}
-
-.btn-success {
-  background: #16a34a;
-  color: #ffffff;
-}
-
-.btn-success:hover {
-  background: #15803d;
-}
-
-.btn-outline {
-  background: #ffffff;
-  border-color: var(--border-color);
-  color: var(--text-main);
-}
-
-.btn-outline:hover {
-  border-color: var(--doc-primary);
-  color: var(--doc-primary);
-  background: var(--bg-subtle);
-}
-
-.btn-danger-outline {
-  background: #ffffff;
-  border-color: #fca5a5;
-  color: #b91c1c;
-}
-
-.btn-danger-outline:hover {
-  background: var(--danger-bg);
-}
-
-.btn-sm {
-  padding: 0.38rem 0.72rem;
-  font-size: 0.79rem;
-}
-
-.btn-lg {
-  padding: 0.78rem 1.25rem;
-  font-size: 0.94rem;
-}
-
-.btn-block {
-  width: 100%;
-}
-
-.btn-group {
-  display: inline-flex;
-  gap: 0.35rem;
-}
+.btn-primary { background: var(--doc-primary); color: #ffffff; }
+.btn-primary:hover { filter: brightness(1.14); }
+.btn-accent { background: var(--doc-accent); color: #ffffff; }
+.btn-accent:hover { filter: brightness(0.95); }
+.btn-success { background: #16a34a; color: #ffffff; }
+.btn-success:hover { background: #15803d; }
+.btn-outline { background: #ffffff; border-color: var(--border-color); color: var(--text-main); }
+.btn-outline:hover { border-color: var(--doc-primary); color: var(--doc-primary); background: var(--bg-subtle); }
+.btn-danger-outline { background: #ffffff; border-color: #fca5a5; color: #b91c1c; }
+.btn-danger-outline:hover { background: var(--danger-bg); }
+.btn-sm { padding: 0.36rem 0.7rem; font-size: 0.78rem; }
+.btn-xs { padding: 0.26rem 0.55rem; font-size: 0.74rem; }
+.btn-lg { padding: 0.78rem 1.25rem; font-size: 0.94rem; }
+.btn-block { width: 100%; }
+.btn-group { display: inline-flex; gap: 0.35rem; }
 
 .icon-btn {
   background: transparent;
@@ -635,29 +543,23 @@ body {
   padding: 0.22rem 0.45rem;
   border-radius: 6px;
 }
-
-.icon-btn:hover {
-  background: var(--bg-subtle);
-}
+.icon-btn:hover { background: var(--bg-subtle); }
 
 .toolbar-inline {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.5rem;
   flex-wrap: wrap;
 }
 
 /* ==================== FORMS ==================== */
-.form-group {
-  margin-bottom: 0.95rem;
-}
-
+.form-group { margin-bottom: 0.9rem; }
 .form-group label {
   display: block;
-  font-size: 0.82rem;
+  font-size: 0.81rem;
   font-weight: 600;
   color: var(--text-main);
-  margin-bottom: 0.35rem;
+  margin-bottom: 0.32rem;
 }
 
 input[type="text"],
@@ -669,51 +571,30 @@ input[type="number"],
 select,
 textarea {
   width: 100%;
-  padding: 0.6rem 0.78rem;
+  padding: 0.58rem 0.76rem;
   border: 1px solid #cbd5e1;
   border-radius: var(--radius-sm);
-  font-size: 0.88rem;
+  font-size: 0.87rem;
   font-family: inherit;
   color: var(--text-main);
   background: #ffffff;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-input:focus,
-select:focus,
-textarea:focus {
+input:focus, select:focus, textarea:focus {
   outline: none;
   border-color: var(--doc-primary);
   box-shadow: 0 0 0 3px var(--doc-primary-soft);
 }
 
-textarea {
-  resize: vertical;
-}
+textarea { resize: vertical; }
+.input-search { max-width: 260px; }
+.help-text { display: block; font-size: 0.75rem; color: var(--text-muted); margin-top: 0.3rem; }
 
-.input-search {
-  max-width: 260px;
-}
-
-.help-text {
-  display: block;
-  font-size: 0.75rem;
-  color: var(--text-muted);
-  margin-top: 0.3rem;
-}
-
-.form-row {
-  display: grid;
-  gap: 0.9rem;
-}
-
-.form-row.cols-2 {
-  grid-template-columns: repeat(2, 1fr);
-}
-
-.form-row.cols-3 {
-  grid-template-columns: repeat(3, 1fr);
-}
+.form-row { display: grid; gap: 0.85rem; }
+.form-row.cols-2 { grid-template-columns: repeat(2, 1fr); }
+.form-row.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.form-row.cols-5 { grid-template-columns: repeat(5, 1fr); }
 
 .form-actions-bar {
   display: flex;
@@ -726,7 +607,7 @@ textarea {
 
 /* ==================== DASHBOARD & CALENDAR ==================== */
 .welcome-banner {
-  background: linear-gradient(120deg, var(--doc-primary) 0%, #1d3f6b 100%);
+  background: linear-gradient(120deg, var(--doc-primary) 0%, #194276 100%);
   color: #ffffff;
   padding: 1.3rem 1.5rem;
   border-radius: var(--radius-md);
@@ -738,15 +619,8 @@ textarea {
   flex-wrap: wrap;
 }
 
-.welcome-banner h3 {
-  font-size: 1.22rem;
-  margin-bottom: 0.2rem;
-}
-
-.welcome-banner p {
-  font-size: 0.85rem;
-  opacity: 0.88;
-}
+.welcome-banner h3 { font-size: 1.22rem; margin-bottom: 0.2rem; }
+.welcome-banner p { font-size: 0.85rem; opacity: 0.88; }
 
 .kpi-grid {
   display: grid;
@@ -766,46 +640,18 @@ textarea {
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
-.kpi-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
-}
-
-.kpi-primary { background: linear-gradient(135deg, var(--doc-primary), #1e4b7a); }
+.kpi-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.kpi-primary { background: linear-gradient(135deg, var(--doc-primary), #1a477c); }
 .kpi-teal { background: linear-gradient(135deg, #065f46, #0d9488); }
-.kpi-gold { background: linear-gradient(135deg, #926c2a, var(--doc-accent)); }
+.kpi-gold { background: linear-gradient(135deg, #8f6b28, var(--doc-accent)); }
 .kpi-dark { background: linear-gradient(135deg, #1e293b, #334155); }
 
-.kpi-label {
-  display: block;
-  font-size: 0.7rem;
-  letter-spacing: 0.04em;
-  opacity: 0.9;
-  font-weight: 600;
-}
+.kpi-label { display: block; font-size: 0.7rem; letter-spacing: 0.04em; opacity: 0.9; font-weight: 600; }
+.kpi-value { display: block; font-size: 1.85rem; line-height: 1.2; margin: 0.22rem 0; }
+.kpi-link { font-size: 0.75rem; opacity: 0.86; }
+.kpi-icon { font-size: 1.95rem; opacity: 0.85; }
 
-.kpi-value {
-  display: block;
-  font-size: 1.85rem;
-  line-height: 1.2;
-  margin: 0.22rem 0;
-}
-
-.kpi-link {
-  font-size: 0.75rem;
-  opacity: 0.86;
-}
-
-.kpi-icon {
-  font-size: 1.95rem;
-  opacity: 0.85;
-}
-
-.dashboard-grid {
-  display: grid;
-  grid-template-columns: 1.5fr 1fr;
-  gap: 1.25rem;
-}
+.dashboard-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 1.25rem; }
 
 .calendar-weekdays {
   display: grid;
@@ -817,11 +663,7 @@ textarea {
   margin-bottom: 0.45rem;
 }
 
-.calendar-grid {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 4px;
-}
+.calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
 
 .cal-day {
   min-height: 60px;
@@ -836,47 +678,14 @@ textarea {
   transition: all 0.12s;
 }
 
-.cal-day:hover {
-  border-color: var(--doc-primary);
-  background: var(--bg-subtle);
-}
+.cal-day:hover { border-color: var(--doc-primary); background: var(--bg-subtle); }
+.cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
+.cal-day.today { border-color: var(--doc-accent); background: var(--doc-accent-soft); }
+.cal-day.selected { border-color: var(--doc-primary); box-shadow: inset 0 0 0 1.5px var(--doc-primary); }
+.cal-num { font-size: 0.8rem; font-weight: 600; }
+.cal-dot-count { font-size: 0.67rem; background: var(--doc-primary); color: #fff; padding: 1px 5px; border-radius: 99px; align-self: flex-start; }
 
-.cal-day.empty {
-  background: transparent;
-  border-color: transparent;
-  cursor: default;
-}
-
-.cal-day.today {
-  border-color: var(--doc-accent);
-  background: var(--doc-accent-soft);
-}
-
-.cal-day.selected {
-  border-color: var(--doc-primary);
-  box-shadow: inset 0 0 0 1.5px var(--doc-primary);
-}
-
-.cal-num {
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-
-.cal-dot-count {
-  font-size: 0.67rem;
-  background: var(--doc-primary);
-  color: #fff;
-  padding: 1px 5px;
-  border-radius: 99px;
-  align-self: flex-start;
-}
-
-.appointments-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-}
-
+.appointments-list { display: flex; flex-direction: column; gap: 0.65rem; }
 .appt-item {
   border: 1px solid var(--border-color);
   border-left: 4px solid var(--doc-primary);
@@ -888,34 +697,13 @@ textarea {
   align-items: center;
   gap: 0.5rem;
 }
-
-.appt-time {
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--doc-primary);
-}
-
-.appt-name {
-  font-weight: 600;
-  font-size: 0.9rem;
-}
-
-.appt-reason {
-  font-size: 0.78rem;
-  color: var(--text-muted);
-}
+.appt-time { font-size: 0.78rem; font-weight: 700; color: var(--doc-primary); }
+.appt-name { font-weight: 600; font-size: 0.9rem; }
+.appt-reason { font-size: 0.78rem; color: var(--text-muted); }
 
 /* ==================== TABLES ==================== */
-.table-responsive {
-  overflow-x: auto;
-}
-
-.data-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.86rem;
-}
-
+.table-responsive { overflow-x: auto; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
 .data-table th {
   text-align: left;
   padding: 0.7rem 0.75rem;
@@ -926,18 +714,10 @@ textarea {
   letter-spacing: 0.03em;
   border-bottom: 1px solid var(--border-color);
 }
+.data-table td { padding: 0.75rem; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
+.data-table tr:hover td { background: #f8fafc; }
 
-.data-table td {
-  padding: 0.75rem;
-  border-bottom: 1px solid var(--border-color);
-  vertical-align: middle;
-}
-
-.data-table tr:hover td {
-  background: #f8fafc;
-}
-
-/* ==================== PATIENT CHART & IMMUTABLE RECORDS ==================== */
+/* ==================== PATIENT CHART & QUICK ORDERS BAR ==================== */
 .chart-topbar {
   display: flex;
   align-items: center;
@@ -947,15 +727,8 @@ textarea {
   flex-wrap: wrap;
 }
 
-.patient-banner {
-  margin-bottom: 1rem;
-}
-
-.patient-banner-main {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
+.patient-banner { margin-bottom: 1rem; }
+.patient-banner-main { display: flex; align-items: center; gap: 1rem; }
 
 .patient-avatar {
   width: 54px;
@@ -973,21 +746,66 @@ textarea {
 
 .patient-meta-row {
   display: flex;
-  gap: 1rem;
+  gap: 0.9rem;
   flex-wrap: wrap;
-  font-size: 0.83rem;
+  font-size: 0.82rem;
   color: var(--text-muted);
   margin-top: 0.25rem;
 }
 
 .allergy-alert {
-  margin-top: 0.9rem;
+  margin-top: 0.85rem;
   background: var(--danger-bg);
   border: 1px solid #fecaca;
   color: var(--danger);
-  padding: 0.6rem 0.9rem;
+  padding: 0.58rem 0.9rem;
   border-radius: var(--radius-sm);
-  font-size: 0.84rem;
+  font-size: 0.83rem;
+}
+
+/* Barra rápida de todas las indicaciones dentro del expediente del paciente */
+.quick-orders-strip {
+  margin-top: 0.95rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.quick-orders-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+  display: block;
+}
+
+.quick-orders-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+}
+
+.order-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.36rem 0.68rem;
+  border-radius: 99px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-subtle);
+  color: var(--doc-primary);
+  font-size: 0.77rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s;
+  font-family: inherit;
+}
+
+.order-pill-btn:hover {
+  background: var(--doc-primary);
+  color: #ffffff;
+  border-color: var(--doc-primary);
 }
 
 .tabs-bar {
@@ -1012,24 +830,11 @@ textarea {
   font-family: inherit;
 }
 
-.tab-btn.active {
-  color: var(--doc-primary);
-  border-bottom-color: var(--doc-primary);
-}
+.tab-btn.active { color: var(--doc-primary); border-bottom-color: var(--doc-primary); }
+.chart-tab-content { display: none; }
+.chart-tab-content.active { display: block; }
 
-.chart-tab-content {
-  display: none;
-}
-
-.chart-tab-content.active {
-  display: block;
-}
-
-.timeline-list {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
+.timeline-list { display: flex; flex-direction: column; gap: 1rem; }
 
 .record-card {
   background: #ffffff;
@@ -1040,9 +845,7 @@ textarea {
   box-shadow: var(--shadow-sm);
 }
 
-.record-card.is-evolution {
-  border-left-color: var(--doc-accent);
-}
+.record-card.is-evolution { border-left-color: var(--doc-accent); }
 
 .record-card-header {
   display: flex;
@@ -1055,44 +858,25 @@ textarea {
   flex-wrap: wrap;
 }
 
-.record-badges {
+.record-badges { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.badge-type { background: var(--doc-primary); color: #fff; font-size: 0.74rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 99px; }
+.badge-type.evo { background: var(--doc-accent); }
+.badge-locked { background: var(--success-bg); color: var(--success); font-size: 0.72rem; font-weight: 600; padding: 0.2rem 0.55rem; border-radius: 99px; }
+
+.record-vitals-bar {
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  gap: 0.9rem;
   flex-wrap: wrap;
-}
-
-.badge-type {
-  background: var(--doc-primary);
-  color: #fff;
-  font-size: 0.74rem;
-  font-weight: 600;
-  padding: 0.2rem 0.6rem;
-  border-radius: 99px;
-}
-
-.badge-type.evo {
-  background: var(--doc-accent);
-}
-
-.badge-locked {
-  background: var(--success-bg);
-  color: var(--success);
-  font-size: 0.72rem;
-  font-weight: 600;
-  padding: 0.2rem 0.55rem;
-  border-radius: 99px;
-}
-
-.record-section-block {
-  margin-bottom: 0.6rem;
-  font-size: 0.87rem;
-  white-space: pre-line;
-}
-
-.record-section-block strong {
+  background: #f1f5f9;
+  padding: 0.45rem 0.8rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
   color: var(--doc-primary);
+  margin-bottom: 0.7rem;
 }
+
+.record-section-block { margin-bottom: 0.6rem; font-size: 0.87rem; white-space: pre-line; }
+.record-section-block strong { color: var(--doc-primary); }
 
 .record-antecedentes-grid {
   background: var(--bg-subtle);
@@ -1118,6 +902,21 @@ textarea {
   padding: 0 0.5rem;
 }
 
+.vitals-fieldset {
+  border: 1px solid var(--border-color);
+  background: var(--bg-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 1rem 0.2rem;
+  margin-bottom: 1rem;
+}
+
+.vitals-fieldset legend {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 0 0.45rem;
+}
+
 .prev-reference-box {
   background: #f1f5f9;
   border: 1px dashed #94a3b8;
@@ -1136,26 +935,21 @@ textarea {
   margin-bottom: 0.35rem;
 }
 
-.quick-snippets {
-  display: flex;
-  gap: 0.35rem;
-  flex-wrap: wrap;
-}
+.quick-snippets { display: flex; gap: 0.35rem; flex-wrap: wrap; }
 
 .snippet-chip {
   background: var(--doc-primary-soft);
   color: var(--doc-primary);
   border: 1px solid transparent;
   border-radius: 99px;
-  padding: 0.2rem 0.6rem;
+  padding: 0.22rem 0.62rem;
   font-size: 0.73rem;
   font-weight: 500;
   cursor: pointer;
+  font-family: inherit;
 }
 
-.snippet-chip:hover {
-  border-color: var(--doc-primary);
-}
+.snippet-chip:hover { border-color: var(--doc-primary); background: #ffffff; }
 
 /* ==================== ATTACHMENTS (DRIVE) ==================== */
 .upload-drop-area {
@@ -1183,91 +977,82 @@ textarea {
   gap: 0.65rem;
 }
 
-.attachment-top {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.7rem;
-}
-
+.attachment-top { display: flex; align-items: flex-start; gap: 0.7rem; }
 .attachment-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 8px;
-  background: var(--doc-primary-soft);
-  color: var(--doc-primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.2rem;
-  flex-shrink: 0;
+  width: 40px; height: 40px; border-radius: 8px;
+  background: var(--doc-primary-soft); color: var(--doc-primary);
+  display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0;
 }
-
-.attachment-name {
-  font-weight: 600;
-  font-size: 0.86rem;
-  word-break: break-word;
-}
-
-.attachment-meta {
-  font-size: 0.75rem;
-  color: var(--text-muted);
-  margin-top: 2px;
-}
-
-.attachment-note {
-  font-size: 0.8rem;
-  color: var(--text-main);
-  background: var(--bg-subtle);
-  padding: 0.45rem 0.6rem;
-  border-radius: 4px;
-}
+.attachment-name { font-weight: 600; font-size: 0.86rem; word-break: break-word; }
+.attachment-meta { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+.attachment-note { font-size: 0.8rem; color: var(--text-main); background: var(--bg-subtle); padding: 0.45rem 0.6rem; border-radius: 4px; }
 
 /* ==================== ADVANCED SEARCH ==================== */
-.search-grid-form {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.85rem 1.25rem;
-}
-
-.search-submit-cell {
-  grid-column: 1 / -1;
-  display: flex;
-  justify-content: flex-end;
-}
+.search-grid-form { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.85rem 1.25rem; }
+.search-submit-cell { grid-column: 1 / -1; display: flex; justify-content: flex-end; }
 
 /* ==================== DOCUMENT GENERATOR ==================== */
+.template-selector-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.55rem;
+  margin-bottom: 1.1rem;
+}
+
+.tpl-card-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.62rem 0.8rem;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-color);
+  background: #ffffff;
+  color: var(--text-main);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.14s;
+  font-family: inherit;
+}
+
+.tpl-card-btn:hover {
+  border-color: var(--doc-primary);
+  background: var(--bg-subtle);
+}
+
+.tpl-card-btn.active {
+  background: var(--doc-primary);
+  color: #ffffff;
+  border-color: var(--doc-primary);
+  box-shadow: 0 4px 12px rgba(12, 41, 81, 0.2);
+}
+
+.tpl-num {
+  font-size: 0.7rem;
+  opacity: 0.75;
+  font-weight: 700;
+}
+
 .documents-workspace {
   display: grid;
-  grid-template-columns: 390px 1fr;
+  grid-template-columns: 405px 1fr;
   gap: 1.25rem;
   align-items: start;
 }
 
-.doc-controls-panel {
-  position: sticky;
-  top: 76px;
-}
+.doc-controls-panel { position: sticky; top: 76px; }
 
 .dynamic-checks-box {
   background: var(--bg-subtle);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
   padding: 0.75rem;
-  margin-bottom: 0.95rem;
+  margin-bottom: 0.9rem;
 }
 
-.dynamic-checks-box .checks-title {
-  font-size: 0.8rem;
-  font-weight: 700;
-  margin-bottom: 0.45rem;
-  display: block;
-}
-
-.checks-list {
-  display: flex;
-  gap: 0.85rem;
-  flex-wrap: wrap;
-}
+.dynamic-checks-box .checks-title { font-size: 0.8rem; font-weight: 700; margin-bottom: 0.45rem; display: block; }
+.checks-list { display: flex; gap: 0.85rem; flex-wrap: wrap; }
 
 .checkbox-inline {
   display: inline-flex !important;
@@ -1278,20 +1063,35 @@ textarea {
   cursor: pointer;
   margin-bottom: 0 !important;
 }
+.checkbox-inline input { width: auto; }
 
-.checkbox-inline input {
-  width: auto;
+.rx-builder-box {
+  background: #f8fafc;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem;
+  margin-bottom: 0.9rem;
 }
 
-.doc-action-buttons {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.55rem;
-  margin-top: 0.5rem;
+.rx-builder-title {
+  font-size: 0.77rem;
+  font-weight: 700;
+  color: var(--doc-primary);
+  margin-bottom: 0.5rem;
+  display: block;
 }
+
+.doc-snippets-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.65rem;
+}
+
+.doc-action-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; margin-top: 0.5rem; }
 
 .doc-preview-panel {
-  background: #e2e8f0;
+  background: #dce3ec;
   border-radius: var(--radius-md);
   padding: 1rem;
   overflow: hidden;
@@ -1312,23 +1112,13 @@ textarea {
 .preview-badge {
   background: var(--doc-primary);
   color: #fff;
-  padding: 2px 8px;
+  padding: 2px 9px;
   border-radius: 4px;
   font-size: 0.72rem;
 }
 
-.preview-scroll-stage {
-  overflow-x: auto;
-  display: flex;
-  justify-content: center;
-  padding-bottom: 0.5rem;
-}
-
-.docs-history-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-}
+.preview-scroll-stage { overflow-x: auto; display: flex; justify-content: center; padding-bottom: 0.5rem; }
+.docs-history-list { display: flex; flex-direction: column; gap: 0.65rem; }
 
 .doc-history-item {
   border: 1px solid var(--border-color);
@@ -1342,229 +1132,81 @@ textarea {
 }
 
 /* ==================== SETTINGS ==================== */
-.settings-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1.25rem;
-}
-
-.settings-full-width {
-  grid-column: 1 / -1;
-}
-
-.palette-presets {
-  display: flex;
-  gap: 0.55rem;
-  flex-wrap: wrap;
-}
+.settings-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }
+.settings-full-width { grid-column: 1 / -1; }
+.palette-presets { display: flex; gap: 0.55rem; flex-wrap: wrap; }
 
 .palette-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  border: 1px solid var(--border-color);
-  background: #fff;
-  padding: 0.35rem 0.65rem;
-  border-radius: 99px;
-  font-size: 0.76rem;
-  cursor: pointer;
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  border: 1px solid var(--border-color); background: #fff;
+  padding: 0.35rem 0.65rem; border-radius: 99px; font-size: 0.76rem; cursor: pointer;
 }
-
-.palette-btn:hover {
-  border-color: var(--doc-primary);
-}
-
-.swatch {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  display: inline-block;
-}
+.palette-btn:hover { border-color: var(--doc-primary); }
+.swatch { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
 
 .color-input-wrap {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  border: 1px solid #cbd5e1;
-  border-radius: var(--radius-sm);
-  padding: 0.35rem 0.65rem;
+  display: flex; align-items: center; gap: 0.6rem;
+  border: 1px solid #cbd5e1; border-radius: var(--radius-sm); padding: 0.35rem 0.65rem;
 }
-
-.color-input-wrap input[type="color"] {
-  width: 34px;
-  height: 30px;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  background: transparent;
-}
+.color-input-wrap input[type="color"] { width: 34px; height: 30px; border: none; padding: 0; cursor: pointer; background: transparent; }
 
 .upload-preview-box {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  border: 1px dashed #cbd5e1;
-  border-radius: var(--radius-sm);
-  padding: 0.75rem;
-  background: var(--bg-subtle);
+  display: flex; align-items: center; gap: 1rem;
+  border: 1px dashed #cbd5e1; border-radius: var(--radius-sm); padding: 0.75rem; background: var(--bg-subtle);
 }
 
 .logo-preview-thumb {
-  width: 72px;
-  height: 72px;
-  border-radius: 8px;
-  background: #fff;
-  border: 1px solid var(--border-color);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.72rem;
-  color: var(--text-muted);
-  overflow: hidden;
-  flex-shrink: 0;
+  width: 76px; height: 76px; border-radius: 8px; background: #fff;
+  border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center;
+  font-size: 0.72rem; color: var(--text-muted); overflow: hidden; flex-shrink: 0; padding: 4px;
 }
-
-.logo-preview-thumb img {
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
-}
-
-.upload-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-  min-width: 0;
-}
+.logo-preview-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.upload-actions { display: flex; flex-direction: column; gap: 0.42rem; min-width: 0; }
 
 .drive-status-panel {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-  background: var(--bg-subtle);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-sm);
-  padding: 1rem;
-  margin-bottom: 1rem;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-sm);
+  padding: 1rem; margin-bottom: 1rem;
 }
 
 /* ==================== MODALS & TOASTS ==================== */
 .modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.55);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1rem;
-  z-index: 100;
+  position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+  display: flex; align-items: center; justify-content: center; padding: 1rem; z-index: 100;
 }
 
 .modal-box {
-  width: 100%;
-  max-width: 560px;
-  max-height: 92vh;
-  overflow-y: auto;
-  background: #ffffff;
-  border-radius: var(--radius-md);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+  width: 100%; max-width: 580px; max-height: 92vh; overflow-y: auto;
+  background: #ffffff; border-radius: var(--radius-md); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
 }
-
-.modal-box.modal-lg {
-  max-width: 820px;
-}
-
-.modal-header {
-  padding: 1rem 1.25rem;
-  border-bottom: 1px solid var(--border-color);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.modal-body {
-  padding: 1.25rem;
-}
-
-.modal-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.55rem;
-  margin-top: 1rem;
-}
+.modal-box.modal-lg { max-width: 820px; }
+.modal-header { padding: 1rem 1.25rem; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; }
+.modal-body { padding: 1.25rem; }
+.modal-footer { display: flex; justify-content: flex-end; gap: 0.55rem; margin-top: 1rem; }
 
 .preview-media-container {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 300px;
-  background: #0f172a;
-  border-radius: var(--radius-sm);
-  overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  min-height: 300px; background: #0f172a; border-radius: var(--radius-sm); overflow: hidden;
 }
+.preview-media-container img { max-width: 100%; max-height: 70vh; object-fit: contain; }
+.preview-media-container iframe { width: 100%; height: 70vh; border: none; background: #fff; }
 
-.preview-media-container img {
-  max-width: 100%;
-  max-height: 70vh;
-  object-fit: contain;
-}
-
-.preview-media-container iframe {
-  width: 100%;
-  height: 70vh;
-  border: none;
-  background: #fff;
-}
-
-.toast-container {
-  position: fixed;
-  bottom: 1.25rem;
-  right: 1.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  z-index: 200;
-}
-
+.toast-container { position: fixed; bottom: 1.25rem; right: 1.25rem; display: flex; flex-direction: column; gap: 0.5rem; z-index: 200; }
 .toast {
-  background: var(--doc-primary);
-  color: #fff;
-  padding: 0.75rem 1.1rem;
-  border-radius: var(--radius-sm);
-  font-size: 0.85rem;
-  box-shadow: var(--shadow-md);
-  animation: fadeInToast 0.2s ease;
-  max-width: 360px;
+  background: var(--doc-primary); color: #fff; padding: 0.75rem 1.1rem;
+  border-radius: var(--radius-sm); font-size: 0.85rem; box-shadow: var(--shadow-md);
+  animation: fadeInToast 0.2s ease; max-width: 370px;
 }
-
-@keyframes fadeInToast {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.empty-state {
-  text-align: center;
-  padding: 2.2rem 1rem;
-  color: var(--text-muted);
-  font-size: 0.9rem;
-}
+@keyframes fadeInToast { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.empty-state { text-align: center; padding: 2.2rem 1rem; color: var(--text-muted); font-size: 0.9rem; }
 
 /* ==================== RESPONSIVE ==================== */
-.mobile-only {
-  display: none;
-}
+.mobile-only { display: none; }
+.sidebar-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 35; }
 
-.sidebar-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.45);
-  z-index: 35;
-}
-
-@media (max-width: 1180px) {
+@media (max-width: 1220px) {
   .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .template-selector-strip { grid-template-columns: repeat(2, 1fr); }
   .documents-workspace { grid-template-columns: 1fr; }
   .doc-controls-panel { position: static; }
 }
@@ -1575,19 +1217,19 @@ textarea {
   .sidebar.open { transform: translateX(0); }
   .main-content { margin-left: 0; }
   .dashboard-grid, .settings-grid, .search-grid-form { grid-template-columns: 1fr; }
-  .form-row.cols-3 { grid-template-columns: 1fr; }
+  .form-row.cols-3, .form-row.cols-5 { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (max-width: 600px) {
   .views-container { padding: 1rem; }
   .topbar { padding: 0.75rem 1rem; }
-  .kpi-grid { grid-template-columns: 1fr; }
-  .form-row.cols-2 { grid-template-columns: 1fr; }
+  .kpi-grid, .template-selector-strip { grid-template-columns: 1fr; }
+  .form-row.cols-2, .form-row.cols-3, .form-row.cols-5 { grid-template-columns: 1fr; }
   .doc-action-buttons { grid-template-columns: 1fr; }
   .topbar-actions .btn-outline { display: none; }
 }
 
-/* ==================== HOJA EDITORIAL TAMAÑO CARTA ==================== */
+/* ==================== HOJA EDITORIAL TAMAÑO CARTA (RÉPLICA EXACTA DE LAS 7 IMÁGENES) ==================== */
 .medical-sheet {
   width: 8.5in;
   min-height: 11in;
@@ -1601,25 +1243,35 @@ textarea {
   overflow: hidden;
 }
 
-.sheet-top-bar {
-  height: 14px;
-  background: var(--doc-primary);
-  border-bottom: 3.5px solid var(--doc-accent);
+/* Franja superior exacta: Barra azul marino + espacio blanco + línea dorada */
+.sheet-top-chrome {
   flex-shrink: 0;
 }
 
+.sheet-top-navy {
+  height: 22px;
+  background: var(--doc-primary);
+}
+
+.sheet-top-gold {
+  margin-top: 3.5px;
+  height: 2.5px;
+  background: var(--doc-accent);
+}
+
+/* Encabezado Editorial */
 .sheet-header {
-  padding: 24px 44px 12px;
+  padding: 24px 48px 14px;
   display: flex;
   align-items: center;
-  gap: 22px;
+  gap: 20px;
   position: relative;
   z-index: 2;
 }
 
 .sheet-logo-area {
-  width: 112px;
-  height: 112px;
+  width: 146px;
+  height: 132px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1633,18 +1285,18 @@ textarea {
 }
 
 .sheet-monogram-fallback {
-  width: 94px;
-  height: 94px;
+  width: 98px;
+  height: 98px;
   border-radius: 50%;
   border: 2.5px solid var(--doc-accent);
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font-serif-title);
-  font-size: 2rem;
+  font-size: 2.1rem;
   font-weight: 700;
   color: var(--doc-primary);
-  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+  background: #ffffff;
 }
 
 .sheet-doctor-block {
@@ -1654,11 +1306,11 @@ textarea {
 
 .sheet-doctor-name {
   font-family: var(--font-serif-title);
-  font-size: 1.75rem;
+  font-size: 1.88rem;
   font-weight: 700;
   color: var(--doc-primary);
-  letter-spacing: 0.04em;
-  line-height: 1.15;
+  letter-spacing: 0.03em;
+  line-height: 1.12;
 }
 
 .sheet-gold-divider {
@@ -1666,8 +1318,8 @@ textarea {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  margin: 6px auto 8px;
-  max-width: 440px;
+  margin: 7px auto 8px;
+  max-width: 430px;
 }
 
 .sheet-gold-divider .line {
@@ -1684,27 +1336,35 @@ textarea {
 }
 
 .sheet-spec-1 {
-  font-size: 0.92rem;
-  font-weight: 600;
+  font-size: 0.94rem;
+  font-weight: 500;
   letter-spacing: 0.14em;
-  color: #334155;
+  color: #1e293b;
   text-transform: uppercase;
 }
 
 .sheet-spec-2 {
-  font-size: 0.86rem;
+  font-size: 0.9rem;
   font-weight: 500;
-  letter-spacing: 0.12em;
-  color: #475569;
+  letter-spacing: 0.14em;
+  color: #1e293b;
   text-transform: uppercase;
   margin-top: 2px;
 }
 
+/* Regla extra superior (Densitometría Ósea) */
+.sheet-extra-rule {
+  margin: 2px 54px 12px;
+  height: 1.5px;
+  background: var(--doc-accent);
+}
+
+/* Separador con Píldora de Título */
 .sheet-pill-row {
-  padding: 6px 44px 14px;
+  padding: 6px 54px 16px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 0;
   position: relative;
   z-index: 2;
 }
@@ -1718,25 +1378,20 @@ textarea {
 .sheet-pill-title {
   border: 1.6px solid var(--doc-accent);
   border-radius: 999px;
-  padding: 5px 24px;
-  font-size: 0.95rem;
+  padding: 5px 26px;
+  font-size: 0.98rem;
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   color: var(--doc-primary);
   text-transform: uppercase;
   background: #ffffff;
   white-space: nowrap;
 }
 
-.sheet-extra-rule {
-  margin: 0 44px 10px;
-  height: 1.5px;
-  background: var(--doc-accent);
-}
-
+/* Cuerpo de la Hoja + Marca de Agua Oficial */
 .sheet-body {
   flex: 1;
-  padding: 6px 48px 24px;
+  padding: 6px 56px 24px;
   position: relative;
   z-index: 2;
   display: flex;
@@ -1748,9 +1403,9 @@ textarea {
   top: 52%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 390px;
-  height: 390px;
-  opacity: 0.08;
+  width: 410px;
+  height: 410px;
+  opacity: 0.11;
   pointer-events: none;
   z-index: 0;
   display: flex;
@@ -1779,12 +1434,13 @@ textarea {
   flex-direction: column;
 }
 
+/* Campos de Datos del Paciente */
 .sheet-meta-grid {
   display: grid;
   grid-template-columns: 1fr 220px;
-  gap: 12px 24px;
+  gap: 13px 22px;
   margin-bottom: 14px;
-  font-size: 0.92rem;
+  font-size: 0.93rem;
 }
 
 .sheet-field {
@@ -1794,26 +1450,27 @@ textarea {
 }
 
 .sheet-field-label {
-  font-weight: 500;
+  font-weight: 400;
   color: #1e293b;
   white-space: nowrap;
 }
 
 .sheet-field-value {
   flex: 1;
-  border-bottom: 1px solid #cbd5e1;
-  min-height: 20px;
-  padding: 0 4px 2px;
+  border-bottom: 1.1px solid #cbd5e1;
+  min-height: 21px;
+  padding: 0 5px 2px;
   color: #0f172a;
   font-weight: 600;
 }
 
+/* Casillas de verificación exactas */
 .sheet-checks-row {
   display: flex;
   align-items: center;
-  gap: 22px;
-  margin: 4px 0 14px;
-  font-size: 0.92rem;
+  gap: 24px;
+  margin: 2px 0 15px;
+  font-size: 0.93rem;
   flex-wrap: wrap;
 }
 
@@ -1826,7 +1483,7 @@ textarea {
 .sheet-checkbox-box {
   width: 15px;
   height: 15px;
-  border: 1.4px solid #334155;
+  border: 1.35px solid #334155;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1834,19 +1491,20 @@ textarea {
   font-weight: 700;
   line-height: 1;
   color: var(--doc-primary);
+  background: rgba(255, 255, 255, 0.85);
 }
 
 .sheet-section-heading {
-  font-size: 0.93rem;
+  font-size: 0.94rem;
   font-weight: 700;
   color: #0f172a;
-  margin: 4px 0 10px;
+  margin: 2px 0 10px;
 }
 
 .sheet-main-text {
   flex: 1;
-  font-size: 0.94rem;
-  line-height: 1.65;
+  font-size: 0.95rem;
+  line-height: 1.68;
   color: #1e293b;
   white-space: pre-wrap;
   padding-top: 4px;
@@ -1854,26 +1512,27 @@ textarea {
 
 .sheet-structured-report {
   font-family: 'Merriweather', Georgia, serif;
-  font-size: 0.87rem;
-  line-height: 1.6;
+  font-size: 0.86rem;
+  line-height: 1.62;
   color: #111827;
 }
 
+/* Zona de Firma y Sello */
 .sheet-signature-zone {
-  margin-top: 28px;
+  margin-top: 26px;
   display: flex;
   justify-content: flex-end;
-  padding-bottom: 6px;
+  padding-bottom: 4px;
 }
 
 .signature-block {
-  width: 230px;
+  width: 225px;
   text-align: center;
 }
 
 .signature-stamp-img {
-  max-height: 74px;
-  max-width: 200px;
+  max-height: 76px;
+  max-width: 205px;
   object-fit: contain;
   margin: 0 auto 4px;
   display: block;
@@ -1886,7 +1545,7 @@ textarea {
 .signature-line {
   border-top: 1.5px solid #1e293b;
   padding-top: 5px;
-  font-size: 0.88rem;
+  font-size: 0.89rem;
   color: #1e293b;
 }
 
@@ -1896,30 +1555,47 @@ textarea {
   margin-top: 2px;
 }
 
-.sheet-footer {
-  background: var(--doc-primary);
-  border-top: 3.5px solid var(--doc-accent);
-  color: #ffffff;
-  padding: 12px 30px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  font-size: 0.85rem;
-  flex-wrap: wrap;
+/* Pie de página exacto: Línea dorada + espacio blanco + barra azul marino con iconos SVG */
+.sheet-footer-chrome {
   flex-shrink: 0;
   position: relative;
   z-index: 2;
 }
 
+.sheet-footer-gold {
+  height: 2.5px;
+  background: var(--doc-accent);
+  margin-bottom: 3.5px;
+}
+
+.sheet-footer-navy {
+  background: var(--doc-primary);
+  color: #ffffff;
+  padding: 13px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  font-size: 0.88rem;
+  flex-wrap: wrap;
+}
+
 .sheet-footer-item {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
+}
+
+.sheet-footer-icon {
+  width: 15px;
+  height: 15px;
+  color: var(--doc-accent);
+  flex-shrink: 0;
 }
 
 .sheet-footer-sep {
-  opacity: 0.45;
+  color: var(--doc-accent);
+  opacity: 0.7;
 }
 
 @page {
@@ -1933,9 +1609,7 @@ textarea {
     print-color-adjust: exact !important;
   }
 
-  body {
-    background: #ffffff !important;
-  }
+  body { background: #ffffff !important; }
 
   .login-screen,
   .sidebar,
@@ -2003,11 +1677,11 @@ textarea {
       </div>
 
       <div id="login-file-warning" class="login-warning-banner hidden">
-        ⚠️ Estás abriendo el archivo desde tu PC (<code>file://</code>). Para iniciar sesión con <strong>Google Drive</strong>, abre la app desde tu enlace web (<code>https://drfps23.github.io/MedDesk/</code>). Aquí puedes usar el Modo Demostración.
+        ⚠️ Estás abriendo el archivo desde tu PC (<code>file://</code>). Para iniciar sesión con <strong>Google Drive</strong>, abre tu enlace web (<code>https://drfps23.github.io/MedDesk/</code>). Aquí puedes usar el Modo Demostración.
       </div>
 
       <div class="login-highlight-box">
-        <strong>Privacidad total:</strong> Cada médico entra con su cuenta de Google. MedDesk guarda los expedientes, evoluciones y estudios adjuntos directamente en tu carpeta privada <code>MedDesk_Consultorio/</code> en Google Drive.
+        <strong>Privacidad total:</strong> Cada médico entra con su cuenta de Google. MedDesk guarda los expedientes, evoluciones, indicaciones y estudios adjuntos directamente en tu carpeta privada <code>MedDesk_Consultorio/</code> en Google Drive.
       </div>
 
       <button type="button" id="btn-google-signin" class="btn-google">
@@ -2109,7 +1783,7 @@ textarea {
             <span id="sync-chip-text">Modo Local</span>
           </button>
           <button id="btn-topbar-new-patient" class="btn btn-outline btn-sm">+ Nuevo Paciente</button>
-          <button id="btn-topbar-new-doc" class="btn btn-primary btn-sm">📄 Indicación</button>
+          <button id="btn-topbar-new-doc" class="btn btn-primary btn-sm">📄 Indicaciones</button>
         </div>
       </header>
 
@@ -2193,7 +1867,7 @@ textarea {
               <div class="card-header wrap">
                 <div>
                   <h4>Directorio de Pacientes</h4>
-                  <p class="card-subtitle">Cada paciente tiene su historial inmutable, hojas de evolución, indicaciones y carpeta propia en Google Drive.</p>
+                  <p class="card-subtitle">Cada paciente tiene su historial inmutable, hojas de evolución, todas sus indicaciones y carpeta propia en Google Drive.</p>
                 </div>
                 <div class="toolbar-inline">
                   <input type="text" id="quick-patient-filter" class="input-search" placeholder="Filtrar por nombre o cédula..." />
@@ -2225,7 +1899,6 @@ textarea {
               <div class="toolbar-inline">
                 <button id="btn-open-patient-drive-folder" class="btn btn-outline btn-sm hidden">📁 Carpeta Drive</button>
                 <button id="btn-edit-patient-info" class="btn btn-outline btn-sm">✏️ Editar Datos</button>
-                <button id="btn-chart-new-doc" class="btn btn-outline btn-sm">📄 Emitir Indicación</button>
                 <button id="btn-new-initial-or-evo" class="btn btn-primary btn-sm">+ Nueva Historia / Evolución</button>
               </div>
             </div>
@@ -2240,6 +1913,12 @@ textarea {
               </div>
               <div id="chart-allergy-alert" class="allergy-alert hidden">
                 <strong>⚠️ ALERGIA REGISTRADA:</strong> <span id="chart-allergy-text"></span>
+              </div>
+
+              <!-- Acceso directo a TODAS las indicaciones con los datos de este paciente pre-cargados -->
+              <div class="quick-orders-strip">
+                <span class="quick-orders-label">Emitir indicación o documento rápido para este paciente:</span>
+                <div class="quick-orders-grid" id="chart-quick-orders-bar"></div>
               </div>
             </div>
 
@@ -2290,6 +1969,33 @@ textarea {
                       <input type="text" id="rec-city" placeholder="Ej. Santiago / Moca" />
                     </div>
                   </div>
+
+                  <!-- Signos Vitales / Antropometría opcionales (cálculo automático de IMC) -->
+                  <fieldset class="vitals-fieldset">
+                    <legend>Signos Vitales / Antropometría (opcional — se muestran si se llenan)</legend>
+                    <div class="form-row cols-5">
+                      <div class="form-group">
+                        <label for="rec-ta">TA (mmHg)</label>
+                        <input type="text" id="rec-ta" placeholder="120/80" />
+                      </div>
+                      <div class="form-group">
+                        <label for="rec-fc">FC (lpm)</label>
+                        <input type="text" id="rec-fc" placeholder="76" />
+                      </div>
+                      <div class="form-group">
+                        <label for="rec-weight">Peso (kg)</label>
+                        <input type="number" step="0.1" id="rec-weight" placeholder="70" />
+                      </div>
+                      <div class="form-group">
+                        <label for="rec-height">Talla (cm)</label>
+                        <input type="number" step="0.1" id="rec-height" placeholder="170" />
+                      </div>
+                      <div class="form-group">
+                        <label for="rec-imc">IMC</label>
+                        <input type="text" id="rec-imc" placeholder="Auto" readonly style="background:#f1f5f9;" />
+                      </div>
+                    </div>
+                  </fieldset>
 
                   <div class="form-group">
                     <label for="rec-motive">Motivo de consulta:</label>
@@ -2461,26 +2167,19 @@ textarea {
           </div>
         </section>
 
-        <!-- 4. GENERADOR DE PLANTILLAS -->
+        <!-- 4. GENERADOR DE PLANTILLAS (TODAS LAS 7 OFICIALES + LABORATORIO) -->
         <section id="view-documents" class="view-section">
+          <!-- Selector visual de las 8 plantillas -->
+          <div id="template-selector-strip" class="template-selector-strip no-print"></div>
+
           <div class="documents-workspace">
             <div class="doc-controls-panel card no-print">
               <div class="card-header">
-                <h4>Generador de Papelería</h4>
+                <h4>Datos del Documento</h4>
+                <button type="button" id="btn-clear-doc-body" class="btn btn-xs btn-outline">Limpiar texto</button>
               </div>
 
-              <div class="form-group">
-                <label for="doc-type-select">Tipo de Plantilla</label>
-                <select id="doc-type-select">
-                  <option value="medicamentos">1. Indicación de Medicamentos</option>
-                  <option value="rayosx">2. Indicación de Rayos X</option>
-                  <option value="resonancia">3. Indicación de Resonancia Magnética</option>
-                  <option value="tomografia">4. Indicación de Tomografía</option>
-                  <option value="densitometria">5. Indicación de Densitometría Ósea</option>
-                  <option value="informe">6. Informe Médico</option>
-                  <option value="certificado">7. Certificado Médico</option>
-                </select>
-              </div>
+              <input type="hidden" id="doc-type-select" value="rayosx" />
 
               <div class="form-group">
                 <label for="doc-patient-select">Vincular Paciente del Expediente</label>
@@ -2522,11 +2221,31 @@ textarea {
                 </div>
               </div>
 
+              <!-- Casillas dinámicas para RMN / TAC / Densitometría / Laboratorios -->
               <div id="doc-dynamic-checks" class="dynamic-checks-box hidden"></div>
+
+              <!-- Constructor rápido de medicamentos (solo visible en Indicación de Medicamentos) -->
+              <div id="rx-builder-box" class="rx-builder-box hidden">
+                <span class="rx-builder-title">+ Agregar medicamento ordenado a la indicación</span>
+                <div class="form-group" style="margin-bottom:0.5rem;">
+                  <input type="text" id="rx-drug-name" placeholder="Medicamento y dosis (Ej. Pregabalina 75 mg)" />
+                </div>
+                <div class="form-row cols-2" style="gap:0.5rem; margin-bottom:0.5rem;">
+                  <input type="text" id="rx-drug-freq" placeholder="Frecuencia (Ej. 1 cáp c/12h)" />
+                  <input type="text" id="rx-drug-days" placeholder="Duración (Ej. por 15 días)" />
+                </div>
+                <button type="button" id="btn-add-rx-line" class="btn btn-sm btn-accent btn-block">+ Añadir línea a la receta</button>
+              </div>
+
+              <!-- Atajos rápidos específicos para cada plantilla -->
+              <div id="doc-snippets-wrap" class="hidden">
+                <label style="font-size:0.76rem; font-weight:600; color:var(--text-muted); display:block; margin-bottom:0.35rem;">Atajos rápidos para esta indicación:</label>
+                <div id="doc-snippets-bar" class="doc-snippets-bar"></div>
+              </div>
 
               <div class="form-group">
                 <label for="doc-body-text" id="doc-body-label">Contenido / Indicaciones</label>
-                <textarea id="doc-body-text" rows="10" placeholder="Escribe las indicaciones aquí..."></textarea>
+                <textarea id="doc-body-text" rows="9" placeholder="Escribe las indicaciones aquí..."></textarea>
               </div>
 
               <div class="doc-action-buttons">
@@ -2543,8 +2262,8 @@ textarea {
 
             <div class="doc-preview-panel">
               <div class="preview-toolbar no-print">
-                <span>Vista Previa — Hoja Carta (8.5" × 11")</span>
-                <span class="preview-badge" id="preview-template-badge">INDICACIÓN DE MEDICAMENTOS</span>
+                <span>Vista Previa Exacta — Hoja Carta (8.5" × 11")</span>
+                <span class="preview-badge" id="preview-template-badge">INDICACIÓN DE RAYOS X</span>
               </div>
               <div class="preview-scroll-stage">
                 <div id="print-sheet-container" class="print-sheet-wrapper"></div>
@@ -2616,15 +2335,15 @@ textarea {
                 <div class="form-group">
                   <label for="set-color-primary">Color Primario (Franjas y títulos)</label>
                   <div class="color-input-wrap">
-                    <input type="color" id="set-color-primary" value="#122b49" />
-                    <span id="hex-primary-label">#122b49</span>
+                    <input type="color" id="set-color-primary" value="#0c2951" />
+                    <span id="hex-primary-label">#0c2951</span>
                   </div>
                 </div>
                 <div class="form-group">
                   <label for="set-color-accent">Color de Acento (Líneas y detalles)</label>
                   <div class="color-input-wrap">
-                    <input type="color" id="set-color-accent" value="#c5a059" />
-                    <span id="hex-accent-label">#c5a059</span>
+                    <input type="color" id="set-color-accent" value="#bb964f" />
+                    <span id="hex-accent-label">#bb964f</span>
                   </div>
                 </div>
               </div>
@@ -2635,10 +2354,13 @@ textarea {
                   <div id="settings-logo-preview" class="logo-preview-thumb">Sin logo</div>
                   <div class="upload-actions">
                     <input type="file" id="set-logo-file" accept="image/*" />
-                    <button type="button" id="btn-remove-logo" class="btn btn-sm btn-outline">Quitar Logo</button>
+                    <div class="toolbar-inline">
+                      <button type="button" id="btn-remove-logo" class="btn btn-sm btn-outline">Quitar Logo</button>
+                      <button type="button" id="btn-restore-fp-logo" class="btn btn-sm btn-accent hidden">Restaurar Logo Oficial FP</button>
+                    </div>
                   </div>
                 </div>
-                <small class="help-text">Se optimiza automáticamente para sincronizar rápido con tu Google Drive.</small>
+                <small class="help-text">El fondo blanco se limpia automáticamente y se optimiza para tu Google Drive y marca de agua.</small>
               </div>
 
               <div class="form-group">
@@ -2740,9 +2462,23 @@ textarea {
             <input type="text" id="pat-insurance" placeholder="Ej. Privado / Humano / SENASA" />
           </div>
           <div class="form-group">
-            <label for="pat-email">Correo (opcional)</label>
-            <input type="email" id="pat-email" placeholder="paciente@correo.com" />
+            <label for="pat-occupation">Ocupación (opcional)</label>
+            <input type="text" id="pat-occupation" placeholder="Ej. Estudiante / Comerciante" />
           </div>
+        </div>
+        <div class="form-row cols-2">
+          <div class="form-group">
+            <label for="pat-address">Dirección / Ciudad (opcional)</label>
+            <input type="text" id="pat-address" placeholder="Ej. Santiago / Moca" />
+          </div>
+          <div class="form-group">
+            <label for="pat-emergency">Contacto de emergencia (opcional)</label>
+            <input type="text" id="pat-emergency" placeholder="Nombre y teléfono familiar" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="pat-email">Correo electrónico (opcional)</label>
+          <input type="email" id="pat-email" placeholder="paciente@correo.com" />
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-outline" data-close-modal="modal-patient">Cancelar</button>
@@ -2814,25 +2550,51 @@ textarea {
   <div id="toast-container" class="toast-container no-print"></div>
 
   <script>
-// ==================== 1. CONFIGURACIÓN ====================
+// ==================== 1. CONFIGURACIÓN Y LOGO OFICIAL ====================
 (function () {
   window.MedDeskApp = window.MedDeskApp || {};
 
+  // Manifiesto PWA dinámico para instalación limpia en Android / iPhone
+  try {
+    const manifest = {
+      name: "MedDesk — Plataforma Médica",
+      short_name: "MedDesk",
+      start_url: "./",
+      display: "standalone",
+      background_color: "#0c2951",
+      theme_color: "#0c2951",
+      icons: [
+        {
+          src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230c2951'/%3E%3Cpath d='M96 44v104M44 96h104' stroke='%23bb964f' stroke-width='18' stroke-linecap='round'/%3E%3C/svg%3E",
+          sizes: "192x192",
+          type: "image/svg+xml"
+        }
+      ]
+    };
+    const mBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+    const mLink = document.createElement("link");
+    mLink.rel = "manifest";
+    mLink.href = URL.createObjectURL(mBlob);
+    document.head.appendChild(mLink);
+  } catch (e) {}
+
   window.MedDeskApp.CONFIG = {
     PLATFORM_NAME: "MedDesk",
-    VERSION: "2.0.0-drive",
+    VERSION: "2.5.0-editorial",
     GOOGLE_CLIENT_ID: "628646243292-tj8gs6la3rfd0bbd0tesrfb8g3h1pt4c.apps.googleusercontent.com",
     GOOGLE_SCOPES: "https://www.googleapis.com/auth/drive.file openid email profile",
     DRIVE_ROOT_FOLDER: "MedDesk_Consultorio",
     DRIVE_PATIENTS_FOLDER: "Pacientes",
     DRIVE_DB_FILENAME: "meddesk_db.json",
     STORAGE_KEY_PREFIX: "meddesk_ws_v2_",
+    OWNER_EMAIL: "dr.fps23@gmail.com",
+    DEFAULT_FP_LOGO: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAWgAAAFlCAMAAADxpYI5AAAA/1BMVEUhN1txcnIyRWZjcYodND4nJ3FIWXbGlzzZ292XoK44SWhaXaS1tW1HV3TTsnHo16bPq2VebYgmdXVPX3l3hJsAAP/expJsk6GttMa5dC7+/n79qqrYvIQA//8qPVz5rmL//wDUt3mIk6a6xdH/AAA0R2b/f39/f/99fQK6uja6dXXYu4J/AADexZP/fwDEsMR///8A/wBUY4B/AH98iZyqAACvuM7XuIHVwH/BxMwAAAAOJ0/HmkP+/v7QpVAaMlkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACDEs1OAAAAQHRSTlPzAt1gBAOb/RYmqgwDyqAr2JEDalQBUyIhAwIDaAGtBAFvTx0BbgICAgMDhgKSAg0CAckCngNa00pGAP7+Bfz96ecgvQAAK+5JREFUeNrtfQd327jWLQAWschWt+SixLEdx04y8+73+oMD8f//q4fCApIAwU7ZMdbK3Jk7Y0vaOtw4Z58G8OcZ5YBPCD6BbnGOjgM/gR7p2Owv8BPo4Q4J7YMbWOzvPi16wOPQPxZ4Qy66uLjYnJtNfyiL3rrg7e0ton/eEDkzs/4wQENsIQ6xOMEndQyF8z4CGc6RxZnkE+gBCNp6kw7wPzl6mLPGlkQcjKI/qWOYixD7q5W1egPgAiBwYZ2dI/2xApYHhCzikXN8ax8H6KNjOzmf+hPo4Y5vWf6ZvrWzBfqeEP/2dv51fn19/fL79++X6+uv13P6z7e3N0RJDgRiF0QX2A/D/eMn0GaE4ZyeF8N/9UpBh085R5oeRP0NCnYUUa9j9wm03nWYz68ThAlZLK6+Xf26ZGe5XF6K88/d1dVikVj061z6aS8MUjcaPGL/E2ilHd/Mr2OEPQoww/akPwz3u4XkXkDsu0CKDMHhM2BRnJu5sEyyuKIICyz/aM6Mnz8C78srfB97Ge5b7hw+qaMoUtxeJxgLiCmUf2od+p8tL7H4aUxADufI+7wMpfN0wy+9BGRmrX+MKM/S8+fP6Ruex8wR5YAGnyF4xso+N0YvA9mAsYqrFwnQIbVoECVqNPgEOrXla27Kd5cVdJzDV/gd37jTkRz69zFHY7KxrEfK02BFvbu3yCXOJ9D08nvlKAtT1jPEn9TBuKMeXQ0bpY6HSzYbC4beud2FEwBNfqYo60EWGF/eXS0yfH/TIJGGhov5/Eac+dfbLGQJ12ufRuBnKShNAfTNV/oXjrKGkmezGOMUYorurQ/va0L4H0hPSP5uoMkt+8sVR3mmJeTLbwnG1/PFTX3Idp574XqfFo2fE2OuQDk15Ov5TUOrhKzWAGyJH4ah/xcDzdwMbszqgETEeRzbl/nXxk8+dzIuqGPnoohpSn9thoUFJvr7j6EsTPllftuWXj05aeiKwrC/DehbzhlKlLmDsaT+MKOLtiDTCNwKgBwbfsd/oR/NqPlKBzNjDI7y681Te72EuPkIPNr8fUDfJtSsduQuOWPMnzvpUtjPS0qsfmb9dwHNlAgKs0IqYjCL2+/nTccXKRTPMKAf/q7LkHkaV9ydKwMdU8b1/L7zy5TE6Lco/JuAJnN+Bf6ZlYFm9x815t+3vURwNg6KQMO/B+j7V+FpKGG+vGKX5E1PLxXSUAWgFaIIX8QVYYe/BmhqzYTBnCZDZJgZZ9z2KUcQn4beTCT1eLwSIXJu4t1AQD9fY3JX9jSobZ+Wvygm/84HeNEA0IDQ39Bj+fj4NwB9/1O4GsUUH4P5jhry9XPvLxkSeiUSgs+0JWsYoKm1epdKaz79w2AeVMKEIYRh+Dc0CxHGGsuTym1mpDEUzKyzAllkDyEkf4VFf1WxBsWZXoEDwoyJTajTASz8l1AHdZ0ZayjCE+ZpDAVzyJQ6Hhxu/e3DgXz8+uhbEQiqYf465EVFfOZFv12AiHrUyCUfOpXF2PlSBfOShifzwWCGeOsiJKtK4Px6svoE+kZtzqcT9eiebvBwOFsF6e4sxbv+gJ4zcy6zM2eN2wE5A3vorQS0/2Gb7uktuMib8yxljev7Ad9/qDDo8+tP7g1oRht5c+ZC0umSdNT0jcfBm0gF9Me8DAVtFEs+WQking/+CYISzm/uB3XvrhltlAPuX2TgcFucC9azEhWA/ojtb+RFpSCNZM6Ui0Nrs7GstGKXHesjAk3BvDspQhQy7CVYOAxosEr86D29Iz8a0GV65s7GOObMz9GBMNyAN2AluXDg4Q8XGZa8utScR/2ocG8FFuu7DwIEgHuOsnQnoO+vKT2rI+5RP4SctyLeeTYpdwGa/Eu951LmldLGuOZMw+1wYzG6gI6Nz/V0AJpGKZdK2vg57keA2EdRhB4hJ4wd+WjC/1yh1XHauBmRMxybHl4/E20wth348VorbpnEr6KN+9E/A3eigR+b8gcbmbnAXilK4dLGiO/9iInlBl8C0Vq4Qsi1fILPrh+rE9BzRdR9+jaytwFJIIXePDYEyN2fp02DnnCezU5XI3sbdn4w2DlLd22BZjgXRSRKz68jv3eCFDizuBB+EKDnpTBldlp6IwcpTPJXGfQb+jCX4VcFziNfgyJMcVU4n6VG2gpoJc6jes/JUTPHFu8/BNAKfj79wr/HxxniDQCglDBE5yjdtQC6jPOf093Y4kZyvMPBX72DNFYLoG/LONOo+3XCD8BLwdAZzzNuBbSvsOer0a/BTOqADq9tBP87kuYZh+8f6BsadxfteTEdzhTpI0HRG7Cy0VWIfADqIJgU0ilMRfo64bsnDiZ76wGTTVJ8d35N4M2BJi9FXfQ0rT3n3tzWRYAZ95kyRxOgX0s6/8Q40ydshVyfFTTyC/BgBRsC3z11zPHd2eAMHduBEOKVcJyPGB/D881iNQN6zqrr8nLdZDgnDhyfKhhtIUzhf/9dWaVAZTadXwexb33fbLeijhSwiPt8U1gNgYYv+YTKbFKcLXrtpfV2CPsM6jM25iZAX+N8PdKEOP8oTOdAKxAhPu8Ovn+g5/hXAec7fD3RO17ji7JmFzHv4/1bdOkiPP2aTN8I8Vap978B9HDONl0H6JvCRcj05+upbh9HVXl+vh0VTYAmP0k+E3u6pEHiZEGKD3RAA+99Az0vXISnJXma7BmFeK8FOjhThbQm0D9ZJWNB4LiZ7g0fCRc1FOdspeh6QN9gr6AkLYbsG6xFH4+W5Sop+v79An1/TS7zk3ruSsIoHFdm4Ga7HSP9bTuOA/0fvdSnmoD+ir/lieOyhPPozyuBa1E7Awq7In8M9pL2OoSDAu3jRQFnUiwXJfjgXgx5/vtDsYBgj30KMgC57uRAujBXvbxuELgra5PNpehUFVwNNJmTvJS0LNVbsTLwt0EP8HeFzwehf5HPYMk9b7DCA2x8oggAgCjg+0fxJhw4BNDzPHEwZbQQ6e7WZHCci0kTBijZWn6u3x6k0cpaH9J0AJzBzauCW+pXwBAS5nG+KylJ5bmgfZ9SFtDBvthaaOMwm9OR/meUyob66llVsMU3+DmkT6Dv57mQcPaHXoSl2cNDGzQidvyhdqEDQ0jYcpsIbDC9nei/eHBBYXKEsg2/zycMrQ4tzBpUhiq5ntjZyStFKvvi7qQBiCPJnySveWDQAj7mlY0/OXCo0XhfPcOaybLN2LoC6OennJbEJOjbsmbpDvuZNsksGWq/1APwffKA5FHcjL69DUJhZtBW9Db4ibhZN4Ea1NU4mGQ3LysPHhj0AwXEIalzQz0AypJRYukxtCxckkOK4Q06NmumgNfnaj3QtzkRejZbkrI0ag98Fab7H0nq3ADJa44titgZsVSJToNADbsCfX+TvwnVOe9hzSeTicIiRQV7kVMRn1NuxArexjtgReoaNdAbdO4mPP1S4BwOzIepywbFDZj7EmKLwuExz2UISCcCdQ8fh0wduKZcbdU0ah3Qz/e5m/C0JD/vFfLOoAaN0jBUd+eCcqbQ91of3w99H1oWm5BQ24Ai16tV7ge0YlJO7S+HhFixF7N34ghT4o20n3OIhW/kYOlUb4U9WLhGZgfoiGNxymt2c1W2Y0jfLnLTKYFO5QshP/c5d+K0a6CFPkxHJPgWqkck0aoGfWiAfsbyTUiJY04U6btBfTtEnIx9K7/R/jMrBIpSPt+tx40uMRaxAq1rN8tV9fsqAX7IWBdI0xgpRwX6B5lSzCCZB8jFq00tqANjF6kaaEiWsxxxKJJXT8P6dpvCeFHiW676ARpwkS8PhizQ6OJuAvRrwaA91RDXYWPdQkYb6l3koQwap8GQ50bdkVYBTV6oQc9kF/qn8mcHNGhQWqRC9rZwPaKxqzko1HWMGpHK+xcoRY7cqKQlUWVwtKVZPXl2UOfjWKuowDFD54bpp3+sEW8GlYVSKqBzBs3UfrVBD+jbKRPaxBWckr+CwRibqZ06nzaqTMMDjUFnIseSPN+rfGgfDOnZlfkutH0XRMgvXMHjtGHRt2N2sSoreMpA39/LCVldIfSQwYq+cMCnYSBxp5jJTerc/aDizYBqeXRGGfpZiXM+WIkACr58+RL0cVz1Zt6H7SF+lGQ3z8X/Y6RqEruGTSOi1fKAAkMpKGTq6Fflq8pCNAisw7Cfco3dKAJufC1nUEfb8foK6wRoeiIDlSrHTC1y5IXoKJbQ7L4OzIVntu0463jk2p6X0jgM6mj8jmTHrHXrG0pBWeW4PJnk/lywwsQrHA5MlOLmTfQ8mEA9bgEpVC1uqEseQFHKYVLtcsGK6w3apeNbq+/fNysQhzEQhmmk6LuIcsmY+/TCGnkyXZxaBPq6jkGHqW9HfccBbYoyMyhPWoMp1KPX9ztmX0s3pKwANHmSfTudQSdLXtkKnwHNGeJNvmDUxSG/D2ySK/QY71DnErS8D0ExWJEzhSd1bX+awaPUbw8ondGXAYXMFXiLgm3aUzj+cMwaFXAaky5SRz2DFn7OsLoZtjXPaYQsD+OJljQ5Zm1YbdJ5oBe56FvD0CTx7YaNfiF+1PdfufuJ+q9Cs0mru/BAgTmkq/C0VNNgMhPUHZI3tKNH0/K3zSTtm0dzukO9Eg0UsoCyQV9V+nZo6FW6hk8ErEmQprxpTlqYqCM3+4S1E6of6X1kEFBGueAn2qVXo9wQPCq4Iwf0k5wqPH1TG7TwJcHgMRkkLoiidlLZsCdoI5eCnBHJBf4ntZsS+3aj7DrxN5YbgCbJgVG4w6iXBgagr+XpVHrfjhk0OoxmTppYLJpq2OvOHLTQ6+tYfRkuc9H3rfrWBXK11rC+lLO2k9goKn+YiY5ZxFMZAZCvQllP0lyFIjQabYxfIhOCh8LzOmHjd43oUIEPUOtJqgaszOmi1yocixCDWBPbgnGLDKr8DmO6NKhy7+7zzKG+ClmRARhxX2C8IxmRvVvDVx1NW0LNg0OgZg7dVch9uzG3q62ZIs0qc91zYY46Dp4ivZwB/ZpjjqunuU5QA4fxHVhIHnPSNH0PPyaDmVpbVLe0WwH0k9SzMlsSnQ/J+HLMfOhqtcdr7iz5LoqkjNF09gzNnnT5gUuBvikwx7WOnUYkDvGJMlGDpFhvpmSOvTmj5eqBZv31Fc318SvQq3CUyJdASHYhfuTKfyCcJT5/hY0vjt6QP+UyvRpuh6v3OqBM0RrmoK76wGJ/ogXkLh3qlToh+/92Amtr40864e5YIzbUAk39ESNzMCm+ohanV6jD0PcTl27D7wSBtajDn3bDGzH7d0AL9EIqBGPMQdQhEfKHv+13DnFZO3ISdUcbfLC2YlLGHrJR0c7kExu/mIAuqR1A4dz9WeqMFo0Re5eaCgMLseGjW094PtPPxXSMQJezIgnQT1LFnZY5wovD8IHvD133IsV6FYM9OdCmiKXcaAFUFH1FmUTlRK/GiMfsqiIVgFgL+PSDMVsDLVP0n5NyUh/B/v8kY0jAppsG+dNP1XXbAi1TtIY5dvgwhmJWw0m1pgc6aMvR/8pAf5ty6Ye5sh5MbtFmjgYl+Q4kFL00FYLhcYoKnTrWspsa6C8t/WhfEjpOy4nvmovWVfXjhSyoQWRIJKDl2fL6muixhCQ+ziSqSMitJ4bZDPSFxqLlLJY2iTWakrClx7ICfXnKxBS9M9fQBOlT5+P/x9+wAFrWojXx9+gnvhOBWa85Q/VulQYcIX54YLIFKIcrk68kCOF6DUms3JHN2VE0NPaGSxkW+h/zzjEOtCz6azX/kZ/OeEK0X2w5P4MB87U80H2q3FgPKdBynb9yHFjpO7V7Pk7pvmENUICaLyl8KLCfPFyxjYGhJN6xbFzK0XJZtGow5iSP5yYAwPXWxZazXtZRk6MfOh0ejBrlBtK3wodDgZLT4Rl3UhBsrfo+pIw0Jh6OW5IjUz19XUaCYbjuSvE1ZklJ94iNV98Z2cWR4VLWou87u5Et5hmsdbHojg1FYVWlooY3aP5w0BOyDtwMYXJ4sKxVy5VPEIcNkuDUolOgn6nTMasfrijGKnY+ZeLdB18Cl0hL3dhQJYSCLkIHIY++Zbn01wC2Mc6HLSnaVPMvV76scRAkQOecDnO4su9/9ky5NJQ/NFE8XYaks+hasAbxPB9ut5uVGzCAYyiY2DoGRVP36SK1aFmMrgH0AGPYijU5e2eb8ARkuzngD4jhnqMNNeHkCvFVE2wOxZdAzLOg/8igpX+iUuuAS9p6iVXdYkpXH/EwEeB8ScfJvJ/J7n0mSi6VSWDoJC+B8kuR7Yp8IWpCZ106fs1Vu3J5NGvUTy36VVoLuTRf6v1vhZDujvjj79MpET4KXGvre8RQMtPkfgZbbHdQWpvouD/oB0iBlr27ZR8c1cWg6aVHfYzkSd/EGyjYMpQLygiW1gwaGDSl5/Y+NGzk3LEGULBJgH7JgK4RgPc/kjR7Y0fsByjXiwXMc9qaAh2QLkG8eQh8JC+OWUtAP0ludC3vLuwXaHkxhXHyyHeNpERAA5w7xfAENXGhWImvFUeGUqn/rIbTse57VGY2vrjGNavu4tzVBzroNn8iVO2dq1K9SPC2jYFmjclVK0Aa++sNDVoKVsx91uphVaQ20B1xrrEPJacR8Df2EItKN9jLIvAFfja6N/16d0ETpo1CJU61gQ46ZpiZ5m/onM6N8ORlV1Ysk0qB4ayO6t+z0pEFKzUIQDN7sM5YKXVdS+OrsEaNEpGZhl6dYWrRiwZu9LHBvVMz+t6lX78RLg1SP+oBXV4k19igjTJPfiatg1excYB8YLiscRv0O5RUujp+mD+GZuRrPaC7J2dgnVqwvKUGgL7n/3CgpY0r1Lt76ZzHaRqsNHEcNdPP61FH52xjWGwrNbdjEQRE1RLIFXUoNsoqJKV+DdquyC5HfQKNSEecd04NH9opPv5A+NWArVyRLXo+qtOR51z6ZCJWmOt+T6aQuf0B3X35r9nGimWBTIDKgJZSs6dfRovu1+ko9dIdxLbRi9jciy+maQGvA3QPBG3qeiuN6uYRmCimKQB9ZQK63zyW2socW7xGtC0ttAWP7GJpAzQisFtpJMFNiUNQ9NsqAzr1OswReL9rm9xSQP1DwIFi8xU5hixGaG3RfdT6GosMigk5Ed6I5tMS0Lemi1fndETm/WpixVokx3mhxosSHbMOJNYXytrsMKUUacQ7I9BRZ4+jRl6p1M7LKVpIHY2B1ucXLE+/eO2/sXN7e/DZgjUr3YuENLS52xHLXVnkmORUY9Wf6BoMjUB3DgnX5hUhQem7ZHEkiIfjNwVaK7CBbf13nWyQqdOFCyv+qXbAEnXtHXfMJQaqghMaRMdudBHoGmVKSEeCu/2u+mC+k43v+7LUue9M9tyv3JXHEi+8h5bXZTj6NLgJaGrQ6272bAylFC1MIb/P4urXAtALA9B6pQM0qCCC4mLROlzrZO7McVeoy2iZX+o2kWFnm3kj2pevGxFExxd+Q6D1pcGNypZ/MGCqxiIlfjRkKcR9aG2t7677BQHX35HmMmm3US4Em1UHdYqN+4OxOTUE2tcWzzSb98eovsIRiD1Wer3wFbJRGotH6oVNBoHV7UIcYY1dN0CV+BFSX6J+FAIWE9D69Eqz64b17+taJAhMYKPO76qEWfMseJeuF2IXNuxo7NnWyW8g7uouaB1moN2axUbGDO9KnZTiX1fiQoIgKvlQTmOg288i3NEX25tVFLX3JBr5khcvqHcmoLVhaNRUslFfbMzyyL5iNpQWNNS/PPpfrHTYNarvmpbpdIirg1OLvqrv3mmABqCXzhf6S6wARQ29Ven67DH6Fts5UVQDZ1sv3KfJBm7RX+sGLPocSC+jQh3sG0e7+Jrg8KJX5uDl2nVgjlx9mUgg6x/5nOHp/1YDra/BdnEvQJt3JPnKsVp2RdNwU+Yge26DXg2Y38BGF63GjnD6BMZAz1KL/mmI+HtxOrTEAWpc8GGz7HTtycCEkH0YF2KTrVsjMxqxImtS6TakXi9gBf/pZH/9WH+D09HLnGNKTGatW+2v2yU/UMoVOOJgR39ygD9YLqqjBYMVqfAbxW22kYCWKpVO/5iE/2A4uVfEi43qbXJp/UY/oLRo77CnGDP1u9aGar+i6ikUJBulEnW+yNGQM9QnGUA/ox1qlIyo3Rsbf9f+QPDlC1tqqTrp/8/aBC4QQKB2VgNZpKrIOk6tZjlO0ZWVdIIbqnaP2q6CvuaTm6mDktReeXkMuKRc8e0Zlt4ltc1Z8C9aKy7rAa1fMxf00qBd7iUIynfCSkXS+14zbGaYfUOtZFJFnQmU+Yr/07KygEafx+qnEz670qLUaQyKF72yRfloFub7g3l1YDuz6gR2kmyYbxZi02eeWtR09LR8Jv4iAVo9iBcK/he11HS/LGDtLOqaMFKzyrHziTeiwXoJP4lRBdBpDG4qcnQHdDrYGyQuQHxl4T6VkFw2kIZ3DD2SbvdoDyi7bHSneWKnk42vzQO9kFQl2EJSAl5vIwc83iwLRX6BU78f+ocEYnutbXcd2qKpBXBjrrGJLYxvDLmbRbQoe6c6bYb6hFGvU2GckF/azJuVys4dJ4QkdAQht4reu5gyELZMMazjxSZFp7LTy4CWmlgqQ8NQe7UHPeK8E291g1Ag8kMQ7iHBRzHPGPt+27KLtpbMTPkQM1tNsT3GSRaA4gFtqSNdNVzQGdjpKKXqYthJMvqB+JsARK633ik+XO+OdHw1+PGQ37BB7tlNMjv7PNDXsiM9b5Ve6X38joMPlutm0335cAOxHXyl+FrDpNlWwa3NjugdDVaWlV4NdqOB1WmzeK5RtTDqhwL9s7mKCR56H0UXF6XzGZ/e1nLldABSBq0apTx68BqcUiO0vQ6bBr2pPeaecw70berfnZZtImTQ/1jpxGV3MfRQYTaBajGjdkVpkwoqGS16+e6PpBXlxS59vgSBA/2c+XcVjrS+NxkNMcHtIvkOrZq9KIEmBQ4bnc4fJEwMOl80n8y9W5r9O6ilwQFm/qUpE7RFCifHqR1M0Rtp1KliWeNW3kMQXkc21fh0p5yGXn2xD+B0VPrFqvhorak4GR9oVxktJ0Nga7gdeqej7z0/bBxKZZOdQlrRpTNHBjqrmSsoxwJo6TbUux3avFzf+zrZt7atrg6tf4OMDrSrrl4SQGeJ8Jl2HNtOr3T0PaLcmOdXvyKaHmjJoAv0JoDOgvCZ9jbU56j7dTroVVAnRVu6FWx1jdzYQAeaJHIcgqexoX5ih743udc9u/TWrjGHSlHyq1E7RgU68xdKjUMx0Kn2P6Mk/ar7JW8DFs8UNfOmjTm6NsAxgSZZa23pFomBlqqVlpoci7ZvNOrV6agoHJAMWhGzaKhtTKAziMrvL12vkJG0lnHdJtXuHSzaLMNFLlGFcMG0QEt6PdKsB5E8af20nwqn40ef77Z0FUT58qyIJ6H18shkQGeBhkJgzIC+E3VhM40kXel09LoXpfiF0icmwz5C7gPRiQzWpECHWduJwv1MgE4rHWeamR363mTUN9G5JaAT7kMu21yNbUjCcu5OHbKMBrR0E6q6wLIVODJJ3yvtZRylI5XwqfGC1CXdgBTlkEA7S3qZyG00oMPsFo/8CqCZJz2r2Oyrdbs0jVJduSNCWxK/ZMCUDc8XKO9IyGNHd1O6b5RizFhAy3eLSl1Mgf6aVklTkn5tpnT4Pb/lEAHE9Hr7AJJHhr1zBxKRBz9sWIiOvEI6RPnQRSPtipOIg363FUAz7pglWZb7JumV3pexUVNlXx3c8XEdkXtg04x3x53IgxMrAJEyU6ls6x0JaLlEXxkpZ0BLGVrFbqGnkZSO+F3zPkr6v77rbhNBj/1hlfiR9gOpROyeqtVqy/26BFAGNCsMm2nHo/TUm1zXpmXH3LNW4qF5LFTig32hglcV7IwDtEys5Tk0eaDv05UKKvE/7Kk3uaml2IT6G2/oAUOFdlpsPVZZwyhAy8knjTovcbTEHbW1scGB5jNc3gDyVApA+XooO3hjAJ37gtUGLQOd1ToqCsP66k1u/EgmoQohiga3lWoq1wQWLX+/mstX3tl5nyzbUyYO9b3JAwKdtUwgVCP6V3RYjAB0LpbVre6RgZYKlsqeREXF7oBb+WisHVXL0nbBMUSjA527grX5U5CjGok7Flr3ZcD0ioL99lGTHq3yHO3Bgc7fwIF2B4H8D8/JdUi541l7rQ5XsVv+DJgYyp6t0ozKaFygj7ZMqvrByTmgsxVDxR1wVU7HkAszt402F6gUvKGBzt2/kX54U2GBdXodFkTpUSt2UxrYB+ZkS2koSTAq0Hl9paLFJA/0a5qjXZJ85lD3CKumY/XmQtfp/yk8USWRcVig8wRdNQk8D3RaVsoSWj9zcs3wbULlj1Cj7KAYs5T6bAYFujBBsrDaq4o6ktTh7E+uNKwivUKUvTt9fIYaTSkgeCg6l0VhaWDqcOuWxhWAvo1V6dns5D3dVCu9wukgzmDMUX5JUOitPJgTFEMCXci6VY4xLACNX9h1OBOpw7nsdLyN7HQo1slTzDJlC4h+NFgWs/M/NyDQBV+yetBsEWguls6K9R32wL3JRr8pcVKTBr4gTtLiXeiUOnnccd7hGj9E9TMMRaCf7skyBvpOzmjplI5wsPyF4l7YiI5lxLreWd8njrO06wruGAzooiYbVL9OEWh8zQo8+FmSe7PS8ThcoigbKoFWURaFii0AkIhZhGTrun7uQiz03w8FNCxgYsrolYAm9yS5DtOSJTJOIWnpowhBic16cXPhPiWLXJY2/1g5RVdgCKBJMTLaGOKJEtDUpL8xpGezTPDQ700eUukQE+gBZ2PuU0cWo2Pqq2ZZWlXuIe8iDQM0KU4s1amjFUAnJs0LPG41Us04SgcF7TsfqcOcaurNpQ5JIUubj5ryyfBhgC7UvALzFq4y0DwOn+X0f30p7WZgoJlrIaT9B+py+Btxs/uFLG0h9M2VoAwCdEljM9c0KIC+h2mFx0IgrS2eAduhxV6pOjdkI1K+U4IOS7O88ldFWFDie3+LpeHONR5sBdBZpiUxaXvoyTN1IBeyVrTBiscrv7gzN7Z7AKBLTFpnJ4YKaPycqqULPnBwr+PoQXqTdbdP0mHtBabuDtkw+gfaKcqKtYrilECnQ5ZSltb40QiPdxKhNgLGR8vJl1mse8a5uGuvVsGFEuis/j9enqWbOO+Oh7Nhw3KOJeWYpW+g7RLO9R5rNdBp79BpSZ4JTmYcjVs8k7dnw/Jm+mn/S62V9gt02Z5r3lNqoKkZx7r06Rv3pTXpjkGLZ/Kxi2HHXd7Dk7ijX4su23Pd/mwN0OQ5XmE9O3kvz/yTslcQQ8Yi6cvcj2XRK0O6Jbd3SxZ8+gS6jHPtkE0DdDL4fybp0r71vXA2B/l5HdKezV3LheRlenv3adFO+bkO6vpdOqDjksfZbJZELWs81RFb90wnl+uRrs7+gFbUXKDaO4u0QPM2rVgunXO9FEoTxG1+nJFwrrUgO1e0lInSvfWw7BQbhkD9GgAt0NzFm+Xl0qkM+qFc9RwpLHot/0xSwtZXawXBZbenyaASPdDUr2O5lhnP0z5PCLRCDUd+YY8IHx2bAzQh6Z5yQPR3rEqFqk20Sz3QNKwU6cNZ5TC8EU65NcWSvD02N9TyiS6+Qb0UntBfUa6aCppEERVAU8Jg5DGbnDzKxQ7s4mOEGWVzQwtwpiQN+hBj1qpKrWZCTxXQ5IWRBzPqJf3bKW064QEQr6sF3OVzV9t4bqhTmnWQpnZRL4+UYuNRQ+WyCmjebDGrsc1ieJ2Dm3QU+PSO4y0t0r8L+ceFbB1QnqRBXzkgR+X2oIadDpVA49ekb7lUmT624xFEINgLDQ+wxUlrxigM5COBoZNBIh1kqjusrbJYSntupj5UA03mJJbxlosnOCV54O0Dy36z9mWUjetIMSSHreW68hyjeJZVZ6DVi1Aj2PTXVgMtyXjVi0PGUpYwEbv43E2CKSH+1nXFphp5YlSsK3UtPAmVCzpBc+fcAHS27FA7PWws12OfGnGIxCCno+cGX9jA50gh266F/tOx8MRWFoaDFmG9CWiK9LdT7Z3hYxzeic8T/LZVUWYShznd7kJbuWAxslr8UiPQT69ptmWB4fQ4s1IsELuxboVrK5KMnSiaqPeBtxtQAswv9ztJ1S7p3Tg50FkrISpXqud9W9Qte6yKutsPgjEDnbYus1D86/QWbVcsTM4bsNsp1+ao91S3HbhTA+h0wMTMtFdyHMejaumhhAKr+mnPHDs1PbefplgHaH4hzuIkwGJii/Yrd5QGskWumHN3bPuFKpOk7QdI1QI6nmzFFdOKzUMjEPTWMO9Y8uaYfxe0ND9GG6oXAu3v1npAk2shL7F0C36ejjeMKS3pNoT4e0tciIY2WLamtbNYD2hqxp5AmkWIE7kerBzXlNOS9ndSoNtFKzraYPbc3ikHdakxSSFOJ+SRePdeJdDZXRVia9Wm7MTW0AbT6zrIJnWBFpIpR/rbRE4eqWHRby6xU8P0W0ynZWsckI6VushTtYFOG+OYkzfRhVgqtQyCnifS2jraeEMd1an6QGfz2qZyp0ttpdSZA+VtUikepCkyxMGPrq5qpGP1WwOgpQL1xSTZ2p0oEo1AsEJJMeumx8GNoX4+iIu76jxNgJaUvGmQprTrivnRQov/jp1HAHraCUO0tyDL6HQuuG8EdLZzIakTG92mBZM6XAKNmPq/AXFFjTithwBUmHMnt64d0JMjDcWqzDVxAUAb3hj3uEmOZa2slnfhUW/OzK3rofWsIdDpiPrZREhnjr2YEttPJXyFOdNnpJcqyaZAJ74HF5heJ5WXPL7ZGsN1sorQWa9bwU6YtKHx0Bk995LuaAw0zyKKyGVC0dTBe7YfNnYxnE7rHqk5a8uvWbduP4pDc6ClGHFCpEXswsv80w28DvSbg8K6y7VaVeD11qTTAmiG9DJFenyFCa4dR7gdLDyh1hhINY4NH3MWsGvNOXJJf81QbYCm7OFdcqM+3eGXsVVTcTM9JgVfW1Ejhi6C1Wrz4DVzOpiyoZ2tx2ijv2x0K6CpTZMY6Us8On34W2tjpTNTovw8q4cG2HDW0MpUrtfrQIF2QDPx/y5Gmoya3YL0FmSBSc0RmgbW0E/kpEFKv619LYHGRDgf1J9ejupQGxpo65dDUxQf9QkbGqT03OUOWv8kuxJPHOkxr0TTFr6aMiljDf1ETjb1pu85JO2BplciEUW9p294NIXaBHRQB6GYNTRAR8yce6/J6gA0A5frppyo52NRx/eaqSy9MuWwooVoTHPuCDQm1yl9LEaij7DcJKyfkKJjDU/va7CugkFKDEG3H39N6eMKj5NKXOMN0DsdwNTJyslZ3+/MfGd7h88PaMYYVydu1OPRx2G7WQVRG++OzXGr2DkeuR4eqmK2K9CYvOIFD14Yffwe607EmnFalXMr2R1YQc5vbOPcYF3XoPuv+Inxt9NJSB+jGDXZQ1sze6ii7pzB/FhRuMcnGQ53z/QANIYviVFfLvDTKEYNNQygrQFjjeIVd+CgrNEb0KwIkjO1MOrXp8FNmhwh3wVXu8kSGkarMF9j2FGJ/QCNn19iQY8Z9cD8kbIwWUX17sKw2tXgvoYzsHcK+vpF1KiZTz37c7ojg/rUkBo0IQffUhBBUAGzPuDeEDx8dw7o73lmnh6Dmrkf+Pp+MJzZRlqNK63opDBa82oMmPsEmjMGDV+oU3269IYKX5Kh0krTLFfPhIbidTD0HTgI0BzcBYP6xPjjaQCqLow7Lw0qWTeCGbkHXF7k/h6AZjI1g1qIp/ild1dPO2YQWdYmb81HszUfhr8DhwKaPodzLLzq0yWF+rpfqPUbjlaK8KQaZr6RYbwOVdD/r7y5TqFe9Az1f7TzHDcOhDAPs2W05jEbgcEQvzQP9bw/qLUz8HMNhce1wdPgMI/cbw2G+bU3/yZczaB+mfcG9CoyTgw3wrzyRrbmAYEWVu3dLU8nDvXT7f2gFi2FhLAyPIkQC0/s8acHgOF+9TP1QMjV5R8BNb7uodJmr+kwkZgj1DX7ZKuf7Cn698CQv5ywoTWLb9Ssl1f0w137XeUmktv8kevkIQnO2vHHEXAfMN9JhD8a0BSZ2xdu1qfl6Rsbnfazo1mv1WUdqQwN8aOuzhlNcAOOBzRjEGbWhLL1kjnW+N/bbiW2qoGwiDi7xOIDDcx8QVGI8ccFGuP7rzGFLJecrb92uBkdhUlno6Qcdbc4cLd4khtwZKA5hTB6XlxSqO8Y1nO/5S9SzTh2M5xLTgl4i7fywYmH54DRXolTCMP6//y6WuC26TlyLAXhKc5rxZegW+T5gYFmvjUPXBZX//zzz9WirUVbpe7v+DsrGjtILkD7DGZujQs0w/rnb4711T8LQtrgnJNJAS+v3SWBClIZc7jD+C8EmiFyy+fnLdoZtJsXlNPy2gLOAG0ez8WYpwKa+SH+vCVxyOxwwVy2dRp4B7LPzC/bkGD8dwPd+mGQDFp4xrCEM0WZ/xsHntVbf19AS/SAPMliwxTnbJH1mR3wvgx6H2U4O1Jg7l28AeZlbA7nRhnvFOhkyXBu7o7Nd//SwIQTs0PO8r2/K6DXSeRXmNBoUTePj/E4Q8p43xYtd6pAn/XOnjfK7w3oMAY6khJXNIR5EL7c8azf+zsBOh9kl8vNQ3Lun+A9AL0LU7i5e1es/ArhO/gQ5w80tLEk9QXFPW/v5Zw50ISZLnlYXQhkxWImF7/Dc9ZAsyYqfGAVR/GWD7Fk2B24OP8vA1pQxlaUmydTdFnvCvKP8BPoXinDX6Xlc4kVH7FH8NMndfToZRysCyAvSY6Pg9/nOT+g4VqijFTGX2VTk8gn0D1df+RBQlks4MTv/pwT0JyYsUTMXMQXE8DgJ9A9nSNH2cua2qglr+Ixaw78tOiezo/El4uK+3odeMQf4ZwD0DlizoEcEvxRzvRAS8TMZp3H+3o/FMjnYtE0yAaA3XsPAlv7o9DFOQFN/O0KIbbdOwY5hPhDnqmB9h62VrIL6KOxxTl6HZQtdvhDn8mBJvCjksW5ax2fQH+eLuf/A1AzKmK0dLmcAAAAAElFTkSuQmCC",
 
     PALETTES: [
-      { name: "Azul Marino & Dorado", primary: "#122b49", accent: "#c5a059" },
+      { name: "Azul Marino & Dorado (Oficial)", primary: "#0c2951", accent: "#bb964f" },
       { name: "Esmeralda & Plata", primary: "#064e3b", accent: "#64748b" },
       { name: "Azul Clínico & Celeste", primary: "#0f3d6e", accent: "#0284c7" },
-      { name: "Borgoña & Dorado", primary: "#581c2c", accent: "#c5a059" },
+      { name: "Borgoña & Dorado", primary: "#581c2c", accent: "#bb964f" },
       { name: "Grafito & Turquesa", primary: "#1e293b", accent: "#0d9488" }
     ],
 
@@ -2865,18 +2627,9 @@ textarea {
         line1: "MEDICINA GENERAL",
         line2: "CONSULTA MÉDICA INTEGRAL",
         snippets: [
-          {
-            label: "Signos y general",
-            text: "Paciente consciente, orientado en tiempo, espacio y persona, afebril, normohidratado, eupneico."
-          },
-          {
-            label: "Cardiopulmonar",
-            text: "Tórax simétrico, ruidos respiratorios presentes sin agregados. Ruidos cardíacos rítmicos, normofonéticos, sin soplos."
-          },
-          {
-            label: "Abdomen",
-            text: "Abdomen blando, depresible, no doloroso a la palpación superficial ni profunda, ruidos hidroaéreos presentes."
-          }
+          { label: "Signos y general", text: "Paciente consciente, orientado en tiempo, espacio y persona, afebril, normohidratado, eupneico." },
+          { label: "Cardiopulmonar", text: "Tórax simétrico, ruidos respiratorios presentes sin agregados. Ruidos cardíacos rítmicos, normofonéticos, sin soplos." },
+          { label: "Abdomen", text: "Abdomen blando, depresible, no doloroso a la palpación superficial ni profunda, ruidos hidroaéreos presentes." }
         ]
       },
       interna: {
@@ -2951,20 +2704,24 @@ textarea {
     return CONFIG.STORAGE_KEY_PREFIX + clean;
   }
 
+  function isOwnerAccount(email) {
+    return (email || "").toLowerCase() === CONFIG.OWNER_EMAIL.toLowerCase();
+  }
+
   function createFreshWorkspaceForDoctor(userInfo, includeDemoPatients) {
     const email = (userInfo && userInfo.email) ? userInfo.email : "demo@meddesk.app";
-    const isDrFausto = email.toLowerCase() === "dr.fps23@gmail.com";
+    const owner = isOwnerAccount(email);
     const today = getTodayISO();
 
     let doctorName = "DR. NOMBRE DEL MÉDICO";
-    if (isDrFausto) {
+    if (owner) {
       doctorName = "DR. FAUSTO PANIAGUA";
     } else if (userInfo && userInfo.name) {
       const n = userInfo.name.trim().toUpperCase();
       doctorName = n.startsWith("DR") ? n : `DR. ${n}`;
     }
 
-    const profile = isDrFausto
+    const profile = owner
       ? {
           doctorName: "DR. FAUSTO PANIAGUA",
           specialtyKey: "traumatologia",
@@ -2975,9 +2732,10 @@ textarea {
           phone: "809-481-2570",
           email: "dr.fps23@gmail.com",
           social: "@fausto_paniaguasev",
-          primaryColor: "#122b49",
-          accentColor: "#c5a059",
-          logoDataUrl: "",
+          primaryColor: "#0c2951",
+          accentColor: "#bb964f",
+          logoDataUrl: CONFIG.DEFAULT_FP_LOGO,
+          logoRemovedManually: false,
           useDigitalStamp: false,
           stampDataUrl: ""
         }
@@ -2991,9 +2749,10 @@ textarea {
           phone: "",
           email,
           social: "",
-          primaryColor: "#122b49",
-          accentColor: "#c5a059",
+          primaryColor: "#0c2951",
+          accentColor: "#bb964f",
           logoDataUrl: "",
+          logoRemovedManually: false,
           useDigitalStamp: false,
           stampDataUrl: ""
         };
@@ -3008,6 +2767,9 @@ textarea {
             sex: "Femenino",
             phone: "809-555-0148",
             insurance: "Privado",
+            occupation: "Estudiante",
+            address: "Santiago de los Caballeros",
+            emergencyContact: "",
             email: "",
             driveFolderId: "",
             attachmentsFolderId: "",
@@ -3018,6 +2780,7 @@ textarea {
                 type: "Historia Inicial",
                 date: "2026-08-11",
                 city: "Santiago de los Caballeros",
+                vitals: { ta: "", fc: "", weight: "", height: "", imc: "" },
                 motive: "Deformidad Espinal",
                 illness: "Se trata de paciente femenino de 19 años, la cual es traída por sus familiares a consulta médica por presentar deformidad espinal y dolor lumbar que ha ido en aumento con el tiempo, razón por la cual es evaluada.",
                 antPatologicos: "Negados.",
@@ -3052,6 +2815,9 @@ textarea {
             sex: "Masculino",
             phone: "809-555-0299",
             insurance: "ARS Humano",
+            occupation: "Ingeniero",
+            address: "Moca",
+            emergencyContact: "",
             email: "cmartinez@ejemplo.com",
             driveFolderId: "",
             attachmentsFolderId: "",
@@ -3062,6 +2828,7 @@ textarea {
                 type: "Historia Inicial",
                 date: "2026-11-18",
                 city: "Moca",
+                vitals: { ta: "125/80", fc: "74", weight: "82", height: "176", imc: "26.5" },
                 motive: "Lumbociatalgia derecha",
                 illness: "Paciente masculino de 45 años quien refiere dolor lumbar de 3 meses de evolución con irradiación a cara posterior del muslo y pierna derecha que empeora con la sedestación prolongada.",
                 antPatologicos: "Hipertensión arterial controlada con Losartán 50 mg/día.",
@@ -3102,7 +2869,7 @@ textarea {
       : [];
 
     return {
-      schemaVersion: "2.0",
+      schemaVersion: "2.5",
       accountEmail: email,
       updatedAt: new Date().toISOString(),
       profile,
@@ -3112,11 +2879,20 @@ textarea {
   }
 
   function normalizeWorkspace(ws, email) {
-    ws.schemaVersion = "2.0";
+    ws.schemaVersion = "2.5";
     ws.accountEmail = ws.accountEmail || email || "demo@meddesk.app";
     ws.updatedAt = ws.updatedAt || new Date().toISOString();
+    ws.profile = ws.profile || {};
     ws.patients = Array.isArray(ws.patients) ? ws.patients : [];
     ws.appointments = Array.isArray(ws.appointments) ? ws.appointments : [];
+
+    // Si es la cuenta del Dr. Fausto y aún no tiene logo cargado, hidratamos el logo oficial automáticamente
+    if (isOwnerAccount(ws.accountEmail) && !ws.profile.logoDataUrl && !ws.profile.logoRemovedManually) {
+      ws.profile.logoDataUrl = CONFIG.DEFAULT_FP_LOGO;
+      if (ws.profile.primaryColor === "#122b49" || !ws.profile.primaryColor) ws.profile.primaryColor = "#0c2951";
+      if (ws.profile.accentColor === "#c5a059" || !ws.profile.accentColor) ws.profile.accentColor = "#bb964f";
+    }
+
     ws.patients.forEach((p) => {
       p.records = Array.isArray(p.records) ? p.records : [];
       p.documents = Array.isArray(p.documents) ? p.documents : [];
@@ -3127,6 +2903,7 @@ textarea {
 
   window.MedDeskApp.Storage = {
     getTodayISO,
+    isOwnerAccount,
     createFreshWorkspaceForDoctor,
     normalizeWorkspace,
 
@@ -3195,7 +2972,6 @@ textarea {
   let tokenExpiresAt = 0;
   let currentUser = null;
 
-  // IDs en caché de la sesión
   const cache = {
     rootFolderId: null,
     patientsFolderId: null,
@@ -3204,21 +2980,10 @@ textarea {
 
   let onStatusChange = () => {};
 
-  function setStatus(state, text) {
-    onStatusChange(state, text);
-  }
-
-  function isConnected() {
-    return Boolean(accessToken && Date.now() < tokenExpiresAt - 15000);
-  }
-
-  function hasSession() {
-    return Boolean(currentUser && currentUser.email);
-  }
-
-  function escapeQuery(str) {
-    return String(str || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
-  }
+  function setStatus(state, text) { onStatusChange(state, text); }
+  function isConnected() { return Boolean(accessToken && Date.now() < tokenExpiresAt - 15000); }
+  function hasSession() { return Boolean(currentUser && currentUser.email); }
+  function escapeQuery(str) { return String(str || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'"); }
 
   function sanitizeFolderName(name, cedula) {
     const cleanName = String(name || "Paciente")
@@ -3228,19 +2993,13 @@ textarea {
       .trim()
       .replace(/\s+/g, "_")
       .slice(0, 45);
-    const cleanId = String(cedula || "")
-      .replace(/[^a-zA-Z0-9_-]/g, "")
-      .slice(0, 20);
+    const cleanId = String(cedula || "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 20);
     return cleanId ? `${cleanName}_${cleanId}` : cleanName || "Paciente";
   }
 
   async function apiFetch(url, options = {}) {
-    if (!accessToken) {
-      throw new Error("AUTH_REQUIRED");
-    }
-    const headers = Object.assign({}, options.headers || {}, {
-      Authorization: `Bearer ${accessToken}`
-    });
+    if (!accessToken) throw new Error("AUTH_REQUIRED");
+    const headers = Object.assign({}, options.headers || {}, { Authorization: `Bearer ${accessToken}` });
     const res = await fetch(url, Object.assign({}, options, { headers }));
     if (res.status === 401) {
       accessToken = null;
@@ -3256,45 +3015,29 @@ textarea {
   }
 
   async function fetchUserInfo() {
-    // Intento 1: OAuth userinfo
     try {
       const res = await apiFetch("https://www.googleapis.com/oauth2/v3/userinfo");
       const info = await res.json();
       if (info && info.email) {
         return { email: info.email, name: info.name || info.email.split("@")[0], picture: info.picture || "" };
       }
-    } catch (e) {
-      // Fallback a Drive about
-    }
+    } catch (e) {}
     const res2 = await apiFetch(`${DRIVE_API}/about?fields=user(displayName,emailAddress,photoLink)`);
     const data2 = await res2.json();
     const u = data2.user || {};
-    return {
-      email: u.emailAddress || "medico@gmail.com",
-      name: u.displayName || "Médico",
-      picture: u.photoLink || ""
-    };
+    return { email: u.emailAddress || "medico@gmail.com", name: u.displayName || "Médico", picture: u.photoLink || "" };
   }
 
   async function findFolder(name, parentId) {
     let q = `name='${escapeQuery(name)}' and mimeType='application/vnd.google-apps.folder' and trashed=false`;
-    if (parentId) {
-      q += ` and '${parentId}' in parents`;
-    } else {
-      q += ` and 'root' in parents`;
-    }
-    const res = await apiFetch(
-      `${DRIVE_API}/files?q=${encodeURIComponent(q)}&fields=files(id,name,webViewLink)&spaces=drive`
-    );
+    q += parentId ? ` and '${parentId}' in parents` : ` and 'root' in parents`;
+    const res = await apiFetch(`${DRIVE_API}/files?q=${encodeURIComponent(q)}&fields=files(id,name,webViewLink)&spaces=drive`);
     const data = await res.json();
     return data.files && data.files.length ? data.files[0] : null;
   }
 
   async function createFolder(name, parentId) {
-    const metadata = {
-      name,
-      mimeType: "application/vnd.google-apps.folder"
-    };
+    const metadata = { name, mimeType: "application/vnd.google-apps.folder" };
     if (parentId) metadata.parents = [parentId];
     const res = await apiFetch(`${DRIVE_API}/files?fields=id,name,webViewLink`, {
       method: "POST",
@@ -3306,62 +3049,42 @@ textarea {
 
   async function ensureFolder(name, parentId) {
     const existing = await findFolder(name, parentId);
-    if (existing) return existing;
-    return await createFolder(name, parentId);
+    return existing || await createFolder(name, parentId);
   }
 
   async function findFile(name, parentId) {
     const q = `name='${escapeQuery(name)}' and '${parentId}' in parents and trashed=false`;
-    const res = await apiFetch(
-      `${DRIVE_API}/files?q=${encodeURIComponent(q)}&fields=files(id,name,modifiedTime,webViewLink)&spaces=drive`
-    );
+    const res = await apiFetch(`${DRIVE_API}/files?q=${encodeURIComponent(q)}&fields=files(id,name,modifiedTime,webViewLink)&spaces=drive`);
     const data = await res.json();
     return data.files && data.files.length ? data.files[0] : null;
   }
 
   async function writeJsonFile(fileName, parentId, jsonObj, existingFileId) {
     const jsonString = JSON.stringify(jsonObj, null, 2);
-
     if (existingFileId) {
       try {
-        const res = await apiFetch(
-          `${UPLOAD_API}/files/${existingFileId}?uploadType=media&fields=id,name,modifiedTime`,
-          {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json; charset=UTF-8" },
-            body: jsonString
-          }
-        );
+        const res = await apiFetch(`${UPLOAD_API}/files/${existingFileId}?uploadType=media&fields=id,name,modifiedTime`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json; charset=UTF-8" },
+          body: jsonString
+        });
         return await res.json();
       } catch (e) {
         if (e.message === "AUTH_EXPIRED" || e.message === "AUTH_REQUIRED") throw e;
-        // Si el archivo fue borrado manualmente en Drive, lo volvemos a crear abajo
       }
     }
 
     const boundary = "-------MedDeskBoundary" + Date.now();
-    const metadata = {
-      name: fileName,
-      mimeType: "application/json",
-      parents: [parentId]
-    };
+    const metadata = { name: fileName, mimeType: "application/json", parents: [parentId] };
     const multipartBody =
-      `--${boundary}\r\n` +
-      `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
-      `${JSON.stringify(metadata)}\r\n` +
-      `--${boundary}\r\n` +
-      `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
-      `${jsonString}\r\n` +
-      `--${boundary}--`;
+      `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n` +
+      `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${jsonString}\r\n--${boundary}--`;
 
-    const res = await apiFetch(
-      `${UPLOAD_API}/files?uploadType=multipart&fields=id,name,modifiedTime`,
-      {
-        method: "POST",
-        headers: { "Content-Type": `multipart/related; boundary=${boundary}` },
-        body: multipartBody
-      }
-    );
+    const res = await apiFetch(`${UPLOAD_API}/files?uploadType=multipart&fields=id,name,modifiedTime`, {
+      method: "POST",
+      headers: { "Content-Type": `multipart/related; boundary=${boundary}` },
+      body: multipartBody
+    });
     return await res.json();
   }
 
@@ -3421,13 +3144,9 @@ textarea {
       const af = await ensureFolder("Estudios_Adjuntos", patient.driveFolderId);
       patient.attachmentsFolderId = af.id;
     }
-    return {
-      patientFolderId: patient.driveFolderId,
-      attachmentsFolderId: patient.attachmentsFolderId
-    };
+    return { patientFolderId: patient.driveFolderId, attachmentsFolderId: patient.attachmentsFolderId };
   }
 
-  // Guarda también un resumen individual del paciente dentro de su propia carpeta en Drive
   async function syncPatientSummaryFile(patient) {
     if (!isConnected()) return;
     try {
@@ -3443,22 +3162,15 @@ textarea {
     if (!isConnected()) throw new Error("AUTH_REQUIRED");
     const { attachmentsFolderId } = await ensurePatientFolders(patient);
 
-    const metadata = {
-      name: file.name,
-      parents: [attachmentsFolderId],
-      description: note || ""
-    };
+    const metadata = { name: file.name, parents: [attachmentsFolderId], description: note || "" };
     const form = new FormData();
     form.append("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json" }));
     form.append("file", file);
 
-    const res = await apiFetch(
-      `${UPLOAD_API}/files?uploadType=multipart&fields=id,name,mimeType,size,webViewLink`,
-      {
-        method: "POST",
-        body: form
-      }
-    );
+    const res = await apiFetch(`${UPLOAD_API}/files?uploadType=multipart&fields=id,name,mimeType,size,webViewLink`, {
+      method: "POST",
+      body: form
+    });
     return await res.json();
   }
 
@@ -3483,7 +3195,6 @@ textarea {
         reject(new Error("Los servicios de Google aún se están cargando. Espera 2 segundos e intenta de nuevo."));
         return;
       }
-
       tokenClient = window.google.accounts.oauth2.initTokenClient({
         client_id: CONFIG.GOOGLE_CLIENT_ID,
         scope: CONFIG.GOOGLE_SCOPES,
@@ -3497,24 +3208,19 @@ textarea {
           try {
             currentUser = await fetchUserInfo();
             resolve(currentUser);
-          } catch (err) {
-            reject(err);
-          }
+          } catch (err) { reject(err); }
         },
         error_callback: (err) => {
           reject(new Error(err && err.message ? err.message : "Ventana de inicio de sesión cerrada o bloqueada."));
         }
       });
-
       tokenClient.requestAccessToken({ prompt: promptMode });
     });
   }
 
   function signOut() {
     if (accessToken && window.google && window.google.accounts && window.google.accounts.oauth2) {
-      try {
-        window.google.accounts.oauth2.revoke(accessToken);
-      } catch (e) {}
+      try { window.google.accounts.oauth2.revoke(accessToken); } catch (e) {}
     }
     accessToken = null;
     tokenExpiresAt = 0;
@@ -3542,28 +3248,45 @@ textarea {
   };
 })();
 
-// ==================== 4. MOTOR DE PLANTILLAS EDITORIALES ====================
+// ==================== 4. MOTOR DE PLANTILLAS EDITORIALES (EXACTO A LAS 7 IMÁGENES + LABS) ====================
 (function () {
   window.MedDeskApp = window.MedDeskApp || {};
 
+  // Orden exacto de tus archivos 01 a 07 + 08 Laboratorios / Preoperatorio
+  const TEMPLATE_ORDER = [
+    "rayosx",
+    "resonancia",
+    "tomografia",
+    "densitometria",
+    "medicamentos",
+    "informe",
+    "certificado",
+    "laboratorio"
+  ];
+
   const TEMPLATE_META = {
-    medicamentos: {
-      pillTitle: "INDICACIÓN DE MEDICAMENTOS",
-      secondField: "diagnosis",
-      bodyLabel: "Medicamentos e indicaciones (sin símbolo Rx)",
-      sectionHeading: "",
-      checks: null,
-      extraRule: false
-    },
     rayosx: {
+      num: "01",
+      shortLabel: "Rayos X",
+      icon: "🩻",
       pillTitle: "INDICACIÓN DE RAYOS X",
       secondField: "diagnosis",
       bodyLabel: "Proyecciones y región solicitada",
       sectionHeading: "Proyecciones y región solicitada:",
       checks: null,
-      extraRule: false
+      extraRule: false,
+      snippets: [
+        { label: "Col. Lumbar AP/Lat", text: "- Radiografía de columna lumbosacra AP y Lateral en bipedestación." },
+        { label: "Lumbar Dinámicas", text: "- Radiografía de columna lumbar dinámicas (flexión y extensión máxima)." },
+        { label: "Espinograma Total", text: "- Espinograma / Radiografía panorámica de columna vertebral completa AP y Lateral en bipedestación (con inclusión de cabezas femorales)." },
+        { label: "Col. Cervical AP/Lat", text: "- Radiografía de columna cervical AP, Lateral y Oblicuas." },
+        { label: "Pelvis AP", text: "- Radiografía de pelvis AP centrada en sínfisis púbica." }
+      ]
     },
     resonancia: {
+      num: "02",
+      shortLabel: "Resonancia",
+      icon: "🧲",
       pillTitle: "INDICACIÓN DE RESONANCIA MAGNÉTICA",
       secondField: "diagnosis",
       bodyLabel: "Región anatómica e indicaciones",
@@ -3572,9 +3295,18 @@ textarea {
         label: "Contraste:",
         options: ["Simple", "Con contraste"]
       },
-      extraRule: false
+      extraRule: false,
+      snippets: [
+        { label: "RMN Col. Lumbar", text: "- Resonancia Magnética de columna lumbosacra (evaluación de discos intervertebrales, canal medular y raíces nerviosas)." },
+        { label: "RMN Col. Cervical", text: "- Resonancia Magnética de columna cervical (evaluación de canal medular y forámenes neurales)." },
+        { label: "RMN Col. Dorsal", text: "- Resonancia Magnética de columna torácica / dorsal." },
+        { label: "RMN Col. Total", text: "- Resonancia Magnética de columna vertebral completa (cervical, torácica y lumbar)." }
+      ]
     },
     tomografia: {
+      num: "03",
+      shortLabel: "Tomografía",
+      icon: "🖥️",
       pillTitle: "INDICACIÓN DE TOMOGRAFÍA",
       secondField: "diagnosis",
       bodyLabel: "Región anatómica e indicaciones",
@@ -3583,9 +3315,17 @@ textarea {
         label: "Estudio:",
         options: ["Simple", "Con contraste", "Reconstrucción 3D"]
       },
-      extraRule: false
+      extraRule: false,
+      snippets: [
+        { label: "TAC Lumbar 3D", text: "- Tomografía Computarizada de columna lumbosacra con cortes finos y reconstrucción multiplanar / 3D para evaluación ósea y planificación quirúrgica." },
+        { label: "TAC Cervical", text: "- Tomografía Computarizada de columna cervical con reconstrucción 3D." },
+        { label: "TAC Toracolumbar", text: "- Tomografía Computarizada de columna toracolumbar con reconstrucción sagital, coronal y 3D." }
+      ]
     },
     densitometria: {
+      num: "04",
+      shortLabel: "Densitometría",
+      icon: "🦴",
       pillTitle: "INDICACIÓN DE DENSITOMETRÍA ÓSEA",
       secondField: "diagnosis",
       bodyLabel: "Observaciones clínicas",
@@ -3594,24 +3334,94 @@ textarea {
         label: "Región:",
         options: ["Columna lumbar", "Cadera", "Cuerpo completo"]
       },
-      extraRule: true
+      extraRule: true,
+      snippets: [
+        { label: "Evaluación DMO", text: "Evaluación de densidad mineral ósea (T-score / Z-score) para descarte de osteopenia / osteoporosis y valoración de calidad ósea." },
+        { label: "Preoperatorio Columna", text: "Estudio de calidad ósea preoperatoria previo a instrumentación vertebral." }
+      ]
+    },
+    medicamentos: {
+      num: "05",
+      shortLabel: "Medicamentos",
+      icon: "💊",
+      pillTitle: "INDICACIÓN DE MEDICAMENTOS",
+      secondField: "diagnosis",
+      bodyLabel: "Medicamentos e indicaciones (sin símbolo Rx)",
+      sectionHeading: "",
+      checks: null,
+      extraRule: false,
+      snippets: [
+        { label: "Medidas higiene columna", text: "Recomendaciones: Evitar levantar objetos pesados, mantener higiene postural y acudir a control con resultados." }
+      ]
     },
     informe: {
+      num: "06",
+      shortLabel: "Informe Médico",
+      icon: "📋",
       pillTitle: "INFORME MÉDICO",
       secondField: "cedula",
       bodyLabel: "Cuerpo del Informe Médico",
       sectionHeading: "",
       checks: null,
-      extraRule: false
+      extraRule: false,
+      snippets: []
     },
     certificado: {
+      num: "07",
+      shortLabel: "Certificado",
+      icon: "📜",
       pillTitle: "CERTIFICADO MÉDICO",
       secondField: "cedula",
       bodyLabel: "Texto del Certificado / Constancia Médica",
       sectionHeading: "",
       checks: null,
-      extraRule: false
+      extraRule: false,
+      snippets: [
+        {
+          label: "Constancia de consulta",
+          text: "Por medio de la presente certifico que el/la paciente arriba mencionado(a) fue evaluado(a) en nuestra consulta médica especializada en la fecha indicada.\n\nSe expide la presente constancia a solicitud de la parte interesada para los fines correspondientes."
+        },
+        {
+          label: "Reposo / Licencia",
+          text: "Por medio de la presente certifico que el/la paciente arriba mencionado(a) fue evaluado(a) en consulta médica especializada, presentando cuadro clínico que amerita reposo médico relativo por ___ días a partir de la fecha.\n\nSe expide el presente certificado a solicitud del interesado para los fines legales y laborales pertinentes."
+        }
+      ]
+    },
+    laboratorio: {
+      num: "08",
+      shortLabel: "Laboratorios",
+      icon: "🧪",
+      pillTitle: "INDICACIÓN DE LABORATORIOS",
+      secondField: "diagnosis",
+      bodyLabel: "Estudios de laboratorio solicitados",
+      sectionHeading: "Estudios de laboratorio solicitados:",
+      checks: {
+        label: "Condición:",
+        options: ["En ayunas", "Sin ayuno", "Urgente"]
+      },
+      extraRule: false,
+      snippets: [
+        {
+          label: "Perfil Preoperatorio",
+          text: "- Hemograma completo\n- Tiempos de coagulación (TP, TPT, INR)\n- Glicemia en ayunas, Urea, Creatinina\n- Electrolitos séricos (Na, K, Cl)\n- Tipificación sanguínea (Grupo y Rh)\n- Serología (VIH, HBsAg, Anti-VHC, VDRL)\n- Examen general de orina"
+        },
+        {
+          label: "Perfil Metabólico Óseo",
+          text: "- Calcio sérico y calcio iónico\n- Fósforo sérico\n- Vitamina D (25-OH)\n- Paratohormona (PTH)\n- Fosfatasa alcalina"
+        },
+        {
+          label: "Inflamatorio / Infeccioso",
+          text: "- Hemograma completo\n- Velocidad de Sedimentación Globular (VSG)\n- Proteína C Reactiva (PCR cuantitativa)\n- Procalcitonina"
+        }
+      ]
     }
+  };
+
+  // Iconos SVG minimalistas exactos al pie de página azul marino y dorado
+  const FOOTER_SVGS = {
+    phone: `<svg class="sheet-footer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`,
+    mail: `<svg class="sheet-footer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`,
+    instagram: `<svg class="sheet-footer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>`
   };
 
   function escapeHtml(str) {
@@ -3664,6 +3474,19 @@ textarea {
     lines.push(
       `\nAntecedentes:\nA. Patológicos: ${record.antPatologicos || "Negados."}\nA. Alérgicos: ${record.antAlergicos || "Negados."}\nA. Quirúrgicos: ${record.antQuirurgicos || "Negados."}`
     );
+
+    // Incluir signos vitales solo si el médico los llenó
+    const v = record.vitals || {};
+    const vParts = [];
+    if (v.ta) vParts.push(`TA: ${v.ta} mmHg`);
+    if (v.fc) vParts.push(`FC: ${v.fc} lpm`);
+    if (v.weight) vParts.push(`Peso: ${v.weight} kg`);
+    if (v.height) vParts.push(`Talla: ${v.height} cm`);
+    if (v.imc) vParts.push(`IMC: ${v.imc} kg/m²`);
+    if (vParts.length) {
+      lines.push(`\nSignos vitales:\n${vParts.join(" | ")}`);
+    }
+
     lines.push(`\nExamen físico:\n${record.exam || "—"}`);
     lines.push(`\nImpresión Diagnóstica:\n${record.diagnosis || "—"}`);
     lines.push(`\nPlan:\nSe indica:\n${record.plan || "—"}`);
@@ -3672,10 +3495,18 @@ textarea {
 
   function renderFooterItems(profile) {
     const items = [];
-    if (profile.phone) items.push(`<span class="sheet-footer-item">📞 ${escapeHtml(profile.phone)}</span>`);
-    if (profile.email) items.push(`<span class="sheet-footer-item">✉️ ${escapeHtml(profile.email)}</span>`);
-    if (profile.social) items.push(`<span class="sheet-footer-item">📷 ${escapeHtml(profile.social)}</span>`);
-    if (!items.length) return `<span class="sheet-footer-item">${escapeHtml(profile.doctorName)}</span>`;
+    if (profile.phone) {
+      items.push(`<span class="sheet-footer-item">${FOOTER_SVGS.phone}<span>${escapeHtml(profile.phone)}</span></span>`);
+    }
+    if (profile.email) {
+      items.push(`<span class="sheet-footer-item">${FOOTER_SVGS.mail}<span>${escapeHtml(profile.email)}</span></span>`);
+    }
+    if (profile.social) {
+      items.push(`<span class="sheet-footer-item">${FOOTER_SVGS.instagram}<span>${escapeHtml(profile.social)}</span></span>`);
+    }
+    if (!items.length) {
+      return `<span class="sheet-footer-item">${escapeHtml(profile.doctorName)}</span>`;
+    }
     return items.join(`<span class="sheet-footer-sep">|</span>`);
   }
 
@@ -3690,6 +3521,7 @@ textarea {
       "A. Patológicos:",
       "A. Alérgicos:",
       "A. Quirúrgicos:",
+      "Signos vitales:",
       "Examen físico:",
       "Impresión Diagnóstica:",
       "Plan:",
@@ -3705,7 +3537,7 @@ textarea {
   }
 
   function renderSheetHTML(docData, profile) {
-    const meta = TEMPLATE_META[docData.type] || TEMPLATE_META.medicamentos;
+    const meta = TEMPLATE_META[docData.type] || TEMPLATE_META.rayosx;
     const initials = getInitials(profile.doctorName);
     const logoHtml = profile.logoDataUrl
       ? `<img src="${profile.logoDataUrl}" alt="Logo" />`
@@ -3751,7 +3583,10 @@ textarea {
 
     return `
       <article class="medical-sheet">
-        <div class="sheet-top-bar"></div>
+        <div class="sheet-top-chrome">
+          <div class="sheet-top-navy"></div>
+          <div class="sheet-top-gold"></div>
+        </div>
 
         <header class="sheet-header">
           <div class="sheet-logo-area">${logoHtml}</div>
@@ -3812,14 +3647,18 @@ textarea {
           </div>
         </div>
 
-        <footer class="sheet-footer">
-          ${renderFooterItems(profile)}
+        <footer class="sheet-footer-chrome">
+          <div class="sheet-footer-gold"></div>
+          <div class="sheet-footer-navy">
+            ${renderFooterItems(profile)}
+          </div>
         </footer>
       </article>
     `;
   }
 
   window.MedDeskApp.Templates = {
+    TEMPLATE_ORDER,
     TEMPLATE_META,
     getInitials,
     formatDateDisplay,
@@ -3829,7 +3668,7 @@ textarea {
   };
 })();
 
-// ==================== 5. CONTROLADOR PRINCIPAL DE LA APP ====================
+// ==================== 5. CONTROLADOR PRINCIPAL ====================
 (function () {
   const { CONFIG, Storage, Drive, Templates } = window.MedDeskApp;
 
@@ -3841,15 +3680,12 @@ textarea {
   let recordSubmitMode = "save";
   let isDemoMode = false;
 
-  // Cola de sincronización segura para evitar choques con Google Drive
   let syncTimer = null;
   let isSyncRunning = false;
   let pendingSync = false;
   let lastPreviewBlobUrl = null;
 
-  function $(id) {
-    return document.getElementById(id);
-  }
+  function $(id) { return document.getElementById(id); }
 
   function escapeHtml(str) {
     return String(str || "")
@@ -3887,8 +3723,8 @@ textarea {
     setTimeout(() => el.remove(), 3500);
   }
 
-  // Optimiza imágenes de logotipo y sello (máx 520px) manteniendo transparencia PNG
-  function compressImageFile(file, maxSize, callback) {
+  // Limpia fondo blanco y optimiza el logo subido por cualquier médico para que se vea limpio en encabezado y marca de agua
+  function processBrandImageFile(file, maxSize, removeWhiteBg, callback) {
     const reader = new FileReader();
     reader.onload = (ev) => {
       const img = new Image();
@@ -3897,18 +3733,34 @@ textarea {
         let w = img.width;
         let h = img.height;
         if (w > maxSize || h > maxSize) {
-          if (w > h) {
-            h = Math.round((h * maxSize) / w);
-            w = maxSize;
-          } else {
-            w = Math.round((w * maxSize) / h);
-            h = maxSize;
-          }
+          if (w > h) { h = Math.round((h * maxSize) / w); w = maxSize; }
+          else { w = Math.round((w * maxSize) / h); h = maxSize; }
         }
         canvas.width = w;
         canvas.height = h;
         const ctx = canvas.getContext("2d");
         ctx.drawImage(img, 0, 0, w, h);
+
+        if (removeWhiteBg) {
+          try {
+            const imgData = ctx.getImageData(0, 0, w, h);
+            const d = imgData.data;
+            // Detecta si la esquina superior izquierda es blanca casi pura (ej. JPEG sobre fondo blanco)
+            const cornerWhite = d[0] > 235 && d[1] > 235 && d[2] > 235 && d[3] > 240;
+            if (cornerWhite) {
+              for (let i = 0; i < d.length; i += 4) {
+                const dr = 255 - d[i], dg = 255 - d[i + 1], db = 255 - d[i + 2];
+                const dist = Math.sqrt(dr * dr + dg * dg + db * db);
+                if (dist < 20) {
+                  d[i + 3] = 0;
+                } else if (dist < 60) {
+                  d[i + 3] = Math.round(((dist - 20) / 40) * d[i + 3]);
+                }
+              }
+              ctx.putImageData(imgData, 0, 0);
+            }
+          } catch (e) {}
+        }
         callback(canvas.toDataURL("image/png"));
       };
       img.onerror = () => callback(ev.target.result);
@@ -3966,16 +3818,11 @@ textarea {
 
   async function executeCloudSync(patientToAlsoSync) {
     if (isDemoMode || !Drive.isConnected()) return;
-    if (isSyncRunning) {
-      pendingSync = true;
-      return;
-    }
+    if (isSyncRunning) { pendingSync = true; return; }
     isSyncRunning = true;
     try {
       await Drive.saveDatabaseToDrive(workspace);
-      if (patientToAlsoSync) {
-        await Drive.syncPatientSummaryFile(patientToAlsoSync);
-      }
+      if (patientToAlsoSync) await Drive.syncPatientSummaryFile(patientToAlsoSync);
     } catch (err) {
       console.error("Error sincronizando con Drive:", err);
       if (err.message === "AUTH_EXPIRED" || err.message === "AUTH_REQUIRED") {
@@ -3986,17 +3833,13 @@ textarea {
       }
     } finally {
       isSyncRunning = false;
-      if (pendingSync) {
-        pendingSync = false;
-        executeCloudSync(null);
-      }
+      if (pendingSync) { pendingSync = false; executeCloudSync(null); }
     }
   }
 
   function saveAndRefresh(patientToAlsoSync) {
     Storage.saveLocal(workspace);
     updateGlobalStats();
-
     if (!isDemoMode && Drive.isConnected()) {
       clearTimeout(syncTimer);
       updateDriveUIStatus("syncing", "Sincronizando...");
@@ -4008,11 +3851,11 @@ textarea {
   function applyBrandTheme() {
     const p = workspace.profile;
     const root = document.documentElement;
-    root.style.setProperty("--doc-primary", p.primaryColor || "#122b49");
-    root.style.setProperty("--doc-accent", p.accentColor || "#c5a059");
+    root.style.setProperty("--doc-primary", p.primaryColor || "#0c2951");
+    root.style.setProperty("--doc-accent", p.accentColor || "#bb964f");
 
     const themeMeta = document.querySelector('meta[name="theme-color"]');
-    if (themeMeta) themeMeta.setAttribute("content", p.primaryColor || "#122b49");
+    if (themeMeta) themeMeta.setAttribute("content", p.primaryColor || "#0c2951");
 
     $("sidebar-doctor-name").textContent = p.doctorName || "Consultorio Médico";
     $("sidebar-doctor-specialty").textContent = p.specLine1 || "Especialidad Médica";
@@ -4077,8 +3920,9 @@ textarea {
     } else if (viewName === "history-search") {
       runAdvancedSearch();
     } else if (viewName === "documents") {
+      renderTemplateSelectorStrip();
       populateDocPatientDropdown();
-      renderDocumentPreview();
+      onDocTypeChanged(true);
     } else if (viewName === "settings") {
       loadSettingsForm();
     }
@@ -4119,10 +3963,7 @@ textarea {
       if (iso === todayISO) cell.classList.add("today");
       if (iso === selectedCalendarISO) cell.classList.add("selected");
 
-      cell.innerHTML = `
-        <span class="cal-num">${d}</span>
-        ${count > 0 ? `<span class="cal-dot-count">${count} cita${count > 1 ? "s" : ""}</span>` : ""}
-      `;
+      cell.innerHTML = `<span class="cal-num">${d}</span>${count > 0 ? `<span class="cal-dot-count">${count} cita${count > 1 ? "s" : ""}</span>` : ""}`;
       cell.addEventListener("click", () => {
         selectedCalendarISO = iso;
         renderCalendar();
@@ -4157,8 +3998,7 @@ textarea {
           ${a.patientId ? `<button class="btn btn-sm btn-primary" data-open-pat="${a.patientId}">Expediente</button>` : ""}
           <button class="btn btn-sm btn-outline" data-del-appt="${a.id}" title="Eliminar cita">✕</button>
         </div>
-      </div>
-    `
+      </div>`
       )
       .join("");
 
@@ -4225,8 +4065,7 @@ textarea {
                 <button class="btn btn-sm btn-outline" data-quick-evo="${p.id}">+ Evolución</button>
               </div>
             </td>
-          </tr>
-        `;
+          </tr>`;
       })
       .join("");
 
@@ -4256,6 +4095,33 @@ textarea {
     })[0];
   }
 
+  function openPatientOrderShortcut(pat, templateKey, specificRecord) {
+    navigateTo("documents");
+    $("doc-type-select").value = templateKey;
+    renderTemplateSelectorStrip();
+    onDocTypeChanged(false);
+
+    $("doc-patient-select").value = pat.id;
+    const age = calculateAge(pat.dob);
+    const refRec = specificRecord || getLatestRecord(pat);
+
+    $("doc-patient-name").value = pat.name;
+    $("doc-patient-id").value = pat.cedula || "";
+    $("doc-age").value = age !== "" ? `${age} años` : "";
+    $("doc-date").value = Storage.getTodayISO();
+    $("doc-diagnosis").value = refRec && refRec.diagnosis ? refRec.diagnosis : "";
+
+    populateDocHistoryDropdown();
+    if (templateKey === "informe" && refRec) {
+      $("doc-history-select").value = refRec.id;
+      $("doc-date").value = refRec.date || Storage.getTodayISO();
+      $("doc-body-text").value = Templates.buildReportTextFromRecord(refRec, workspace.profile);
+    } else {
+      $("doc-body-text").value = "";
+    }
+    renderDocumentPreview();
+  }
+
   function openPatientChart(patientId) {
     activePatientId = patientId;
     const pat = getActivePatient();
@@ -4273,9 +4139,22 @@ textarea {
       <span>⚧ ${escapeHtml(pat.sex || "—")}</span>
       <span>📞 ${escapeHtml(pat.phone || "—")}</span>
       ${pat.insurance ? `<span>🏥 <strong>Seguro:</strong> ${escapeHtml(pat.insurance)}</span>` : ""}
+      ${pat.occupation ? `<span>💼 ${escapeHtml(pat.occupation)}</span>` : ""}
+      ${pat.address ? `<span>📍 ${escapeHtml(pat.address)}</span>` : ""}
+      ${pat.emergencyContact ? `<span>🆘 <strong>Emergencia:</strong> ${escapeHtml(pat.emergencyContact)}</span>` : ""}
     `;
 
-    // Botón directo a carpeta del paciente en Google Drive
+    // Barra rápida con las 8 indicaciones pre-vinculadas al paciente
+    const ordersBar = $("chart-quick-orders-bar");
+    ordersBar.innerHTML = Templates.TEMPLATE_ORDER.map((key) => {
+      const m = Templates.TEMPLATE_META[key];
+      return `<button type="button" class="order-pill-btn" data-quick-order="${key}">${m.icon} ${escapeHtml(m.shortLabel)}</button>`;
+    }).join("");
+
+    ordersBar.querySelectorAll("[data-quick-order]").forEach((btn) => {
+      btn.addEventListener("click", () => openPatientOrderShortcut(pat, btn.dataset.quickOrder, null));
+    });
+
     const driveFolderBtn = $("btn-open-patient-drive-folder");
     if (!isDemoMode && Drive.isConnected() && pat.driveFolderId) {
       driveFolderBtn.classList.remove("hidden");
@@ -4294,9 +4173,7 @@ textarea {
     }
 
     const hasRecords = pat.records && pat.records.length > 0;
-    $("btn-new-initial-or-evo").textContent = hasRecords
-      ? "+ Nueva Hoja de Evolución"
-      : "+ Nueva Historia Inicial";
+    $("btn-new-initial-or-evo").textContent = hasRecords ? "+ Nueva Hoja de Evolución" : "+ Nueva Historia Inicial";
 
     switchChartTab("timeline");
     renderPatientTimeline(pat);
@@ -4326,8 +4203,7 @@ textarea {
         <div class="card empty-state">
           <p style="margin-bottom: 1rem;">Este paciente aún no tiene historias clínicas registradas.</p>
           <button class="btn btn-primary" id="btn-empty-first-history">+ Redactar Primera Historia Médica</button>
-        </div>
-      `;
+        </div>`;
       $("btn-empty-first-history").addEventListener("click", openNewRecordEditor);
       return;
     }
@@ -4336,6 +4212,14 @@ textarea {
       .map((rec, index) => {
         const num = records.length - index;
         const isEvo = rec.type !== "Historia Inicial";
+        const v = rec.vitals || {};
+        const vitalsItems = [];
+        if (v.ta) vitalsItems.push(`<strong>TA:</strong> ${escapeHtml(v.ta)} mmHg`);
+        if (v.fc) vitalsItems.push(`<strong>FC:</strong> ${escapeHtml(v.fc)} lpm`);
+        if (v.weight) vitalsItems.push(`<strong>Peso:</strong> ${escapeHtml(v.weight)} kg`);
+        if (v.height) vitalsItems.push(`<strong>Talla:</strong> ${escapeHtml(v.height)} cm`);
+        if (v.imc) vitalsItems.push(`<strong>IMC:</strong> ${escapeHtml(v.imc)} kg/m²`);
+
         return `
           <article class="record-card ${isEvo ? "is-evolution" : ""}">
             <div class="record-card-header">
@@ -4351,6 +4235,8 @@ textarea {
               </div>
             </div>
 
+            ${vitalsItems.length ? `<div class="record-vitals-bar">${vitalsItems.join("<span>•</span>")}</div>` : ""}
+
             <div class="record-section-block"><strong>Motivo de consulta:</strong> ${escapeHtml(rec.motive)}</div>
             <div class="record-section-block"><strong>Enfermedad actual:</strong>\n${escapeHtml(rec.illness)}</div>
 
@@ -4363,8 +4249,7 @@ textarea {
             <div class="record-section-block"><strong>Examen físico:</strong>\n${escapeHtml(rec.exam)}</div>
             <div class="record-section-block"><strong>Impresión Diagnóstica:</strong>\n${escapeHtml(rec.diagnosis)}</div>
             <div class="record-section-block"><strong>Plan (Se indica):</strong>\n${escapeHtml(rec.plan)}</div>
-          </article>
-        `;
+          </article>`;
       })
       .join("");
 
@@ -4388,10 +4273,7 @@ textarea {
     const specKey = workspace.profile.specialtyKey || "general";
     const spec = CONFIG.SPECIALTIES[specKey] || CONFIG.SPECIALTIES.general;
     bar.innerHTML = (spec.snippets || [])
-      .map(
-        (s, idx) =>
-          `<button type="button" class="snippet-chip" data-snippet-idx="${idx}">+ ${escapeHtml(s.label)}</button>`
-      )
+      .map((s, idx) => `<button type="button" class="snippet-chip" data-snippet-idx="${idx}">+ ${escapeHtml(s.label)}</button>`)
       .join("");
 
     bar.querySelectorAll(".snippet-chip").forEach((btn) => {
@@ -4404,6 +4286,17 @@ textarea {
     });
   }
 
+  function updateAutoIMC() {
+    const w = parseFloat($("rec-weight").value);
+    const h = parseFloat($("rec-height").value);
+    if (w > 0 && h > 30) {
+      const hm = h / 100;
+      $("rec-imc").value = (w / (hm * hm)).toFixed(1);
+    } else {
+      $("rec-imc").value = "";
+    }
+  }
+
   function openNewRecordEditor(baseRecord) {
     const pat = getActivePatient();
     if (!pat) return;
@@ -4414,6 +4307,7 @@ textarea {
     $("clinical-record-form").reset();
     $("rec-date").value = Storage.getTodayISO();
     $("rec-city").value = workspace.profile.city || "";
+    $("rec-imc").value = "";
     renderSpecialtySnippets();
 
     if (isEvolution) {
@@ -4486,8 +4380,7 @@ textarea {
           <div style="font-size:0.82rem; margin-top:4px; white-space:pre-line;">${escapeHtml((d.body || "").slice(0, 160))}${(d.body || "").length > 160 ? "..." : ""}</div>
         </div>
         <button class="btn btn-sm btn-outline" data-reopen-doc="${d.id}">🖨️ Abrir / Imprimir</button>
-      </div>
-    `
+      </div>`
       )
       .join("");
 
@@ -4497,7 +4390,8 @@ textarea {
         if (!doc) return;
         navigateTo("documents");
         $("doc-type-select").value = doc.type;
-        onDocTypeChanged();
+        renderTemplateSelectorStrip();
+        onDocTypeChanged(false);
         $("doc-patient-select").value = pat.id;
         $("doc-patient-name").value = pat.name;
         $("doc-patient-id").value = pat.cedula || "";
@@ -4544,8 +4438,7 @@ textarea {
               ${att.webViewLink ? `<a class="btn btn-sm btn-outline" href="${att.webViewLink}" target="_blank" rel="noopener">📁 Drive</a>` : ""}
               <button class="btn btn-sm btn-danger-outline" data-delete-att="${att.id}" title="Mover a papelera">✕</button>
             </div>
-          </div>
-        `;
+          </div>`;
       })
       .join("");
 
@@ -4584,9 +4477,7 @@ textarea {
         const att = items.find((x) => x.id === btn.dataset.deleteAtt);
         if (!att || !confirm(`¿Quitar "${att.name}" del expediente y moverlo a la papelera de Drive?`)) return;
         try {
-          if (Drive.isConnected() && att.driveFileId) {
-            await Drive.trashDriveFile(att.driveFileId);
-          }
+          if (Drive.isConnected() && att.driveFileId) await Drive.trashDriveFile(att.driveFileId);
         } catch (e) {}
         pat.attachments = (pat.attachments || []).filter((x) => x.id !== att.id);
         saveAndRefresh(pat);
@@ -4653,16 +4544,12 @@ textarea {
             <button class="btn btn-sm btn-outline" data-s-print="${pat.id}|${rec.id}">🖨️ Informe</button>
           </div>
         </td>
-      </tr>
-    `
+      </tr>`
       )
       .join("");
 
     tbody.querySelectorAll("[data-s-open]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        openPatientChart(btn.dataset.sOpen);
-        navigateTo("patients");
-      });
+      btn.addEventListener("click", () => { openPatientChart(btn.dataset.sOpen); navigateTo("patients"); });
     });
 
     tbody.querySelectorAll("[data-s-print]").forEach((btn) => {
@@ -4676,6 +4563,31 @@ textarea {
   }
 
   // ==================== GENERADOR DE PLANTILLAS ====================
+  function renderTemplateSelectorStrip() {
+    const activeType = $("doc-type-select").value || "rayosx";
+    const strip = $("template-selector-strip");
+    strip.innerHTML = Templates.TEMPLATE_ORDER.map((key) => {
+      const m = Templates.TEMPLATE_META[key];
+      const isAct = key === activeType;
+      return `
+        <button type="button" class="tpl-card-btn ${isAct ? "active" : ""}" data-select-tpl="${key}">
+          <span>${m.icon}</span>
+          <div>
+            <div class="tpl-num">${m.num}</div>
+            <div>${escapeHtml(m.shortLabel)}</div>
+          </div>
+        </button>`;
+    }).join("");
+
+    strip.querySelectorAll("[data-select-tpl]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        $("doc-type-select").value = btn.dataset.selectTpl;
+        renderTemplateSelectorStrip();
+        onDocTypeChanged(false);
+      });
+    });
+  }
+
   function populateDocPatientDropdown() {
     const sel = $("doc-patient-select");
     const prevVal = sel.value;
@@ -4686,9 +4598,7 @@ textarea {
       opt.textContent = `${p.name} (${p.cedula || "Sin ID"})`;
       sel.appendChild(opt);
     });
-    if (prevVal && workspace.patients.some((p) => p.id === prevVal)) {
-      sel.value = prevVal;
-    }
+    if (prevVal && workspace.patients.some((p) => p.id === prevVal)) sel.value = prevVal;
     populateDocHistoryDropdown();
   }
 
@@ -4721,9 +4631,33 @@ textarea {
       });
   }
 
-  function onDocTypeChanged() {
-    const type = $("doc-type-select").value;
-    const meta = Templates.TEMPLATE_META[type];
+  function renderDocSnippets(meta) {
+    const wrap = $("doc-snippets-wrap");
+    const bar = $("doc-snippets-bar");
+    const list = meta.snippets || [];
+    if (!list.length) {
+      wrap.classList.add("hidden");
+      bar.innerHTML = "";
+      return;
+    }
+    wrap.classList.remove("hidden");
+    bar.innerHTML = list
+      .map((s, idx) => `<button type="button" class="snippet-chip" data-doc-snip="${idx}">+ ${escapeHtml(s.label)}</button>`)
+      .join("");
+
+    bar.querySelectorAll("[data-doc-snip]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const snip = list[Number(btn.dataset.docSnip)];
+        const area = $("doc-body-text");
+        area.value = area.value.trim() ? `${area.value.trim()}\n${snip.text}` : snip.text;
+        renderDocumentPreview();
+      });
+    });
+  }
+
+  function onDocTypeChanged(keepChecks) {
+    const type = $("doc-type-select").value || "rayosx";
+    const meta = Templates.TEMPLATE_META[type] || Templates.TEMPLATE_META.rayosx;
     $("preview-template-badge").textContent = meta.pillTitle;
     $("doc-body-label").textContent = meta.bodyLabel;
 
@@ -4735,8 +4669,11 @@ textarea {
       $("doc-field-id-wrap").classList.add("hidden");
     }
 
-    currentDocChecks = [];
+    $("rx-builder-box").classList.toggle("hidden", type !== "medicamentos");
+
+    if (!keepChecks) currentDocChecks = [];
     renderDynamicChecksUI();
+    renderDocSnippets(meta);
     populateDocHistoryDropdown();
     renderDocumentPreview();
   }
@@ -4746,7 +4683,7 @@ textarea {
     const meta = Templates.TEMPLATE_META[type];
     const box = $("doc-dynamic-checks");
 
-    if (!meta.checks) {
+    if (!meta || !meta.checks) {
       box.classList.add("hidden");
       box.innerHTML = "";
       return;
@@ -4795,25 +4732,8 @@ textarea {
   }
 
   function openRecordInDocumentGenerator(pat, rec, autoPrint) {
-    navigateTo("documents");
-    $("doc-type-select").value = "informe";
-    onDocTypeChanged();
-    $("doc-patient-select").value = pat.id;
-    populateDocHistoryDropdown();
-    $("doc-history-select").value = rec.id;
-
-    const age = calculateAge(pat.dob);
-    $("doc-patient-name").value = pat.name;
-    $("doc-patient-id").value = pat.cedula || "";
-    $("doc-age").value = age !== "" ? `${age} años` : "";
-    $("doc-date").value = rec.date || Storage.getTodayISO();
-    $("doc-diagnosis").value = rec.diagnosis || "";
-    $("doc-body-text").value = Templates.buildReportTextFromRecord(rec, workspace.profile);
-
-    renderDocumentPreview();
-    if (autoPrint) {
-      setTimeout(() => window.print(), 250);
-    }
+    openPatientOrderShortcut(pat, "informe", rec);
+    if (autoPrint) setTimeout(() => window.print(), 250);
   }
 
   // ==================== CONFIGURACIÓN MARCA BLANCA ====================
@@ -4838,12 +4758,13 @@ textarea {
     $("set-phone").value = p.phone || "";
     $("set-email").value = p.email || "";
     $("set-social").value = p.social || "";
-    $("set-color-primary").value = p.primaryColor || "#122b49";
-    $("set-color-accent").value = p.accentColor || "#c5a059";
-    $("hex-primary-label").textContent = p.primaryColor || "#122b49";
-    $("hex-accent-label").textContent = p.accentColor || "#c5a059";
+    $("set-color-primary").value = p.primaryColor || "#0c2951";
+    $("set-color-accent").value = p.accentColor || "#bb964f";
+    $("hex-primary-label").textContent = p.primaryColor || "#0c2951";
+    $("hex-accent-label").textContent = p.accentColor || "#bb964f";
 
     $("settings-logo-preview").innerHTML = p.logoDataUrl ? `<img src="${p.logoDataUrl}" alt="Logo" />` : "Sin logo";
+    $("btn-restore-fp-logo").classList.toggle("hidden", !Storage.isOwnerAccount(workspace.accountEmail));
 
     $("set-use-digital-stamp").checked = Boolean(p.useDigitalStamp);
     $("digital-stamp-uploader").classList.toggle("hidden", !p.useDigitalStamp);
@@ -4887,6 +4808,9 @@ textarea {
       $("pat-sex").value = existingPatient.sex || "Femenino";
       $("pat-phone").value = existingPatient.phone || "";
       $("pat-insurance").value = existingPatient.insurance || "";
+      $("pat-occupation").value = existingPatient.occupation || "";
+      $("pat-address").value = existingPatient.address || "";
+      $("pat-emergency").value = existingPatient.emergencyContact || "";
       $("pat-email").value = existingPatient.email || "";
     } else {
       $("modal-patient-title").textContent = "Registrar Nuevo Paciente";
@@ -4917,10 +4841,7 @@ textarea {
     $("app-shell").classList.remove("hidden");
 
     const nowText = new Date().toLocaleDateString("es-ES", {
-      weekday: "long",
-      day: "numeric",
-      month: "long",
-      year: "numeric"
+      weekday: "long", day: "numeric", month: "long", year: "numeric"
     });
     $("topbar-date").textContent = nowText;
     $("doc-date").value = Storage.getTodayISO();
@@ -4952,14 +4873,19 @@ textarea {
       const localData = Storage.loadLocal(user.email);
 
       if (driveData && driveData.profile && Array.isArray(driveData.patients)) {
+        const hadLogoBefore = Boolean(driveData.profile.logoDataUrl);
         workspace = Storage.normalizeWorkspace(driveData, user.email);
         Storage.saveLocal(workspace);
+        // Si se hidrató el logo oficial en esta nueva versión, sincronizarlo de inmediato a Drive
+        if (!hadLogoBefore && workspace.profile.logoDataUrl) {
+          await Drive.saveDatabaseToDrive(workspace);
+        }
         updateDriveUIStatus("ok", "Sincronizado con Drive");
         showToast(`Expedientes cargados desde tu Google Drive (${workspace.patients.length} pacientes).`);
       } else if (fromInsideApp && workspace) {
-        // El usuario venía de local/demo y acaba de conectar Drive: subimos su trabajo actual
         workspace.accountEmail = user.email;
         if (!workspace.profile.email) workspace.profile.email = user.email;
+        workspace = Storage.normalizeWorkspace(workspace, user.email);
         Storage.saveLocal(workspace);
         await Drive.saveDatabaseToDrive(workspace);
         showToast("Tu consultorio se vinculó y guardó en Google Drive.");
@@ -4968,7 +4894,6 @@ textarea {
         await Drive.saveDatabaseToDrive(workspace);
         showToast("Respaldo local sincronizado con tu nueva carpeta en Google Drive.");
       } else {
-        // Primera vez del médico en MedDesk
         workspace = Storage.createFreshWorkspaceForDoctor(user, false);
         Storage.saveLocal(workspace);
         await Drive.saveDatabaseToDrive(workspace);
@@ -4979,11 +4904,8 @@ textarea {
     } catch (err) {
       console.error("Error Google Login:", err);
       const msg = err && err.message ? err.message : "No se pudo completar el inicio de sesión.";
-      if (!fromInsideApp) {
-        statusMsg.textContent = `Error: ${msg}`;
-      } else {
-        showToast(`Error conectando Drive: ${msg}`);
-      }
+      if (!fromInsideApp) statusMsg.textContent = `Error: ${msg}`;
+      else showToast(`Error conectando Drive: ${msg}`);
     } finally {
       if (!fromInsideApp) btn.disabled = false;
     }
@@ -4991,7 +4913,7 @@ textarea {
 
   function enterDemoMode() {
     isDemoMode = true;
-    const demoEmail = "dr.fps23@gmail.com";
+    const demoEmail = CONFIG.OWNER_EMAIL;
     workspace = Storage.loadLocal(demoEmail) || Storage.createFreshWorkspaceForDoctor({ email: demoEmail }, true);
     Storage.saveLocal(workspace);
     updateDriveUIStatus("warn", "Modo Demo Local");
@@ -5018,7 +4940,6 @@ textarea {
       $("login-status-msg").textContent = "";
     });
 
-    // Sincronización y Drive shortcuts
     const triggerManualSyncOrConnect = async () => {
       if (isDemoMode || !Drive.isConnected()) {
         await handleGoogleLoginFlow(true);
@@ -5050,7 +4971,6 @@ textarea {
       }
     });
 
-    // Navegación Sidebar y KPIs
     document.querySelectorAll(".nav-item[data-view]").forEach((btn) => {
       btn.addEventListener("click", () => {
         if (btn.dataset.view === "patients") activePatientId = null;
@@ -5072,14 +4992,12 @@ textarea {
     $("btn-close-sidebar").addEventListener("click", closeMobileSidebar);
     $("sidebar-overlay").addEventListener("click", closeMobileSidebar);
 
-    // Topbar y Dashboard
     $("btn-topbar-new-patient").addEventListener("click", () => openPatientModal(null));
     $("btn-open-new-patient").addEventListener("click", () => openPatientModal(null));
     $("btn-topbar-new-doc").addEventListener("click", () => navigateTo("documents"));
     $("btn-dash-new-appt").addEventListener("click", () => openAppointmentModal(selectedCalendarISO));
     $("btn-add-appt-selected").addEventListener("click", () => openAppointmentModal(selectedCalendarISO));
 
-    // Calendario
     $("btn-cal-prev").addEventListener("click", () => {
       calendarDate = new Date(calendarDate.getFullYear(), calendarDate.getMonth() - 1, 1);
       renderCalendar();
@@ -5095,7 +5013,6 @@ textarea {
       renderDayAppointments();
     });
 
-    // Directorio y Expediente
     $("quick-patient-filter").addEventListener("input", renderPatientsTable);
     $("btn-back-to-patients").addEventListener("click", showPatientsList);
     $("btn-edit-patient-info").addEventListener("click", () => {
@@ -5104,39 +5021,28 @@ textarea {
     });
     $("btn-new-initial-or-evo").addEventListener("click", () => openNewRecordEditor());
 
-    const openDocForActivePatient = () => {
+    $("btn-tab-new-doc").addEventListener("click", () => {
       const pat = getActivePatient();
-      if (!pat) return;
-      navigateTo("documents");
-      $("doc-patient-select").value = pat.id;
-      $("doc-patient-select").dispatchEvent(new Event("change"));
-    };
-    $("btn-chart-new-doc").addEventListener("click", openDocForActivePatient);
-    $("btn-tab-new-doc").addEventListener("click", openDocForActivePatient);
+      if (pat) openPatientOrderShortcut(pat, "medicamentos", null);
+    });
 
     document.querySelectorAll("[data-chart-tab]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        if (btn.dataset.chartTab === "editor") {
-          openNewRecordEditor();
-        } else {
-          switchChartTab(btn.dataset.chartTab);
-        }
+        if (btn.dataset.chartTab === "editor") openNewRecordEditor();
+        else switchChartTab(btn.dataset.chartTab);
       });
     });
 
-    $("btn-toggle-prev-ref").addEventListener("click", () => {
-      $("prev-record-reference").classList.toggle("hidden");
-    });
+    $("rec-weight").addEventListener("input", updateAutoIMC);
+    $("rec-height").addEventListener("input", updateAutoIMC);
 
+    $("btn-toggle-prev-ref").addEventListener("click", () => $("prev-record-reference").classList.toggle("hidden"));
     $("btn-cancel-record").addEventListener("click", () => switchChartTab("timeline"));
 
     document.querySelectorAll("#clinical-record-form button[type='submit']").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        recordSubmitMode = btn.dataset.after || "save";
-      });
+      btn.addEventListener("click", () => { recordSubmitMode = btn.dataset.after || "save"; });
     });
 
-    // Guardar Historia / Evolución Inmutable
     $("clinical-record-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const pat = getActivePatient();
@@ -5147,6 +5053,13 @@ textarea {
         type: $("rec-type").value,
         date: $("rec-date").value || Storage.getTodayISO(),
         city: $("rec-city").value.trim(),
+        vitals: {
+          ta: $("rec-ta").value.trim(),
+          fc: $("rec-fc").value.trim(),
+          weight: $("rec-weight").value.trim(),
+          height: $("rec-height").value.trim(),
+          imc: $("rec-imc").value.trim()
+        },
         motive: $("rec-motive").value.trim(),
         illness: $("rec-illness").value.trim(),
         antPatologicos: $("rec-ant-pat").value.trim() || "Negados.",
@@ -5170,7 +5083,7 @@ textarea {
       }
     });
 
-    // Subir Estudio Adjunto a Google Drive del paciente
+    // Subir Estudio Adjunto a Google Drive
     $("btn-upload-attachment").addEventListener("click", async () => {
       const pat = getActivePatient();
       if (!pat) return;
@@ -5180,10 +5093,7 @@ textarea {
       }
       const fileInput = $("att-file-input");
       const file = fileInput.files[0];
-      if (!file) {
-        showToast("Selecciona primero una imagen o archivo PDF.");
-        return;
-      }
+      if (!file) { showToast("Selecciona primero una imagen o archivo PDF."); return; }
       const note = $("att-note-input").value.trim();
       const statusEl = $("att-upload-status");
       const btn = $("btn-upload-attachment");
@@ -5221,17 +5131,32 @@ textarea {
     });
 
     // Buscador Avanzado
-    $("advanced-search-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      runAdvancedSearch();
-    });
-    $("btn-clear-search").addEventListener("click", () => {
-      $("advanced-search-form").reset();
-      runAdvancedSearch();
-    });
+    $("advanced-search-form").addEventListener("submit", (e) => { e.preventDefault(); runAdvancedSearch(); });
+    $("btn-clear-search").addEventListener("click", () => { $("advanced-search-form").reset(); runAdvancedSearch(); });
 
     // Generador de Documentos
-    $("doc-type-select").addEventListener("change", onDocTypeChanged);
+    $("btn-clear-doc-body").addEventListener("click", () => {
+      $("doc-body-text").value = "";
+      renderDocumentPreview();
+    });
+
+    $("btn-add-rx-line").addEventListener("click", () => {
+      const drug = $("rx-drug-name").value.trim();
+      const freq = $("rx-drug-freq").value.trim();
+      const days = $("rx-drug-days").value.trim();
+      if (!drug) { showToast("Escribe el nombre del medicamento y dosis."); return; }
+      const area = $("doc-body-text");
+      const existingLines = area.value.trim() ? area.value.trim().split("\n") : [];
+      const nextNum = existingLines.filter((l) => /^\d+\./.test(l.trim())).length + 1;
+      const details = [freq, days].filter(Boolean).join(" — ");
+      const line = details ? `${nextNum}. ${drug}: ${details}.` : `${nextNum}. ${drug}.`;
+      area.value = area.value.trim() ? `${area.value.trim()}\n${line}` : line;
+      $("rx-drug-name").value = "";
+      $("rx-drug-freq").value = "";
+      $("rx-drug-days").value = "";
+      $("rx-drug-name").focus();
+      renderDocumentPreview();
+    });
 
     $("doc-patient-select").addEventListener("change", () => {
       const pid = $("doc-patient-select").value;
@@ -5294,7 +5219,6 @@ textarea {
       showToast(`"${meta.pillTitle}" archivado en el expediente de ${pat.name}.`);
     });
 
-    // Compartir resumen rápido por WhatsApp
     $("btn-whatsapp-doc").addEventListener("click", () => {
       const data = getCurrentDocData();
       const meta = Templates.TEMPLATE_META[data.type];
@@ -5332,22 +5256,33 @@ textarea {
     $("set-logo-file").addEventListener("change", (e) => {
       const file = e.target.files[0];
       if (!file) return;
-      compressImageFile(file, 480, (dataUrl) => {
+      processBrandImageFile(file, 420, true, (dataUrl) => {
         workspace.profile.logoDataUrl = dataUrl;
+        workspace.profile.logoRemovedManually = false;
         $("settings-logo-preview").innerHTML = `<img src="${dataUrl}" alt="Logo" />`;
         applyBrandTheme();
         saveAndRefresh();
-        showToast("Logotipo optimizado, aplicado y sincronizado.");
+        showToast("Logotipo optimizado (fondo limpio), aplicado y sincronizado.");
       });
     });
 
     $("btn-remove-logo").addEventListener("click", () => {
       workspace.profile.logoDataUrl = "";
+      workspace.profile.logoRemovedManually = true;
       $("set-logo-file").value = "";
       $("settings-logo-preview").textContent = "Sin logo";
       applyBrandTheme();
       saveAndRefresh();
       showToast("Logotipo removido.");
+    });
+
+    $("btn-restore-fp-logo").addEventListener("click", () => {
+      workspace.profile.logoDataUrl = CONFIG.DEFAULT_FP_LOGO;
+      workspace.profile.logoRemovedManually = false;
+      $("settings-logo-preview").innerHTML = `<img src="${CONFIG.DEFAULT_FP_LOGO}" alt="Logo Oficial FP" />`;
+      applyBrandTheme();
+      saveAndRefresh();
+      showToast("Logo oficial FP restaurado y sincronizado.");
     });
 
     $("set-use-digital-stamp").addEventListener("change", (e) => {
@@ -5357,7 +5292,7 @@ textarea {
     $("set-stamp-file").addEventListener("change", (e) => {
       const file = e.target.files[0];
       if (!file) return;
-      compressImageFile(file, 420, (dataUrl) => {
+      processBrandImageFile(file, 380, true, (dataUrl) => {
         workspace.profile.stampDataUrl = dataUrl;
         $("settings-stamp-preview").innerHTML = `<img src="${dataUrl}" alt="Sello" />`;
         saveAndRefresh();
@@ -5403,10 +5338,7 @@ textarea {
       const file = e.target.files[0];
       if (!file) return;
       Storage.importJSON(file, (err, data) => {
-        if (err) {
-          showToast(err.message);
-          return;
-        }
+        if (err) { showToast(err.message); return; }
         const currentEmail = workspace.accountEmail;
         workspace = data;
         if (currentEmail) workspace.accountEmail = currentEmail;
@@ -5442,15 +5374,15 @@ textarea {
         sex: $("pat-sex").value,
         phone: $("pat-phone").value.trim(),
         insurance: $("pat-insurance").value.trim(),
+        occupation: $("pat-occupation").value.trim(),
+        address: $("pat-address").value.trim(),
+        emergencyContact: $("pat-emergency").value.trim(),
         email: $("pat-email").value.trim()
       };
 
       if (existingId) {
         const pat = workspace.patients.find((p) => p.id === existingId);
-        if (pat) {
-          Object.assign(pat, payload);
-          saveAndRefresh(pat);
-        }
+        if (pat) { Object.assign(pat, payload); saveAndRefresh(pat); }
         closeModal("modal-patient");
         if (activePatientId === existingId) openPatientChart(existingId);
         renderPatientsTable();
