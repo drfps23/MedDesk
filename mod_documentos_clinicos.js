@@ -1,16 +1,60 @@
 // ============================================================================
-// MÓDULO 1 — mod_documentos_clinicos.js (V1)
-// Documentos Clínicos Oficiales con Membrete del Médico, Logo y Firma/Sello:
-// - 09. Referencia Médica (Interconsulta a múltiples especialidades)
-// - 10. Reposo Médico (cálculo automático de fechas + casillas)
-// - 11. Historia Médica (impresión oficial directa)
-// - 12. Hoja de Evolución (impresión oficial directa)
-// - 13. Nota Operatoria / Procedimiento
+// MÓDULO 1 — mod_documentos_clinicos.js (V2)
+// - Aislamiento estricto de borradores por plantilla y paciente:
+//   Las indicaciones (Rayos X, RMN, TAC, Densitometría, Medicamentos, Labs,
+//   Hospitalización, Presupuesto) NUNCA heredan texto de la Historia Clínica.
+// - Botón "📄 Nuevo en blanco" para iniciar cualquier documento independiente.
+// - Documentos Clínicos Oficiales con Membrete del Médico, Logo y Firma/Sello:
+//   09. Referencia Médica (Interconsulta a múltiples áreas)
+//   10. Reposo Médico (cálculo automático de fechas + casillas)
+//   11. Historia Médica (impresión oficial directa)
+//   12. Hoja de Evolución (impresión oficial directa)
+//   13. Nota Operatoria / Procedimiento
 // ============================================================================
 (function () {
   if (!window.MedDeskApp || !window.MedDeskApp.API) return;
 
   const { API, Templates, Storage } = window.MedDeskApp;
+
+  // Plantillas que NUNCA deben arrastrar ni mostrar texto de Historia Clínica
+  const BLANK_ONLY_TEMPLATES = new Set([
+    "rayosx",
+    "resonancia",
+    "tomografia",
+    "densitometria",
+    "medicamentos",
+    "laboratorio",
+    "hospitalizacion",
+    "presupuesto"
+  ]);
+
+  // Borradores aislados en memoria: docDrafts[patientKey][templateKey] = texto
+  const docDrafts = {};
+  let lastKnownType = "rayosx";
+  let lastKnownPatient = "__free__";
+
+  function getCurrentPatientKey() {
+    const sel = document.getElementById("doc-patient-select");
+    return (sel && sel.value) ? sel.value : "__free__";
+  }
+
+  function saveDraft(patKey, tplKey, text) {
+    if (!tplKey) return;
+    if (!docDrafts[patKey]) docDrafts[patKey] = {};
+    docDrafts[patKey][tplKey] = text;
+  }
+
+  function getDraft(patKey, tplKey) {
+    if (docDrafts[patKey] && typeof docDrafts[patKey][tplKey] === "string") {
+      return docDrafts[patKey][tplKey];
+    }
+    return "";
+  }
+
+  function looksLikeClinicalHistoryDump(text) {
+    if (!text) return false;
+    return /Motivo de consulta:/i.test(text) && /Enfermedad actual:/i.test(text);
+  }
 
   const REF_SPECIALTIES = [
     "Cardiología (Evaluación Cardiovascular / Preoperatoria)",
@@ -37,7 +81,6 @@
     "Otra especialidad..."
   ];
 
-  // Estado temporal de referencia para el banner superior
   let refSelectedSpecialty = REF_SPECIALTIES[0];
   let refCustomDoctor = "";
 
@@ -60,7 +103,7 @@
     const antAle = (rec && rec.antAlergicos) ? rec.antAlergicos : "Negados.";
     const antQui = (rec && rec.antQuirurgicos) ? rec.antQuirurgicos : "Negados.";
 
-    const lines = [
+    return [
       `Estimado(a) colega:`,
       ``,
       `Refiero a su consulta especializada al paciente para evaluación y manejo conjunto.`,
@@ -80,8 +123,7 @@
       diag,
       ``,
       `Agradeciendo de antemano su valiosa colaboración y concepto médico.`
-    ];
-    return lines.join("\n");
+    ].join("\n");
   }
 
   function buildOpNoteTemplate(rec, pat, profile) {
@@ -163,7 +205,7 @@
         <div class="form-group" style="margin-bottom:0.55rem;">
           <input type="text" id="mod-ref-doctor" placeholder="Nombre del médico destino (opcional, ej. Dr. Pérez)" value="${refCustomDoctor.replace(/"/g, "&quot;")}" />
         </div>
-        <button type="button" id="mod-btn-fill-ref" class="btn btn-sm btn-accent btn-block">⚡ Auto-llenar resumen desde última historia</button>
+        <button type="button" id="mod-btn-fill-ref" class="btn btn-sm btn-accent btn-block">⚡ Importar resumen desde última historia</button>
       `;
 
       const sel = document.getElementById("mod-ref-spec");
@@ -191,7 +233,9 @@
         const pat = ctx.getSelectedPatient();
         const rec = pat ? ctx.getLatestRecord(pat) : null;
         const ws = ctx.getWorkspace();
-        document.getElementById("doc-body-text").value = buildReferralSummaryFromRecord(rec, pat, ws.profile);
+        const txt = buildReferralSummaryFromRecord(rec, pat, ws.profile);
+        document.getElementById("doc-body-text").value = txt;
+        saveDraft(getCurrentPatientKey(), "referencia", txt);
         ctx.renderDocumentPreview();
         ctx.showToast("Resumen clínico cargado en la referencia médica.");
       });
@@ -258,6 +302,7 @@
           `Se expide el presente documento a solicitud de la parte interesada para los fines laborales, académicos o legales correspondientes.`;
 
         document.getElementById("doc-body-text").value = text;
+        saveDraft(getCurrentPatientKey(), "reposo", text);
         ctx.renderDocumentPreview();
         ctx.showToast(`Reposo médico redactado por ${days} día(s).`);
       });
@@ -326,9 +371,21 @@
     }
   });
 
+  // Permitir importar resumen desde historia en Certificado si el médico lo desea (opcional, inicia en blanco)
+  if (Templates.TEMPLATE_META.certificado) {
+    Templates.TEMPLATE_META.certificado.supportsHistoryImport = true;
+    Templates.TEMPLATE_META.certificado.recordFormatter = function (rec) {
+      const dx = (rec && rec.diagnosis) ? rec.diagnosis : "";
+      const dateStr = Templates.formatDateDisplay((rec && rec.date) || Storage.getTodayISO());
+      return (
+        `Por medio de la presente certifico que el/la paciente arriba mencionado(a) fue evaluado(a) en nuestra consulta médica especializada en fecha ${dateStr}` +
+        (dx ? `, con impresión diagnóstica de: ${dx}.` : `.`) +
+        `\n\nSe expide el presente certificado a solicitud de la parte interesada para los fines correspondientes.`
+      );
+    };
+  }
+
   // ==================== MEJORA EN LÍNEA DE TIEMPO DEL PACIENTE ====================
-  // Cada Historia Inicial, Hoja de Evolución o Nota de Procedimiento ahora permite imprimirse
-  // directamente con SU PROPIO MEMBRETE OFICIAL (logo, datos, marca de agua, firma y sello)
   API.onTimelineRender(function (container, pat, records) {
     container.querySelectorAll("[data-print-record]").forEach((informeBtn) => {
       const recId = informeBtn.dataset.printRecord;
@@ -353,9 +410,164 @@
       directBtn.textContent = btnLabel;
       directBtn.addEventListener("click", () => {
         API.openRecordInDocumentGenerator(pat, rec, true, tplKey);
+        const bodyEl = document.getElementById("doc-body-text");
+        if (bodyEl) {
+          saveDraft(pat.id, tplKey, bodyEl.value);
+          lastKnownType = tplKey;
+          lastKnownPatient = pat.id;
+        }
       });
 
       informeBtn.parentNode.insertBefore(directBtn, informeBtn);
     });
   });
+
+  // ==================== MOTOR DE AISLAMIENTO DE BORRADORES ====================
+  function initDocumentIsolationEngine() {
+    const strip = document.getElementById("template-selector-strip");
+    const typeInput = document.getElementById("doc-type-select");
+    const patSelect = document.getElementById("doc-patient-select");
+    const histSelect = document.getElementById("doc-history-select");
+    const bodyArea = document.getElementById("doc-body-text");
+    const clearBtn = document.getElementById("btn-clear-doc-body");
+    const snippetsBar = document.getElementById("doc-snippets-bar");
+    const addRxBtn = document.getElementById("btn-add-rx-line");
+
+    if (!strip || !typeInput || !bodyArea) return;
+
+    // Botón "📄 Nuevo en blanco" para iniciar cualquier documento independiente de la historia
+    if (clearBtn) {
+      clearBtn.textContent = "📄 Nuevo en blanco";
+      clearBtn.title = "Inicia este documento completamente en blanco, independiente de la historia clínica";
+      clearBtn.addEventListener("click", () => {
+        const curPat = getCurrentPatientKey();
+        const curType = typeInput.value || "rayosx";
+        bodyArea.value = "";
+        saveDraft(curPat, curType, "");
+        if (histSelect) histSelect.value = "";
+        document.querySelectorAll("#doc-dynamic-checks input[type='checkbox']").forEach((c) => {
+          if (c.checked) {
+            c.checked = false;
+            c.dispatchEvent(new Event("change"));
+          }
+        });
+        API.renderDocumentPreview();
+        API.showToast("Documento iniciado en blanco.");
+      });
+    }
+
+    // 1. Al escribir o insertar atajos, guardar el borrador solo para LA PLANTILLA ACTUAL
+    const persistCurrentDraft = () => {
+      const curPat = getCurrentPatientKey();
+      const curType = typeInput.value || "rayosx";
+      saveDraft(curPat, curType, bodyArea.value);
+      lastKnownType = curType;
+      lastKnownPatient = curPat;
+    };
+
+    bodyArea.addEventListener("input", persistCurrentDraft);
+    if (snippetsBar) snippetsBar.addEventListener("click", () => setTimeout(persistCurrentDraft, 0));
+    if (addRxBtn) addRxBtn.addEventListener("click", () => setTimeout(persistCurrentDraft, 0));
+    if (histSelect) histSelect.addEventListener("change", () => setTimeout(persistCurrentDraft, 0));
+
+    // 2. FASE CAPTURA al cambiar de plantilla: guarda borrador anterior ANTES del re-render
+    // y restaura el borrador PROPIO de la nueva plantilla (o EN BLANCO) inmediatamente después
+    strip.addEventListener(
+      "click",
+      (e) => {
+        const btn = e.target.closest("[data-select-tpl]");
+        if (!btn) return;
+        const prevType = typeInput.value || lastKnownType;
+        const newType = btn.dataset.selectTpl;
+        const curPat = getCurrentPatientKey();
+
+        if (!(BLANK_ONLY_TEMPLATES.has(prevType) && looksLikeClinicalHistoryDump(bodyArea.value))) {
+          saveDraft(curPat, prevType, bodyArea.value);
+        }
+
+        // Se ejecuta justo después de que index.html termine renderTemplateSelectorStrip() y onDocTypeChanged()
+        setTimeout(() => {
+          const activeType = typeInput.value || newType;
+          const activePat = getCurrentPatientKey();
+          let nextText = getDraft(activePat, activeType);
+
+          // Salvaguarda: nunca mostrar texto de historia clínica dentro de una indicación de estudio/medicamento
+          if (BLANK_ONLY_TEMPLATES.has(activeType) && looksLikeClinicalHistoryDump(nextText)) {
+            nextText = "";
+            saveDraft(activePat, activeType, "");
+          }
+
+          bodyArea.value = nextText;
+          if (histSelect) histSelect.value = "";
+          lastKnownType = activeType;
+          lastKnownPatient = activePat;
+          API.renderDocumentPreview();
+        }, 0);
+      },
+      true
+    );
+
+    // 3. Al cambiar de paciente en el desplegable: aislar borradores entre pacientes
+    if (patSelect) {
+      patSelect.addEventListener("change", () => {
+        const curType = typeInput.value || "rayosx";
+        const newPat = getCurrentPatientKey();
+
+        if (lastKnownPatient !== newPat) {
+          saveDraft(lastKnownPatient, curType, bodyArea.value);
+          let nextText = getDraft(newPat, curType);
+          if (BLANK_ONLY_TEMPLATES.has(curType) && looksLikeClinicalHistoryDump(nextText)) {
+            nextText = "";
+          }
+          bodyArea.value = nextText;
+          if (histSelect) histSelect.value = "";
+          lastKnownPatient = newPat;
+          API.renderDocumentPreview();
+        }
+      });
+    }
+
+    // 4. Al entrar a "Plantillas e Indicaciones" desde el menú lateral o botón superior
+    document.querySelectorAll('[data-view="documents"], #btn-topbar-new-doc').forEach((navBtn) => {
+      navBtn.addEventListener("click", () => {
+        setTimeout(() => {
+          const curType = typeInput.value || "rayosx";
+          const curPat = getCurrentPatientKey();
+          if (BLANK_ONLY_TEMPLATES.has(curType) && looksLikeClinicalHistoryDump(bodyArea.value)) {
+            let clean = getDraft(curPat, curType) || "";
+            if (looksLikeClinicalHistoryDump(clean)) clean = "";
+            bodyArea.value = clean;
+            API.renderDocumentPreview();
+          }
+          lastKnownType = curType;
+          lastKnownPatient = curPat;
+        }, 0);
+      });
+    });
+
+    // 5. Al pulsar cualquier botón rápido de indicación dentro del expediente del paciente
+    document.addEventListener("click", (e) => {
+      const quickBtn = e.target.closest("[data-quick-order]");
+      if (!quickBtn) return;
+      setTimeout(() => {
+        const curType = typeInput.value || quickBtn.dataset.quickOrder;
+        const curPat = getCurrentPatientKey();
+        if (BLANK_ONLY_TEMPLATES.has(curType)) {
+          bodyArea.value = "";
+          saveDraft(curPat, curType, "");
+          API.renderDocumentPreview();
+        } else {
+          saveDraft(curPat, curType, bodyArea.value);
+        }
+        lastKnownType = curType;
+        lastKnownPatient = curPat;
+      }, 0);
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initDocumentIsolationEngine);
+  } else {
+    initDocumentIsolationEngine();
+  }
 })();
