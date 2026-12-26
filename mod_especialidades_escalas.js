@@ -1,24 +1,23 @@
 // ============================================================================
-// MÓDULO 6 — mod_especialidades_escalas.js (V1)
-// Escalas Clínicas Adaptables por Especialidad + Corrección de Impresión:
+// MÓDULO 6 — mod_especialidades_escalas.js (V2)
+// Escalas Clínicas Integradas desde el Inicio de la Historia + Fix Impresión:
 // - Fix automático @media print: Marca de agua centrada visible en Chrome/Edge
-//   y ajuste limpio a 1 página Carta (evita que el pie azul salte a página 2)
-// - Escalas Clínicas adaptadas a la especialidad del médico (sin saturar la UI):
-//   • Traumatología / Columna: EVA Dolor (Axial/Radicular), Oswestry (ODI),
-//     NDI Cervical y Tabla Neurológica Rápida (Miotomas C5-T1 / L2-S1 + Signos)
-//   • Medicina Interna / Cardiología / General: PAM + Escala NYHA + Wells TVP
-//   • Ginecología y Obstetricia: Calculadora Obstétrica (FUM -> FPP y Semanas) + GPCA
-//   • Pediatría: Antropometría rápida y esquema de registro pediátrico
-// - Historial longitudinal por paciente (comparativa entre consultas) + inserción
-//   en 1 clic en el campo "Examen físico" de la Historia / Evolución
-// - Sincronización automática con Google Drive dentro de patient.scales
+//   y ajuste limpio a 1 página Carta (evita salto del pie azul a página 2)
+// - Barra directa con TODAS las escalas de tu especialidad DENTRO del editor
+//   al redactar una Historia Inicial o Hoja de Evolución (desde el inicio)
+// - Vinculación automática por fecha: las escalas aplicadas el día de una
+//   consulta aparecen automáticamente en la tarjeta de la Historia/Evolución
+//   y en la hoja oficial impresa (Historia Médica, Evolución e Informe Médico)
+// - Especialidades incluidas: Traumatología/Columna (EVA, Oswestry ODI, NDI
+//   Cervical, Miotomas C5-T1/L2-S1), Cardio/Interna (PAM, NYHA, Wells TVP),
+//   Ginecología/Obstetricia (FUM/FPP/GPCA) y Pediatría
 // ============================================================================
 (function () {
   if (!window.MedDeskApp || !window.MedDeskApp.API) return;
 
   const { API, Storage, Templates } = window.MedDeskApp;
 
-  // ==================== 1. FIX DE IMPRESIÓN (MARCA DE AGUA + 1 PÁGINA) ====================
+  // ==================== 1. FIX DE IMPRESIÓN + ESTILOS DEL MÓDULO ====================
   function injectStylesAndPrintFix() {
     if (document.getElementById("mod-scales-styles")) return;
     const style = document.createElement("style");
@@ -44,7 +43,6 @@
         .signature-space { height: 48px !important; }
         .sheet-footer-navy { padding: 10px 24px !important; }
 
-        /* Posición fija por página: corrige el bug de Blink/Chrome que ocultaba la marca de agua */
         .sheet-watermark {
           position: fixed !important;
           top: 5.55in !important;
@@ -74,7 +72,99 @@
         }
       }
 
-      /* ---------- ESTILOS DE ESCALAS CLÍNICAS ---------- */
+      /* ---------- BARRA DE ESCALAS INTEGRADA EN EL EDITOR DE HISTORIA ---------- */
+      .editor-scales-box {
+        border: 1px solid #cbd5e1;
+        border-left: 3.5px solid var(--doc-accent);
+        background: #f8fafc;
+        border-radius: var(--radius-sm);
+        padding: 0.75rem 0.9rem;
+        margin-bottom: 0.95rem;
+      }
+      .editor-scales-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        margin-bottom: 0.5rem;
+      }
+      .editor-scales-title {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--doc-primary);
+      }
+      .editor-scales-btns {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+      }
+      .editor-scale-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.32rem;
+        padding: 0.32rem 0.68rem;
+        border-radius: 99px;
+        border: 1px solid var(--border-color);
+        background: #ffffff;
+        color: var(--doc-primary);
+        font-size: 0.77rem;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+        transition: all 0.13s;
+      }
+      .editor-scale-btn:hover {
+        background: var(--doc-primary);
+        color: #ffffff;
+        border-color: var(--doc-primary);
+      }
+      .editor-scales-today-list {
+        margin-top: 0.55rem;
+        padding-top: 0.5rem;
+        border-top: 1px dashed #cbd5e1;
+        display: flex;
+        flex-direction: column;
+        gap: 0.32rem;
+        font-size: 0.79rem;
+      }
+      .editor-scale-applied-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        background: #ffffff;
+        border: 1px solid var(--border-color);
+        border-radius: 5px;
+        padding: 0.35rem 0.6rem;
+      }
+
+      /* ---------- BLOQUE DE ESCALAS DENTRO DE CADA TARJETA DE HISTORIA ---------- */
+      .record-scales-block {
+        background: #f0f9ff;
+        border: 1px solid #bae6fd;
+        border-left: 3.5px solid var(--doc-primary);
+        border-radius: var(--radius-sm);
+        padding: 0.65rem 0.85rem;
+        margin: 0.65rem 0;
+        font-size: 0.84rem;
+      }
+      .record-scales-block-title {
+        font-weight: 700;
+        color: var(--doc-primary);
+        margin-bottom: 0.35rem;
+        font-size: 0.81rem;
+      }
+      .record-scale-line {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        flex-wrap: wrap;
+        margin-top: 0.28rem;
+      }
+
+      /* ---------- ESTILOS DE PESTAÑA ESCALAS Y MODALES ---------- */
       .scales-launcher-grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
@@ -97,22 +187,9 @@
         background: var(--bg-subtle);
         transform: translateY(-1px);
       }
-      .scale-launch-card.featured {
-        border-left-color: var(--doc-accent);
-      }
-      .scale-launch-title {
-        font-weight: 700;
-        font-size: 0.86rem;
-        color: var(--doc-primary);
-        display: block;
-        margin-bottom: 3px;
-      }
-      .scale-launch-desc {
-        font-size: 0.75rem;
-        color: var(--text-muted);
-        display: block;
-        line-height: 1.35;
-      }
+      .scale-launch-card.featured { border-left-color: var(--doc-accent); }
+      .scale-launch-title { font-weight: 700; font-size: 0.86rem; color: var(--doc-primary); display: block; margin-bottom: 3px; }
+      .scale-launch-desc { font-size: 0.75rem; color: var(--text-muted); display: block; line-height: 1.35; }
       .scale-history-card {
         border: 1px solid var(--border-color);
         border-left: 4px solid var(--doc-primary);
@@ -129,9 +206,9 @@
         display: inline-flex;
         align-items: center;
         gap: 0.35rem;
-        padding: 3px 10px;
+        padding: 2px 9px;
         border-radius: 99px;
-        font-size: 0.76rem;
+        font-size: 0.74rem;
         font-weight: 700;
       }
       .scale-score-low { background: #dcfce7; color: #166534; }
@@ -176,15 +253,8 @@
         padding: 0.38rem 0.5rem;
         text-align: center;
       }
-      .myotome-table th {
-        background: var(--bg-subtle);
-        color: var(--doc-primary);
-        font-size: 0.74rem;
-      }
-      .myotome-table select {
-        padding: 0.25rem 0.35rem;
-        font-size: 0.8rem;
-      }
+      .myotome-table th { background: var(--bg-subtle); color: var(--doc-primary); font-size: 0.74rem; }
+      .myotome-table select { padding: 0.25rem 0.35rem; font-size: 0.8rem; }
       .scale-result-banner {
         border-radius: var(--radius-sm);
         padding: 0.8rem 1rem;
@@ -341,6 +411,7 @@
     {
       id: "eva",
       icon: "🎯",
+      shortTitle: "EVA Dolor",
       title: "Escala de Dolor EVA (0–10)",
       desc: "Dolor axial y radicular con registro de intensidad.",
       specs: ["traumatologia", "general", "interna", "cirugia", "otra"]
@@ -348,6 +419,7 @@
     {
       id: "odi",
       icon: "🦴",
+      shortTitle: "Oswestry (ODI)",
       title: "Índice de Oswestry (ODI)",
       desc: "Limitación funcional lumbar (0–100%).",
       specs: ["traumatologia"]
@@ -355,6 +427,7 @@
     {
       id: "ndi",
       icon: "🧭",
+      shortTitle: "NDI Cervical",
       title: "Índice Cervical (NDI)",
       desc: "Limitación funcional cervical (0–100%).",
       specs: ["traumatologia"]
@@ -362,6 +435,7 @@
     {
       id: "neuro_spine",
       icon: "⚡",
+      shortTitle: "Miotomas / Neuro",
       title: "Examen Neurológico / Miotomas",
       desc: "Fuerza C5–T1 y L2–S1 (0–5/5), ROT y maniobras.",
       specs: ["traumatologia"]
@@ -369,6 +443,7 @@
     {
       id: "cardio_interna",
       icon: "❤️",
+      shortTitle: "PAM / NYHA / Wells",
       title: "PAM, NYHA y Score Wells TVP",
       desc: "Presión arterial media, clase funcional y riesgo TVP.",
       specs: ["cardiologia", "interna", "general", "cirugia", "otra"]
@@ -376,6 +451,7 @@
     {
       id: "obstetricia",
       icon: "🤰",
+      shortTitle: "Obstetricia FUM/FPP",
       title: "Calculadora Obstétrica (FUM/FPP)",
       desc: "Edad gestacional exacta, FPP (Naegele) y GPCA.",
       specs: ["ginecologia", "general"]
@@ -383,11 +459,16 @@
     {
       id: "pediatria",
       icon: "👶",
+      shortTitle: "Control Pediátrico",
       title: "Ficha Pediátrica Rápida",
       desc: "Antropometría infantil (peso, talla, PC) y vacunas.",
       specs: ["pediatria", "general"]
     }
   ];
+
+  let showAllSpecialtiesScales = false;
+  let showAllEditorScales = false;
+  let openedFromEditor = false;
 
   function ensurePatientScales(pat) {
     if (!pat) return [];
@@ -395,15 +476,49 @@
     return pat.scales;
   }
 
-  function insertIntoExamTextarea(summaryText) {
-    const area = document.getElementById("rec-exam");
-    if (!area) {
-      API.showToast("Abre el editor de Historia / Evolución para insertar en Examen Físico.");
-      return;
+  function findPatientForRecord(record) {
+    const ws = API.getWorkspace();
+    if (!ws || !record) return API.getActivePatient();
+    if (record.id) {
+      const found = (ws.patients || []).find(
+        (p) => Array.isArray(p.records) && p.records.some((r) => r.id === record.id)
+      );
+      if (found) return found;
     }
-    area.value = area.value.trim() ? `${area.value.trim()}\n${summaryText}` : summaryText;
-    area.dispatchEvent(new Event("input", { bubbles: true }));
-    API.showToast("Resultado insertado en Examen Físico.");
+    return API.getActivePatient();
+  }
+
+  // Devuelve las escalas registradas en la misma fecha de una consulta que no estén repetidas ya en el texto de rec.exam
+  function getLinkedScalesForRecord(pat, rec) {
+    if (!pat || !rec || !rec.date) return [];
+    const examTxt = String(rec.exam || "");
+    return ensurePatientScales(pat).filter((s) => {
+      if (s.date !== rec.date) return false;
+      if (s.summaryText && examTxt.includes(s.summaryText)) return false;
+      return true;
+    });
+  }
+
+  function insertIntoExamTextarea(summaryText, switchToEditorIfNeeded) {
+    const area = document.getElementById("rec-exam");
+    if (!area) return;
+
+    if (!area.value.includes(summaryText)) {
+      area.value = area.value.trim() ? `${area.value.trim()}\n${summaryText}` : summaryText;
+      area.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+
+    if (switchToEditorIfNeeded) {
+      const edTab = document.getElementById("chart-tab-editor");
+      if (edTab && !edTab.classList.contains("active")) {
+        const edBtn = document.querySelector('[data-chart-tab="editor"]');
+        if (edBtn) {
+          document.querySelectorAll("[data-chart-tab]").forEach((b) => b.classList.toggle("active", b === edBtn));
+          document.querySelectorAll(".chart-tab-content").forEach((c) => c.classList.toggle("active", c.id === "chart-tab-editor"));
+        }
+      }
+    }
+    area.focus();
   }
 
   function saveScaleRecord(pat, recordObj, alsoInsertToExam) {
@@ -411,27 +526,219 @@
       API.showToast("Abre el expediente de un paciente para guardar la escala.");
       return;
     }
+
+    // Si el editor está activo, usamos la fecha del formulario de consulta; si no, la fecha de hoy
+    const edActive = document.getElementById("chart-tab-editor") && document.getElementById("chart-tab-editor").classList.contains("active");
+    const formDate = edActive && document.getElementById("rec-date") ? document.getElementById("rec-date").value : "";
+    const targetDate = formDate || Storage.getTodayISO();
+
     const list = ensurePatientScales(pat);
     list.unshift(
       Object.assign(
         {
           id: "scl_" + Date.now(),
-          date: Storage.getTodayISO(),
+          date: targetDate,
           createdAt: new Date().toISOString()
         },
         recordObj
       )
     );
+
     API.saveAndRefresh(pat);
     renderPatientScalesTab(pat);
+    renderEditorScalesBar(pat);
+    refreshTimelineScaleBlocks(pat);
+
     if (alsoInsertToExam && recordObj.summaryText) {
-      insertIntoExamTextarea(recordObj.summaryText);
+      insertIntoExamTextarea(recordObj.summaryText, openedFromEditor);
     }
+
     API.closeModal("modal-clinical-scale");
-    API.showToast(`"${recordObj.scaleName}" guardada en el expediente de ${pat.name}.`);
+
+    const hasRecordThatDay = (pat.records || []).some((r) => r.date === targetDate);
+    if (alsoInsertToExam) {
+      API.showToast(`"${recordObj.scaleName}" guardada e integrada al Examen Físico de esta historia.`);
+    } else if (hasRecordThatDay) {
+      API.showToast(`"${recordObj.scaleName}" guardada y vinculada automáticamente a la Historia del ${Templates.formatDateDisplay(targetDate)}.`);
+    } else {
+      API.showToast(`"${recordObj.scaleName}" guardada. Se integrará automáticamente al guardar la historia de hoy.`);
+    }
   }
 
-  // ==================== 3. MODAL INTERACTIVO DE ESCALAS ====================
+  // ==================== 3. INTEGRACIÓN AUTOMÁTICA EN IMPRESIÓN Y LÍNEA DE TIEMPO ====================
+  function patchTemplatesForAutomaticScales() {
+    if (Templates._scalesPatched) return;
+    Templates._scalesPatched = true;
+
+    // 1. Incluir "Escalas y Evaluaciones:" automáticamente al generar Historia Médica, Evolución o Informe Médico
+    const origBuildReport = Templates.buildReportTextFromRecord;
+    Templates.buildReportTextFromRecord = function (record, profile) {
+      let text = origBuildReport(record, profile);
+      const pat = findPatientForRecord(record);
+      const linked = getLinkedScalesForRecord(pat, record);
+      if (linked.length) {
+        const block =
+          `\nEscalas y Evaluaciones:\n` +
+          linked.map((s) => `- ${s.summaryText}`).join("\n") +
+          `\n`;
+        const marker = "\nImpresión Diagnóstica:";
+        const idx = text.indexOf(marker);
+        if (idx !== -1) {
+          text = text.slice(0, idx) + block + text.slice(idx);
+        } else {
+          text = text + "\n" + block;
+        }
+      }
+      return text;
+    };
+
+    // 2. Resaltar en negrita "Escalas y Evaluaciones:" en la vista previa e impresión
+    const origRenderSheet = Templates.renderSheetHTML;
+    Templates.renderSheetHTML = function (docData, profile) {
+      let html = origRenderSheet(docData, profile);
+      html = html.replace(/(^|\n|>)(Escalas y Evaluaciones:)/g, "$1<strong>$2</strong>");
+      return html;
+    };
+  }
+
+  // Renderiza las escalas vinculadas dentro de cada tarjeta de la línea de tiempo (Historia / Evolución)
+  function injectScalesIntoTimeline(container, pat, records) {
+    if (!container || !pat || !Array.isArray(records)) return;
+    records.forEach((rec) => {
+      const evoBtn = container.querySelector(`[data-evo-from="${rec.id}"]`);
+      const card = evoBtn ? evoBtn.closest(".record-card") : null;
+      if (!card) return;
+
+      const oldBlock = card.querySelector(".record-scales-block");
+      if (oldBlock) oldBlock.remove();
+
+      const linked = getLinkedScalesForRecord(pat, rec);
+      if (!linked.length) return;
+
+      const block = document.createElement("div");
+      block.className = "record-scales-block";
+      block.innerHTML = `
+        <div class="record-scales-block-title">📊 Escalas y Evaluaciones de esta consulta:</div>
+        ${linked
+          .map(
+            (s) => `
+          <div class="record-scale-line">
+            <span class="scale-score-pill ${s.badgeClass || "scale-score-info"}">${API.escapeHtml(s.scaleName)}: ${API.escapeHtml(s.scoreLabel)}</span>
+            <span>${API.escapeHtml(s.summaryText)}</span>
+          </div>`
+          )
+          .join("")}
+      `;
+
+      // Insertar justo después de Examen físico (antes de Impresión Diagnóstica)
+      const sections = Array.from(card.querySelectorAll(".record-section-block"));
+      const dxSection = sections.find((el) => /Impresión Diagnóstica:/i.test(el.textContent || ""));
+      if (dxSection) {
+        card.insertBefore(block, dxSection);
+      } else {
+        card.appendChild(block);
+      }
+    });
+  }
+
+  function refreshTimelineScaleBlocks(pat) {
+    const container = document.getElementById("patient-timeline-list");
+    if (!container || !pat) return;
+    const records = [...(pat.records || [])].sort((a, b) => {
+      const cmp = (b.date || "").localeCompare(a.date || "");
+      if (cmp !== 0) return cmp;
+      return (b.createdAt || "").localeCompare(a.createdAt || "");
+    });
+    injectScalesIntoTimeline(container, pat, records);
+  }
+
+  // ==================== 4. BARRA DE ESCALAS DIRECTA DENTRO DEL EDITOR DE HISTORIA ====================
+  function renderEditorScalesBar(pat) {
+    const examArea = document.getElementById("rec-exam");
+    const ws = API.getWorkspace();
+    if (!examArea || !ws) return;
+
+    const formGroup = examArea.closest(".form-group");
+    if (!formGroup) return;
+
+    let box = document.getElementById("mod-editor-scales-box");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "mod-editor-scales-box";
+      box.className = "editor-scales-box";
+      formGroup.parentNode.insertBefore(box, formGroup);
+    }
+
+    const specKey = (ws.profile && ws.profile.specialtyKey) || "general";
+    const visible = showAllEditorScales
+      ? SCALES_CATALOG
+      : SCALES_CATALOG.filter((s) => s.specs.includes(specKey));
+
+    const formDate = (document.getElementById("rec-date") && document.getElementById("rec-date").value) || Storage.getTodayISO();
+    const todayScales = pat ? ensurePatientScales(pat).filter((s) => s.date === formDate) : [];
+
+    box.innerHTML = `
+      <div class="editor-scales-header">
+        <span class="editor-scales-title">📊 Escalas Clínicas para esta Historia / Evolución (se insertan directo en el examen físico)</span>
+        <button type="button" id="btn-editor-toggle-other-scales" class="btn btn-xs btn-outline">
+          ${showAllEditorScales ? "🎯 Solo mi especialidad" : "🌐 Otras áreas"}
+        </button>
+      </div>
+      <div class="editor-scales-btns">
+        ${visible
+          .map(
+            (s) =>
+              `<button type="button" class="editor-scale-btn" data-ed-scale="${s.id}">${s.icon} ${API.escapeHtml(s.shortTitle)}</button>`
+          )
+          .join("")}
+      </div>
+      ${
+        todayScales.length
+          ? `
+        <div class="editor-scales-today-list">
+          <div style="font-size:0.74rem; color:var(--text-muted); font-weight:600;">Evaluaciones ya registradas para esta fecha (${Templates.formatDateDisplay(formDate)}) — se incluirán automáticamente en la Historia:</div>
+          ${todayScales
+            .map(
+              (s) => `
+            <div class="editor-scale-applied-row">
+              <div>
+                <span class="scale-score-pill ${s.badgeClass || "scale-score-info"}">${API.escapeHtml(s.scaleName)}: ${API.escapeHtml(s.scoreLabel)}</span>
+                <span style="margin-left:6px; color:var(--text-main);">${API.escapeHtml(s.summaryText)}</span>
+              </div>
+              <button type="button" class="btn btn-xs btn-outline" data-ed-paste-scale="${s.id}">➕ Pegar en Examen Físico</button>
+            </div>`
+            )
+            .join("")}
+        </div>`
+          : ""
+      }
+    `;
+
+    document.getElementById("btn-editor-toggle-other-scales").addEventListener("click", () => {
+      showAllEditorScales = !showAllEditorScales;
+      renderEditorScalesBar(API.getActivePatient());
+    });
+
+    box.querySelectorAll("[data-ed-scale]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        openedFromEditor = true;
+        openScaleModal(btn.dataset.edScale, API.getActivePatient());
+      });
+    });
+
+    box.querySelectorAll("[data-ed-paste-scale]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const curPat = API.getActivePatient();
+        const found = curPat && ensurePatientScales(curPat).find((x) => x.id === btn.dataset.edPasteScale);
+        if (found) {
+          insertIntoExamTextarea(found.summaryText, false);
+          API.showToast("Escala pegada en Examen Físico.");
+        }
+      });
+    });
+  }
+
+  // ==================== 5. MODAL INTERACTIVO DE ESCALAS ====================
   function ensureScaleModal() {
     if (document.getElementById("modal-clinical-scale")) return;
     const modal = document.createElement("div");
@@ -481,13 +788,35 @@
     const titleEl = document.getElementById("scale-modal-title");
     const bodyEl = document.getElementById("scale-modal-body");
 
-    const buildFooter = (saveBtnText) => `
+    const buildFooter = () => `
       <div class="modal-footer" style="border-top:1px solid var(--border-color); padding-top:0.85rem;">
         <button type="button" class="btn btn-outline" id="btn-scale-cancel">Cancelar</button>
-        <button type="button" class="btn btn-primary" id="btn-scale-save-only">💾 ${saveBtnText || "Guardar en Expediente"}</button>
-        <button type="button" class="btn btn-accent" id="btn-scale-save-insert">➕ Guardar e Insertar en Examen Físico</button>
+        ${
+          openedFromEditor
+            ? `<button type="button" class="btn btn-primary" id="btn-scale-save-insert">✅ Guardar y Agregar a esta Historia</button>`
+            : `<button type="button" class="btn btn-primary" id="btn-scale-save-only">💾 Guardar y Vincular a Consulta de Hoy</button>
+               <button type="button" class="btn btn-accent" id="btn-scale-save-insert">➕ Guardar e Insertar en Editor</button>`
+        }
       </div>
     `;
+
+    const bindFooterButtons = (getPayloadFn) => {
+      document.getElementById("btn-scale-cancel").onclick = () => API.closeModal("modal-clinical-scale");
+      const saveOnly = document.getElementById("btn-scale-save-only");
+      if (saveOnly) {
+        saveOnly.onclick = () => {
+          const p = getPayloadFn();
+          if (p) saveScaleRecord(pat, p, false);
+        };
+      }
+      const saveIns = document.getElementById("btn-scale-save-insert");
+      if (saveIns) {
+        saveIns.onclick = () => {
+          const p = getPayloadFn();
+          if (p) saveScaleRecord(pat, p, true);
+        };
+      }
+    };
 
     // ---------- A. EVA DOLOR ----------
     if (scaleId === "eva") {
@@ -535,15 +864,12 @@
       document.getElementById("eva-rad-range").addEventListener("input", updateEvaUI);
       updateEvaUI();
 
-      const buildPayload = () => {
+      bindFooterButtons(() => {
         const ax = Number(document.getElementById("eva-axial-range").value);
         const rad = Number(document.getElementById("eva-rad-range").value);
         const loc = document.getElementById("eva-loc").value.trim();
         const maxV = Math.max(ax, rad);
         const sev = evaSeverity(maxV);
-        const summaryText =
-          `Escala de Dolor (EVA): Axial ${ax}/10, Radicular ${rad}/10 (${sev.label})` +
-          (loc ? ` — ${loc}.` : ".");
         return {
           scaleId: "eva",
           scaleName: "EVA Dolor (0–10)",
@@ -551,13 +877,9 @@
           scoreLabel: `Axial ${ax}/10 • Radicular ${rad}/10`,
           categoryLabel: sev.label,
           badgeClass: sev.cls,
-          summaryText
+          summaryText: `Escala de Dolor (EVA): Axial ${ax}/10, Radicular ${rad}/10 (${sev.label})${loc ? ` — ${loc}.` : "."}`
         };
-      };
-
-      document.getElementById("btn-scale-cancel").onclick = () => API.closeModal("modal-clinical-scale");
-      document.getElementById("btn-scale-save-only").onclick = () => saveScaleRecord(pat, buildPayload(), false);
-      document.getElementById("btn-scale-save-insert").onclick = () => saveScaleRecord(pat, buildPayload(), true);
+      });
     }
 
     // ---------- B. OSWESTRY (ODI) ----------
@@ -565,7 +887,7 @@
       titleEl.textContent = "🦴 Índice de Discapacidad de Oswestry (ODI — Lumbar)";
       bodyEl.innerHTML = `
         <p class="card-subtitle" style="margin-bottom:0.7rem;">Selecciona la opción que mejor describe al paciente en cada dominio (0 a 5). Si omite la sección 8, el cálculo se ajusta automáticamente sobre 45 puntos.</p>
-        <div id="odi-items-wrap">
+        <div>
           ${ODI_SECTIONS.map(
             (sec, idx) => `
             <div class="odi-item-row">
@@ -585,10 +907,7 @@
         let sum = 0;
         let answered = 0;
         bodyEl.querySelectorAll("[data-odi-idx]").forEach((sel) => {
-          if (sel.value !== "skip") {
-            sum += Number(sel.value) || 0;
-            answered += 1;
-          }
+          if (sel.value !== "skip") { sum += Number(sel.value) || 0; answered += 1; }
         });
         const pct = answered > 0 ? Math.round((sum / (answered * 5)) * 100) : 0;
         const cat = odiCategory(pct);
@@ -604,7 +923,7 @@
       bodyEl.querySelectorAll("[data-odi-idx]").forEach((s) => s.addEventListener("change", computeOdi));
       computeOdi();
 
-      const buildPayload = () => {
+      bindFooterButtons(() => {
         const r = computeOdi();
         return {
           scaleId: "odi",
@@ -615,11 +934,7 @@
           badgeClass: r.cat.cls,
           summaryText: `Índice de Discapacidad de Oswestry (ODI): ${r.pct}% (${r.sum}/${r.maxPts} pts) — ${r.cat.label}.`
         };
-      };
-
-      document.getElementById("btn-scale-cancel").onclick = () => API.closeModal("modal-clinical-scale");
-      document.getElementById("btn-scale-save-only").onclick = () => saveScaleRecord(pat, buildPayload(), false);
-      document.getElementById("btn-scale-save-insert").onclick = () => saveScaleRecord(pat, buildPayload(), true);
+      });
     }
 
     // ---------- C. NDI CERVICAL ----------
@@ -659,7 +974,7 @@
       bodyEl.querySelectorAll("[data-ndi-idx]").forEach((s) => s.addEventListener("change", computeNdi));
       computeNdi();
 
-      const buildPayload = () => {
+      bindFooterButtons(() => {
         const r = computeNdi();
         return {
           scaleId: "ndi",
@@ -670,14 +985,10 @@
           badgeClass: r.cat.cls,
           summaryText: `Índice de Discapacidad Cervical (NDI): ${r.pct}% (${r.sum}/50 pts) — ${r.cat.label}.`
         };
-      };
-
-      document.getElementById("btn-scale-cancel").onclick = () => API.closeModal("modal-clinical-scale");
-      document.getElementById("btn-scale-save-only").onclick = () => saveScaleRecord(pat, buildPayload(), false);
-      document.getElementById("btn-scale-save-insert").onclick = () => saveScaleRecord(pat, buildPayload(), true);
+      });
     }
 
-    // ---------- D. EXAMEN NEUROLÓGICO / MIOTOMAS (COLUMNA) ----------
+    // ---------- D. EXAMEN NEUROLÓGICO / MIOTOMAS ----------
     else if (scaleId === "neuro_spine") {
       titleEl.textContent = "⚡ Examen Neurológico Espinal (Miotomas MRC 0–5/5 + Maniobras)";
       const grades = ["5/5", "4/5", "3/5", "2/5", "1/5", "0/5"];
@@ -736,33 +1047,23 @@
         </div>
 
         <div class="form-row cols-3">
-          <div class="form-group">
-            <label>Sensibilidad</label>
-            <input type="text" id="neuro-sens" value="Conservada bilateral" />
-          </div>
-          <div class="form-group">
-            <label>ROT (Reflejos)</label>
-            <input type="text" id="neuro-rot" value="Normorreflécticos (++/++++)" />
-          </div>
-          <div class="form-group">
-            <label>Maniobras / Signos</label>
-            <input type="text" id="neuro-signs" value="Lasègue negativo bilateral" />
-          </div>
+          <div class="form-group"><label>Sensibilidad</label><input type="text" id="neuro-sens" value="Conservada bilateral" /></div>
+          <div class="form-group"><label>ROT (Reflejos)</label><input type="text" id="neuro-rot" value="Normorreflécticos (++/++++)" /></div>
+          <div class="form-group"><label>Maniobras / Signos</label><input type="text" id="neuro-signs" value="Lasègue negativo bilateral" /></div>
         </div>
         ${buildFooter()}
       `;
 
       const regSel = document.getElementById("neuro-region-sel");
-      const updateRegion = () => {
+      regSel.addEventListener("change", () => {
         const v = regSel.value;
         document.getElementById("neuro-tbl-cerv").classList.toggle("hidden", v === "lumbar");
         document.getElementById("neuro-tbl-lumb").classList.toggle("hidden", v === "cervical");
         if (v === "cervical") document.getElementById("neuro-signs").value = "Spurling negativo, Hoffmann negativo";
         else if (v === "lumbar") document.getElementById("neuro-signs").value = "Lasègue negativo bilateral";
-      };
-      regSel.addEventListener("change", updateRegion);
+      });
 
-      const buildPayload = () => {
+      bindFooterButtons(() => {
         const v = regSel.value;
         const collect = (rows, prefix) => {
           const deficits = [];
@@ -770,10 +1071,7 @@
           rows.forEach((r) => {
             const d = bodyEl.querySelector(`[data-myo="${prefix}_${r.lvl}_D"]`).value;
             const i = bodyEl.querySelector(`[data-myo="${prefix}_${r.lvl}_I"]`).value;
-            if (d !== "5/5" || i !== "5/5") {
-              all5 = false;
-              deficits.push(`${r.lvl} (D:${d}, I:${i})`);
-            }
+            if (d !== "5/5" || i !== "5/5") { all5 = false; deficits.push(`${r.lvl} (D:${d}, I:${i})`); }
           });
           return { all5, deficits };
         };
@@ -794,8 +1092,6 @@
         const sens = document.getElementById("neuro-sens").value.trim();
         const rot = document.getElementById("neuro-rot").value.trim();
         const signs = document.getElementById("neuro-signs").value.trim();
-        const summaryText = `Examen Neurológico Espinal: ${parts.join("; ")}. Sensibilidad: ${sens}. ROT: ${rot}. Maniobras: ${signs}.`;
-
         return {
           scaleId: "neuro_spine",
           scaleName: "Examen Neurológico (Miotomas)",
@@ -803,16 +1099,12 @@
           scoreLabel: hasDeficit ? "Déficit motor focal" : "Fuerza 5/5 conservada",
           categoryLabel: signs,
           badgeClass: hasDeficit ? "scale-score-high" : "scale-score-low",
-          summaryText
+          summaryText: `Examen Neurológico Espinal: ${parts.join("; ")}. Sensibilidad: ${sens}. ROT: ${rot}. Maniobras: ${signs}.`
         };
-      };
-
-      document.getElementById("btn-scale-cancel").onclick = () => API.closeModal("modal-clinical-scale");
-      document.getElementById("btn-scale-save-only").onclick = () => saveScaleRecord(pat, buildPayload(), false);
-      document.getElementById("btn-scale-save-insert").onclick = () => saveScaleRecord(pat, buildPayload(), true);
+      });
     }
 
-    // ---------- E. CARDIO / MEDICINA INTERNA (PAM + NYHA + WELLS) ----------
+    // ---------- E. CARDIO / MEDICINA INTERNA ----------
     else if (scaleId === "cardio_interna") {
       titleEl.textContent = "❤️ PAM, Clase Funcional NYHA y Score de Wells (TVP)";
       const wellsItems = [
@@ -830,14 +1122,8 @@
 
       bodyEl.innerHTML = `
         <div class="form-row cols-3">
-          <div class="form-group">
-            <label>TAS — Sistólica (mmHg)</label>
-            <input type="number" id="ci-tas" value="120" />
-          </div>
-          <div class="form-group">
-            <label>TAD — Diastólica (mmHg)</label>
-            <input type="number" id="ci-tad" value="80" />
-          </div>
+          <div class="form-group"><label>TAS — Sistólica (mmHg)</label><input type="number" id="ci-tas" value="120" /></div>
+          <div class="form-group"><label>TAD — Diastólica (mmHg)</label><input type="number" id="ci-tad" value="80" /></div>
           <div class="form-group">
             <label>Clase Funcional NYHA</label>
             <select id="ci-nyha">
@@ -884,11 +1170,13 @@
         return { tas, tad, pam, nyha, wells, wCat, wCls };
       };
 
-      bodyEl.querySelectorAll("input, select").forEach((el) => el.addEventListener("input", computeCi));
-      bodyEl.querySelectorAll("input, select").forEach((el) => el.addEventListener("change", computeCi));
+      bodyEl.querySelectorAll("input, select").forEach((el) => {
+        el.addEventListener("input", computeCi);
+        el.addEventListener("change", computeCi);
+      });
       computeCi();
 
-      const buildPayload = () => {
+      bindFooterButtons(() => {
         const r = computeCi();
         return {
           scaleId: "cardio_interna",
@@ -899,26 +1187,16 @@
           badgeClass: r.wCls,
           summaryText: `Evaluación Cardiovascular: TA ${r.tas}/${r.tad} mmHg (PAM ${r.pam} mmHg), ${r.nyha}. Score Wells TVP: ${r.wells} pts (${r.wCat}).`
         };
-      };
-
-      document.getElementById("btn-scale-cancel").onclick = () => API.closeModal("modal-clinical-scale");
-      document.getElementById("btn-scale-save-only").onclick = () => saveScaleRecord(pat, buildPayload(), false);
-      document.getElementById("btn-scale-save-insert").onclick = () => saveScaleRecord(pat, buildPayload(), true);
+      });
     }
 
-    // ---------- F. CALCULADORA OBSTÉTRICA (GINECO / OBSTETRICIA) ----------
+    // ---------- F. OBSTETRICIA ----------
     else if (scaleId === "obstetricia") {
       titleEl.textContent = "🤰 Calculadora Obstétrica (FUM → FPP y Edad Gestacional)";
       bodyEl.innerHTML = `
         <div class="form-row cols-2">
-          <div class="form-group">
-            <label>Fecha de Última Menstruación (FUM)</label>
-            <input type="date" id="obs-fum" />
-          </div>
-          <div class="form-group">
-            <label>Fórmula Obstétrica (G - P - C - A)</label>
-            <input type="text" id="obs-gpca" placeholder="Ej. G2 P1 C0 A0" />
-          </div>
+          <div class="form-group"><label>Fecha de Última Menstruación (FUM)</label><input type="date" id="obs-fum" /></div>
+          <div class="form-group"><label>Fórmula Obstétrica (G - P - C - A)</label><input type="text" id="obs-gpca" placeholder="Ej. G2 P1 C0 A0" /></div>
         </div>
         <div id="obs-result-banner" class="scale-result-banner">Selecciona la FUM para calcular semanas de gestación y FPP (Regla de Naegele).</div>
         ${buildFooter()}
@@ -949,12 +1227,9 @@
       document.getElementById("obs-fum").addEventListener("change", computeObs);
       document.getElementById("obs-gpca").addEventListener("input", computeObs);
 
-      const buildPayload = () => {
+      bindFooterButtons(() => {
         const r = computeObs();
-        if (!r) {
-          API.showToast("Ingresa la Fecha de Última Menstruación (FUM).");
-          return null;
-        }
+        if (!r) { API.showToast("Ingresa la Fecha de Última Menstruación (FUM)."); return null; }
         return {
           scaleId: "obstetricia",
           scaleName: "Control Obstétrico (FUM/FPP)",
@@ -964,14 +1239,10 @@
           badgeClass: "scale-score-info",
           summaryText: `Control Obstétrico: FUM ${Templates.formatDateDisplay(r.fum)}, Edad Gestacional ${r.weeks} sem + ${r.remDays} días, FPP ${r.fppDisp}${r.gpca ? `, Fórmula ${r.gpca}` : ""}.`
         };
-      };
-
-      document.getElementById("btn-scale-cancel").onclick = () => API.closeModal("modal-clinical-scale");
-      document.getElementById("btn-scale-save-only").onclick = () => { const p = buildPayload(); if (p) saveScaleRecord(pat, p, false); };
-      document.getElementById("btn-scale-save-insert").onclick = () => { const p = buildPayload(); if (p) saveScaleRecord(pat, p, true); };
+      });
     }
 
-    // ---------- G. FICHA PEDIÁTRICA RÁPIDA ----------
+    // ---------- G. PEDIATRÍA ----------
     else if (scaleId === "pediatria") {
       titleEl.textContent = "👶 Antropometría y Control Pediátrico";
       bodyEl.innerHTML = `
@@ -987,7 +1258,7 @@
         ${buildFooter()}
       `;
 
-      const buildPayload = () => {
+      bindFooterButtons(() => {
         const w = document.getElementById("ped-w").value.trim();
         const h = document.getElementById("ped-h").value.trim();
         const pc = document.getElementById("ped-pc").value.trim();
@@ -1002,19 +1273,13 @@
           badgeClass: "scale-score-info",
           summaryText: `Control Pediátrico: Peso ${w || "—"} kg, Talla ${h || "—"} cm, PC ${pc || "—"} cm. Vacunación: ${vac}. Desarrollo: ${dev}.`
         };
-      };
-
-      document.getElementById("btn-scale-cancel").onclick = () => API.closeModal("modal-clinical-scale");
-      document.getElementById("btn-scale-save-only").onclick = () => saveScaleRecord(pat, buildPayload(), false);
-      document.getElementById("btn-scale-save-insert").onclick = () => saveScaleRecord(pat, buildPayload(), true);
+      });
     }
 
     API.openModal("modal-clinical-scale");
   }
 
-  // ==================== 4. PESTAÑA "📊 Escalas y Tests" EN EXPEDIENTE ====================
-  let showAllSpecialtiesScales = false;
-
+  // ==================== 6. PESTAÑA "📊 Escalas y Tests" EN EXPEDIENTE ====================
   function mountScalesTabInPatientChart() {
     const tabsBar = document.querySelector("#patient-chart-panel .tabs-bar");
     const attTabContent = document.getElementById("chart-tab-attachments");
@@ -1042,23 +1307,21 @@
       attTabContent.parentNode.insertBefore(sec, attTabContent.nextSibling);
     }
 
-    // Atajo directo sobre Examen Físico dentro del editor de Historia / Evolución
-    const snippetsBar = document.getElementById("exam-snippets-bar");
-    if (snippetsBar && !document.getElementById("btn-editor-open-scales")) {
-      const quickBtn = document.createElement("button");
-      quickBtn.type = "button";
-      quickBtn.id = "btn-editor-open-scales";
-      quickBtn.className = "btn btn-xs btn-accent";
-      quickBtn.style.marginLeft = "6px";
-      quickBtn.textContent = "📊 Aplicar Escala (EVA/ODI/Miotomas)";
-      quickBtn.addEventListener("click", () => {
-        const pat = API.getActivePatient();
-        const ws = API.getWorkspace();
-        const spec = (ws && ws.profile && ws.profile.specialtyKey) || "general";
-        const defaultScale = spec === "traumatologia" ? "eva" : spec === "ginecologia" ? "obstetricia" : spec === "pediatria" ? "pediatria" : "cardio_interna";
-        openScaleModal(defaultScale, pat);
-      });
-      snippetsBar.parentNode.appendChild(quickBtn);
+    // Refrescar barra del editor al cambiar fecha de consulta o abrir pestaña del editor
+    const recDate = document.getElementById("rec-date");
+    if (recDate && !recDate.dataset.scalesDateHooked) {
+      recDate.dataset.scalesDateHooked = "1";
+      recDate.addEventListener("change", () => renderEditorScalesBar(API.getActivePatient()));
+    }
+    const edTabBtn = document.getElementById("tab-btn-editor");
+    if (edTabBtn && !edTabBtn.dataset.scalesEdHooked) {
+      edTabBtn.dataset.scalesEdHooked = "1";
+      edTabBtn.addEventListener("click", () => setTimeout(() => renderEditorScalesBar(API.getActivePatient()), 20));
+    }
+    const newEvoBtn = document.getElementById("btn-new-initial-or-evo");
+    if (newEvoBtn && !newEvoBtn.dataset.scalesEdHooked) {
+      newEvoBtn.dataset.scalesEdHooked = "1";
+      newEvoBtn.addEventListener("click", () => setTimeout(() => renderEditorScalesBar(API.getActivePatient()), 20));
     }
   }
 
@@ -1074,7 +1337,6 @@
 
     const history = ensurePatientScales(pat);
 
-    // Calcular tendencia vs evaluación previa de la misma escala (para EVA, ODI, NDI)
     const getDeltaBadge = (item, idx) => {
       if (!["eva", "odi", "ndi"].includes(item.scaleId)) return "";
       const prevSame = history.slice(idx + 1).find((x) => x.scaleId === item.scaleId);
@@ -1082,9 +1344,7 @@
       const diff = item.numericValue - prevSame.numericValue;
       if (diff === 0) return `<span class="badge-pill badge-local">= Igual que previa</span>`;
       const unit = item.scaleId === "eva" ? " pts" : "%";
-      if (diff < 0) {
-        return `<span class="badge-pill badge-drive-ok">↓ Mejoría (${diff}${unit})</span>`;
-      }
+      if (diff < 0) return `<span class="badge-pill badge-drive-ok">↓ Mejoría (${diff}${unit})</span>`;
       return `<span class="badge-pill badge-drive-warn">↑ +${diff}${unit} vs previa</span>`;
     };
 
@@ -1093,7 +1353,7 @@
         <div class="card-header wrap">
           <div>
             <h4>Evaluaciones y Escalas Clínicas</h4>
-            <p class="card-subtitle">Adaptadas a tu especialidad actual. Los resultados se guardan en el expediente y se pueden insertar en el Examen Físico.</p>
+            <p class="card-subtitle">Las escalas que apliques aquí (o directo al redactar una historia) se vinculan automáticamente a la consulta de la misma fecha y salen al imprimir la Historia o Informe.</p>
           </div>
           <button type="button" id="btn-toggle-all-scales" class="btn btn-xs btn-outline">
             ${showAllSpecialtiesScales ? "🎯 Ver solo mi especialidad" : "🌐 Ver escalas de otras áreas"}
@@ -1134,13 +1394,13 @@
                     <div style="font-size:0.82rem; color:var(--text-main);">${API.escapeHtml(h.summaryText)}</div>
                   </div>
                   <div class="toolbar-inline">
-                    <button type="button" class="btn btn-xs btn-outline" data-copy-scale="${h.id}">➕ Insertar en Examen Físico</button>
+                    <button type="button" class="btn btn-xs btn-outline" data-copy-scale="${h.id}">➕ Pegar en Editor</button>
                     <button type="button" class="btn btn-xs btn-danger-outline" data-del-scale="${h.id}" title="Eliminar">✕</button>
                   </div>
                 </div>`
                   )
                   .join("")
-              : `<div class="empty-state">Aún no se han aplicado escalas o evaluaciones a este paciente. Haz clic en cualquiera de las tarjetas de arriba para comenzar.</div>`
+              : `<div class="empty-state">Aún no se han aplicado escalas o evaluaciones a este paciente.</div>`
           }
         </div>
       </div>
@@ -1152,13 +1412,19 @@
     });
 
     container.querySelectorAll("[data-launch-scale]").forEach((btn) => {
-      btn.addEventListener("click", () => openScaleModal(btn.dataset.launchScale, pat));
+      btn.addEventListener("click", () => {
+        openedFromEditor = false;
+        openScaleModal(btn.dataset.launchScale, pat);
+      });
     });
 
     container.querySelectorAll("[data-copy-scale]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const item = history.find((x) => x.id === btn.dataset.copyScale);
-        if (item) insertIntoExamTextarea(item.summaryText);
+        if (item) {
+          insertIntoExamTextarea(item.summaryText, true);
+          API.showToast("Escala pegada en Examen Físico del editor.");
+        }
       });
     });
 
@@ -1169,14 +1435,23 @@
         pat.scales = pat.scales.filter((x) => x.id !== item.id);
         API.saveAndRefresh(pat);
         renderPatientScalesTab(pat);
+        renderEditorScalesBar(pat);
+        refreshTimelineScaleBlocks(pat);
         API.showToast("Evaluación eliminada.");
       });
     });
   }
 
-  // ==================== 5. INICIALIZACIÓN ====================
+  // ==================== 7. HOOKS Y ARRANCADO ====================
+  patchTemplatesForAutomaticScales();
+
+  API.onTimelineRender(function (container, pat, records) {
+    injectScalesIntoTimeline(container, pat, records);
+  });
+
   API.onPatientChartOpen(function (pat) {
     mountScalesTabInPatientChart();
+    renderEditorScalesBar(pat);
     renderPatientScalesTab(pat);
   });
 
