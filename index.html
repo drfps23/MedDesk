@@ -1665,10 +1665,7 @@ textarea { resize: vertical; }
   .no-print,
   .modal-backdrop,
   .toast-container,
-  #view-dashboard,
-  #view-patients,
-  #view-history-search,
-  #view-settings {
+  .view-section:not(#view-documents) {
     display: none !important;
   }
 
@@ -3996,6 +3993,9 @@ textarea { resize: vertical; }
       onDocTypeChanged(true);
     } else if (viewName === "settings") {
       loadSettingsForm();
+    } else if (typeof pluginViewRenderers[viewName] === "function") {
+      const sec = $(`view-${viewName}`);
+      try { pluginViewRenderers[viewName](sec); } catch (e) { console.error("View render error:", e); }
     }
   }
 
@@ -4255,6 +4255,9 @@ textarea { resize: vertical; }
     renderPatientTimeline(pat);
     renderPatientDocsHistory(pat);
     renderPatientAttachments(pat);
+    patientChartHooks.forEach((fn) => {
+      try { fn(pat); } catch (e) { console.error("Patient chart hook error:", e); }
+    });
   }
 
   function switchChartTab(tabName) {
@@ -4816,6 +4819,9 @@ textarea { resize: vertical; }
 
   const pluginPanels = {};
   const timelineRenderHooks = [];
+  const pluginViewRenderers = {};
+  const appLaunchHooks = [];
+  const patientChartHooks = [];
 
   function renderActivePluginPanel(type, meta) {
     const panel = $("doc-plugin-panel");
@@ -4957,6 +4963,9 @@ textarea { resize: vertical; }
 
     applyBrandTheme();
     updateGlobalStats();
+    appLaunchHooks.forEach((fn) => {
+      try { fn(workspace); } catch (e) { console.error("App launch hook error:", e); }
+    });
     navigateTo("dashboard");
   }
 
@@ -5561,9 +5570,51 @@ textarea { resize: vertical; }
         pluginPanels[key] = panelRenderer;
       }
     },
+    registerView(opts) {
+      if (!opts || !opts.id) return;
+      VIEW_TITLES[opts.id] = opts.title || opts.navLabel || opts.id;
+      if (typeof opts.onRender === "function") {
+        pluginViewRenderers[opts.id] = opts.onRender;
+      }
+      const mount = () => {
+        const nav = document.querySelector(".sidebar-nav");
+        if (nav && !nav.querySelector(`[data-view="${opts.id}"]`)) {
+          const btn = document.createElement("button");
+          btn.className = "nav-item";
+          btn.dataset.view = opts.id;
+          btn.innerHTML = `<span class="nav-icon">${opts.navIcon || "🧩"}</span><span>${escapeHtml(opts.navLabel || opts.id)}</span>`;
+          btn.addEventListener("click", () => navigateTo(opts.id));
+          const refBtn = opts.insertBefore ? nav.querySelector(`[data-view="${opts.insertBefore}"]`) : null;
+          if (refBtn) nav.insertBefore(btn, refBtn);
+          else nav.appendChild(btn);
+        }
+        const container = document.querySelector(".views-container");
+        if (container && !$(`view-${opts.id}`)) {
+          const sec = document.createElement("section");
+          sec.id = `view-${opts.id}`;
+          sec.className = "view-section";
+          container.appendChild(sec);
+        }
+      };
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount);
+      else mount();
+    },
+    onAppLaunch(fn) {
+      if (typeof fn === "function") {
+        appLaunchHooks.push(fn);
+        if (workspace) { try { fn(workspace); } catch (e) {} }
+      }
+    },
+    onPatientChartOpen(fn) {
+      if (typeof fn === "function") patientChartHooks.push(fn);
+    },
     onTimelineRender(fn) {
       if (typeof fn === "function") timelineRenderHooks.push(fn);
     },
+    navigateTo,
+    openModal,
+    closeModal,
+    escapeHtml,
     getWorkspace: () => workspace,
     getActivePatient,
     getLatestRecord,
@@ -5580,8 +5631,14 @@ textarea { resize: vertical; }
   </script>
 
   <!-- ==================== MÓDULOS EXTERNOS INDEPENDIENTES ==================== -->
-  <!-- Sube estos archivos .js junto a index.html en tu repositorio de GitHub -->
+  <!-- Sube los archivos .js junto a index.html en tu repositorio de GitHub -->
   <script src="mod_documentos_clinicos.js"></script>
   <script src="mod_presupuesto_hospital.js"></script>
+  <script src="mod_facturacion_caja.js"></script>
+  <script src="mod_recetario_protocolos.js"></script>
+  <script src="mod_cie10_consentimiento.js"></script>
+  <script src="mod_especialidades_escalas.js"></script>
+  <script src="mod_agenda_whatsapp.js"></script>
+  <script src="mod_multiusuario_saas.js"></script>
 </body>
 </html>
