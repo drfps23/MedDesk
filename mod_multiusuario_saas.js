@@ -1,30 +1,57 @@
 // ============================================================================
-// MÓDULO 8 — mod_multiusuario_saas.js (V1)
-// Múltiples Consultorios/Sedes, Modo Recepción (PIN) y Panel Comercial SaaS:
-// - Nueva sección en el menú lateral: "🏢 Sedes y Equipo"
-// - Múltiples Consultorios/Sedes: selector rápido en la barra superior que
-//   actualiza automáticamente ciudad, teléfono, dirección de WhatsApp y pie
-//   de página de toda tu papelería médica en 1 clic
-// - Modo Recepción / Secretaria protegido por PIN del médico: permite gestionar
-//   Agenda, WhatsApp, Facturación/Caja y registro de pacientes bloqueando el
-//   acceso a Historias Clínicas, Evoluciones, Recetas y Configuración
-// - Base Comercial SaaS y Licencias: verificación de llaves por correo/fecha,
-//   soporte opcional de validación remota y Panel de Administrador (exclusivo
-//   para la cuenta propietaria) con generador de licencias y exportación CSV
+// MÓDULO 8 — mod_multiusuario_saas.js (V2 — Portero Central + Banreservas)
+// - Múltiples Consultorios/Sedes + selector rápido en barra superior
+// - Modo Recepción / Secretaria protegido por PIN del médico
+// - Portero Central de Suscripciones conectado a Google Sheets + Apps Script:
+//   • Registro automático de nuevos médicos (Prueba gratis o pago inmediato)
+//   • Período de gracia automático (por defecto 2 días tras vencer)
+//   • Suspensión automática al concluir la gracia (nunca borra Google Drive)
+//   • Pantalla de Pago híbrida: Transferencia directa a Banreservas (copiar
+//     cuenta + comprobante por WhatsApp) + botón opcional de Pago con Tarjeta
+//   • Panel Admin SaaS en vivo (renovar +30d / +1 año, suspender y editar
+//     datos de Banreservas, precios y días de gracia directo en Google Sheets)
 // ============================================================================
 (function () {
   if (!window.MedDeskApp || !window.MedDeskApp.API) return;
 
-  const { API, CONFIG, Storage, Templates } = window.MedDeskApp;
+  const { API, CONFIG, Drive, Storage, Templates } = window.MedDeskApp;
+
+  // --------------------------------------------------------------------------
+  // PEGA AQUÍ LA URL DE TU APLICACIÓN WEB DE GOOGLE APPS SCRIPT CUANDO LA CREES
+  // Ejemplo: "https://script.google.com/macros/s/AKfycbx.../exec"
+  // --------------------------------------------------------------------------
+  const SAAS_REGISTRY_URL = "";
 
   const RECEPTION_SESSION_KEY = "meddesk_reception_mode_v1";
   const LICENSE_SALT = "MDK-SAAS-2026-DRFP-SIG";
 
-  let activeMultiTab = "clinics"; // "clinics" | "reception" | "license" | "admin"
+  const DEFAULT_PAYMENT_CFG = {
+    banco: "Banreservas",
+    titular: "Dr. Fausto Paniagua",
+    tipo_cuenta: "Cuenta de Ahorros",
+    numero_cuenta: "Configura tu cuenta en Google Sheets (Config_Pagos)",
+    cedula_rnc: "",
+    whatsapp_soporte: "809-481-2570",
+    dias_prueba_nuevos: "7",
+    dias_gracia_defecto: "2",
+    precio_mensual: "RD$ 1,500 / mes",
+    precio_anual: "RD$ 15,000 / año",
+    precio_clinica: "RD$ 2,800 / mes",
+    link_pago_tarjeta_mensual: "",
+    link_pago_tarjeta_anual: ""
+  };
+
+  let activeMultiTab = "clinics";
   let editingClinicId = null;
   let editingClientId = null;
 
-  // ==================== 1. ESTADO Y UTILIDADES ====================
+  let liveSubState = null;
+  let livePaymentCfg = Object.assign({}, DEFAULT_PAYMENT_CFG);
+  let liveAdminSheetUrl = "";
+  let liveAdminSubscribers = null;
+  let selectedPayPlan = "PRO_MENSUAL";
+
+  // ==================== 1. UTILIDADES ====================
   function simpleHash(str) {
     let h1 = 0xdeadbeef ^ str.length;
     let h2 = 0x41c6ce57 ^ str.length;
@@ -53,27 +80,33 @@
   function validateLicenseKey(key, email) {
     const parts = String(key || "").trim().toUpperCase().split("-");
     if (parts.length !== 4 || parts[0] !== "MDK") return { valid: false, reason: "Formato de llave inválido." };
-    const [, planCode, dateStr, sig] = parts;
+    const [, planCode, dateStr] = parts;
     if (!/^\d{8}$/.test(dateStr)) return { valid: false, reason: "Fecha de vigencia inválida en la llave." };
-
     const isoDate = `${dateStr.slice(0, 4)}-${dateStr.slice(4, 6)}-${dateStr.slice(6, 8)}`;
-    const expected = generateLicenseKey(email, planCode, isoDate);
-    if (expected !== parts.join("-")) {
+    if (generateLicenseKey(email, planCode, isoDate) !== parts.join("-")) {
       return { valid: false, reason: "La llave no corresponde a este correo electrónico." };
     }
-    const today = Storage.getTodayISO();
-    if (isoDate < today) {
+    if (isoDate < Storage.getTodayISO()) {
       return { valid: false, expired: true, planCode, expiresAt: isoDate, reason: `Licencia vencida el ${Templates.formatDateDisplay(isoDate)}.` };
     }
     return { valid: true, planCode, expiresAt: isoDate };
   }
 
+  function normalizeWaPhone(raw) {
+    const d = String(raw || "").replace(/\D/g, "");
+    if (!d) return "";
+    if (d.length === 10 && /^(809|829|849)/.test(d)) return "1" + d;
+    if (d.length === 11 && d.startsWith("04")) return "58" + d.slice(1);
+    return d;
+  }
+
+  function getShieldSrc() {
+    const img = document.querySelector(".platform-badge img");
+    return img ? img.src : "";
+  }
+
   function isReceptionMode() {
-    try {
-      return sessionStorage.getItem(RECEPTION_SESSION_KEY) === "1";
-    } catch (e) {
-      return false;
-    }
+    try { return sessionStorage.getItem(RECEPTION_SESSION_KEY) === "1"; } catch (e) { return false; }
   }
 
   function setReceptionModeFlag(enabled) {
@@ -90,56 +123,42 @@
       const agAddr = (ws.agendaConfig && ws.agendaConfig.clinicAddress) || "";
       ws.multiClinic = {
         activeClinicId: "cli_main",
-        clinics: [
-          {
-            id: "cli_main",
-            name: "Consultorio Principal",
-            city: p.city || "",
-            address: agAddr || (p.city ? `Consultorio — ${p.city}` : ""),
-            phone: p.phone || "",
-            hours: "Lun–Vie 9:00 AM – 5:00 PM",
-            showInFooter: false
-          }
-        ],
+        clinics: [{
+          id: "cli_main",
+          name: "Consultorio Principal",
+          city: p.city || "",
+          address: agAddr || (p.city ? `Consultorio — ${p.city}` : ""),
+          phone: p.phone || "",
+          hours: "Lun–Vie 9:00 AM – 5:00 PM",
+          showInFooter: false
+        }],
         doctorPinHash: "",
         secretaryName: "Recepción / Asistente",
-        license: {
-          plan: Storage.isOwnerAccount(ws.accountEmail) ? "OWNER" : "TRIAL",
-          key: "",
-          expiresAt: "",
-          remoteCheckUrl: ""
-        },
+        license: { plan: Storage.isOwnerAccount(ws.accountEmail) ? "OWNER" : "TRIAL", key: "", expiresAt: "" },
+        saasAdmin: { apiUrl: "", adminSecret: "" },
         saasClients: []
       };
     }
 
     const mc = ws.multiClinic;
     if (!Array.isArray(mc.clinics) || !mc.clinics.length) {
-      mc.clinics = [
-        {
-          id: "cli_main",
-          name: "Consultorio Principal",
-          city: (ws.profile && ws.profile.city) || "",
-          address: "",
-          phone: (ws.profile && ws.profile.phone) || "",
-          hours: "",
-          showInFooter: false
-        }
-      ];
+      mc.clinics = [{
+        id: "cli_main", name: "Consultorio Principal",
+        city: (ws.profile && ws.profile.city) || "", address: "",
+        phone: (ws.profile && ws.profile.phone) || "", hours: "", showInFooter: false
+      }];
     }
-    if (!mc.activeClinicId || !mc.clinics.some((c) => c.id === mc.activeClinicId)) {
-      mc.activeClinicId = mc.clinics[0].id;
-    }
-    if (!mc.license) {
-      mc.license = {
-        plan: Storage.isOwnerAccount(ws.accountEmail) ? "OWNER" : "TRIAL",
-        key: "",
-        expiresAt: "",
-        remoteCheckUrl: ""
-      };
-    }
+    if (!mc.activeClinicId || !mc.clinics.some((c) => c.id === mc.activeClinicId)) mc.activeClinicId = mc.clinics[0].id;
+    if (!mc.license) mc.license = { plan: Storage.isOwnerAccount(ws.accountEmail) ? "OWNER" : "TRIAL", key: "", expiresAt: "" };
+    if (!mc.saasAdmin) mc.saasAdmin = { apiUrl: "", adminSecret: "" };
     if (!Array.isArray(mc.saasClients)) mc.saasClients = [];
     return mc;
+  }
+
+  function getActiveRegistryUrl(ws) {
+    const mc = ws ? ensureMultiClinic(ws) : null;
+    const saved = (mc && mc.saasAdmin && mc.saasAdmin.apiUrl) ? mc.saasAdmin.apiUrl.trim() : "";
+    return (SAAS_REGISTRY_URL || saved || "").trim();
   }
 
   function getActiveClinic(ws) {
@@ -148,21 +167,14 @@
     return mc.clinics.find((c) => c.id === mc.activeClinicId) || mc.clinics[0] || null;
   }
 
-  // Aplica los datos de la sede activa al perfil, agenda y papelería
   function applyActiveClinicToWorkspace(ws, silent) {
     const cli = getActiveClinic(ws);
     if (!cli || !ws) return;
-
     if (cli.city) ws.profile.city = cli.city;
     if (cli.phone) ws.profile.phone = cli.phone;
-
-    if (ws.agendaConfig) {
-      ws.agendaConfig.clinicAddress = cli.address ? `${cli.name} — ${cli.address}` : cli.name;
-    }
-
+    if (ws.agendaConfig) ws.agendaConfig.clinicAddress = cli.address ? `${cli.name} — ${cli.address}` : cli.name;
     const recCity = document.getElementById("rec-city");
     if (recCity && cli.city) recCity.value = cli.city;
-
     renderTopbarClinicSelector();
     if (document.getElementById("view-documents") && document.getElementById("view-documents").classList.contains("active")) {
       API.renderDocumentPreview();
@@ -173,89 +185,71 @@
     }
   }
 
-  // ==================== 2. ESTILOS Y PARCHE DE PIE DE PAPELERÍA POR SEDE ====================
+  // ==================== 2. COMUNICACIÓN CON GOOGLE APPS SCRIPT ====================
+  async function callRegistryGet(baseUrl, paramsObj) {
+    const qs = new URLSearchParams();
+    Object.keys(paramsObj || {}).forEach((k) => {
+      if (paramsObj[k] != null && paramsObj[k] !== "") qs.set(k, String(paramsObj[k]));
+    });
+    const sep = baseUrl.includes("?") ? "&" : "?";
+    const res = await fetch(`${baseUrl}${sep}${qs.toString()}`, { method: "GET" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  }
+
+  async function callRegistryPost(baseUrl, payloadObj) {
+    const res = await fetch(baseUrl, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payloadObj || {})
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  }
+
+  // ==================== 3. ESTILOS Y PARCHE DE PIE DE PAPELERÍA ====================
   function injectMultiStyles() {
     if (document.getElementById("mod-multi-styles")) return;
     const style = document.createElement("style");
     style.id = "mod-multi-styles";
     style.textContent = `
-      .topbar-clinic-select {
-        width: auto !important;
-        max-width: 195px;
-        padding: 0.34rem 0.65rem !important;
-        font-size: 0.76rem !important;
-        font-weight: 600;
-        border-radius: 99px !important;
-        border: 1px solid var(--border-color) !important;
-        background: var(--bg-subtle) !important;
-        color: var(--doc-primary) !important;
-        cursor: pointer;
-      }
-      .reception-banner {
-        background: linear-gradient(90deg, #92400e 0%, #b45309 100%);
-        color: #ffffff;
-        padding: 0.55rem 1.25rem;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.8rem;
-        flex-wrap: wrap;
-        font-size: 0.82rem;
-        font-weight: 600;
-      }
-      .clinic-cards-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-        gap: 0.9rem;
-      }
-      .clinic-card {
-        border: 1.5px solid var(--border-color);
-        border-radius: var(--radius-md);
-        padding: 1rem;
-        background: #ffffff;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        gap: 0.7rem;
-      }
-      .clinic-card.is-active {
-        border-color: var(--doc-primary);
-        box-shadow: 0 4px 14px rgba(12, 41, 81, 0.12);
-        background: #fafcff;
-      }
-      .license-hero {
-        border: 1px solid var(--border-color);
-        border-left: 5px solid var(--doc-accent);
-        border-radius: var(--radius-md);
-        padding: 1.15rem 1.25rem;
-        background: #ffffff;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1rem;
-        flex-wrap: wrap;
-        margin-bottom: 1rem;
-      }
-      .license-key-code {
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        background: #f1f5f9;
-        border: 1px solid #cbd5e1;
-        padding: 3px 8px;
-        border-radius: 5px;
-        font-size: 0.78rem;
-        font-weight: 700;
-        color: var(--doc-primary);
-      }
-      .sheet-clinic-subfooter {
-        background: rgba(12, 41, 81, 0.92);
-        color: rgba(255, 255, 255, 0.92);
-        text-align: center;
-        font-size: 0.76rem;
-        padding: 4px 24px 8px;
-        letter-spacing: 0.02em;
-      }
-
-      /* ---------- RESTRICCIONES VISUALES EN MODO RECEPCIÓN / SECRETARIA ---------- */
+      .topbar-clinic-select { width:auto !important; max-width:195px; padding:0.34rem 0.65rem !important; font-size:0.76rem !important; font-weight:600; border-radius:99px !important; border:1px solid var(--border-color) !important; background:var(--bg-subtle) !important; color:var(--doc-primary) !important; cursor:pointer; }
+      .reception-banner { background:linear-gradient(90deg,#92400e 0%,#b45309 100%); color:#fff; padding:0.55rem 1.25rem; display:flex; align-items:center; justify-content:space-between; gap:0.8rem; flex-wrap:wrap; font-size:0.82rem; font-weight:600; }
+      .sub-alert-banner { padding:0.62rem 1.25rem; display:flex; align-items:center; justify-content:space-between; gap:0.8rem; flex-wrap:wrap; font-size:0.82rem; font-weight:600; }
+      .sub-alert-banner.is-grace { background:linear-gradient(90deg,#b45309 0%,#d97706 100%); color:#fff; }
+      .sub-alert-banner.is-soon { background:#eff6ff; color:#1e3a8a; border-bottom:1px solid #bfdbfe; }
+      .clinic-cards-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:0.9rem; }
+      .clinic-card { border:1.5px solid var(--border-color); border-radius:var(--radius-md); padding:1rem; background:#fff; display:flex; flex-direction:column; justify-content:space-between; gap:0.7rem; }
+      .clinic-card.is-active { border-color:var(--doc-primary); box-shadow:0 4px 14px rgba(12,41,81,0.12); background:#fafcff; }
+      .license-hero { border:1px solid var(--border-color); border-left:5px solid var(--doc-accent); border-radius:var(--radius-md); padding:1.15rem 1.25rem; background:#fff; display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; margin-bottom:1rem; }
+      .license-key-code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; background:#f1f5f9; border:1px solid #cbd5e1; padding:3px 8px; border-radius:5px; font-size:0.78rem; font-weight:700; color:var(--doc-primary); }
+      .sheet-clinic-subfooter { background:rgba(12,41,81,0.92); color:rgba(255,255,255,0.92); text-align:center; font-size:0.76rem; padding:4px 24px 8px; letter-spacing:0.02em; }
+      .paywall-overlay { position:fixed; inset:0; z-index:9999; background:radial-gradient(circle at top right,#1a3f73 0%,#0c2951 55%,#071b36 100%); overflow-y:auto; padding:1.5rem 1rem; display:flex; align-items:flex-start; justify-content:center; }
+      .paywall-card { width:100%; max-width:780px; background:#fff; border-radius:16px; box-shadow:0 28px 70px rgba(0,0,0,0.42); overflow:hidden; margin:auto 0; }
+      .paywall-top-navy { height:10px; background:#0c2951; }
+      .paywall-top-gold { height:3px; background:#bb964f; margin-top:2px; }
+      .paywall-header { padding:1.35rem 1.7rem 1.05rem; border-bottom:1px solid var(--border-color); display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+      .paywall-brand { display:flex; align-items:center; gap:0.85rem; }
+      .paywall-shield { width:52px; height:52px; border-radius:12px; border:1px solid var(--border-color); padding:4px; background:#fff; flex-shrink:0; }
+      .paywall-shield img { width:100%; height:100%; object-fit:contain; display:block; }
+      .paywall-body { padding:1.3rem 1.7rem 1.6rem; }
+      .paywall-status-alert { background:#fffbeb; border:1px solid #fcd34d; border-left:4px solid #d97706; border-radius:8px; padding:0.85rem 1rem; font-size:0.86rem; color:#78350f; margin-bottom:1.05rem; }
+      .paywall-plans-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:0.7rem; margin-bottom:1.1rem; }
+      .paywall-plan-opt { border:1.8px solid var(--border-color); border-radius:10px; padding:0.85rem; background:#fff; cursor:pointer; text-align:left; transition:all 0.14s; font-family:inherit; }
+      .paywall-plan-opt:hover { border-color:#0c2951; }
+      .paywall-plan-opt.active { border-color:#0c2951; background:#f0f5fb; box-shadow:0 0 0 2px rgba(12,41,81,0.12); }
+      .paywall-plan-name { font-size:0.77rem; font-weight:700; color:#64748b; text-transform:uppercase; display:block; }
+      .paywall-plan-price { font-size:1.04rem; font-weight:800; color:#0c2951; display:block; margin:3px 0; }
+      .paywall-plan-sub { font-size:0.73rem; color:#475569; display:block; }
+      .bank-box { border:1.5px solid #cbd5e1; border-left:5px solid #bb964f; border-radius:10px; padding:1rem 1.15rem; background:#fffdf9; margin-bottom:1rem; }
+      .bank-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:0.5rem 1rem; margin:0.6rem 0 0.85rem; font-size:0.86rem; }
+      .bank-account-copy { display:flex; align-items:center; justify-content:space-between; gap:0.6rem; background:#fff; border:1px dashed #bb964f; border-radius:8px; padding:0.55rem 0.8rem; margin-bottom:0.85rem; flex-wrap:wrap; }
+      .bank-account-num { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:1.02rem; font-weight:800; color:#0c2951; letter-spacing:0.04em; }
+      .paywall-safe-note { background:#ecfdf5; border:1px solid #a7f3d0; border-radius:8px; padding:0.68rem 0.95rem; font-size:0.8rem; color:#065f46; display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap; margin-bottom:1rem; }
+      .status-pill-active { background:#ecfdf5; color:#047857; padding:2px 8px; border-radius:99px; font-size:0.72rem; font-weight:700; }
+      .status-pill-trial { background:#eff6ff; color:#1d4ed8; padding:2px 8px; border-radius:99px; font-size:0.72rem; font-weight:700; }
+      .status-pill-grace { background:#fffbeb; color:#b45309; padding:2px 8px; border-radius:99px; font-size:0.72rem; font-weight:700; }
+      .status-pill-expired { background:#fef2f2; color:#b91c1c; padding:2px 8px; border-radius:99px; font-size:0.72rem; font-weight:700; }
       body.meddesk-reception-mode .nav-item[data-view="history-search"],
       body.meddesk-reception-mode .nav-item[data-view="documents"],
       body.meddesk-reception-mode .nav-item[data-view="protocols"],
@@ -265,13 +259,9 @@
       body.meddesk-reception-mode .kpi-card[data-goto="documents"],
       body.meddesk-reception-mode #template-selector-strip,
       body.meddesk-reception-mode #doc-import-history-box,
-      body.meddesk-reception-mode #patient-chart-panel {
-        display: none !important;
-      }
-
-      @media print {
-        .reception-banner { display: none !important; }
-      }
+      body.meddesk-reception-mode #patient-chart-panel { display:none !important; }
+      @media (max-width:700px) { .paywall-plans-grid,.bank-grid { grid-template-columns:1fr; } .paywall-header,.paywall-body { padding:1.1rem; } }
+      @media print { .reception-banner,.sub-alert-banner,.paywall-overlay { display:none !important; } }
     `;
     document.head.appendChild(style);
   }
@@ -279,7 +269,6 @@
   function patchSheetFooterForActiveClinic() {
     if (Templates._multiClinicFooterPatched) return;
     Templates._multiClinicFooterPatched = true;
-
     const origRenderSheet = Templates.renderSheetHTML;
     Templates.renderSheetHTML = function (docData, profile) {
       let html = origRenderSheet(docData, profile);
@@ -287,14 +276,287 @@
       const cli = getActiveClinic(ws);
       if (cli && cli.showInFooter && (cli.name || cli.address)) {
         const line = [cli.name, cli.address, cli.hours].filter(Boolean).join(" • ");
-        const subHtml = `<div class="sheet-clinic-subfooter">📍 ${API.escapeHtml(line)}</div>`;
-        html = html.replace("</footer>", `${subHtml}</footer>`);
+        html = html.replace("</footer>", `<div class="sheet-clinic-subfooter">📍 ${API.escapeHtml(line)}</div></footer>`);
       }
       return html;
     };
   }
 
-  // ==================== 3. SELECTOR DE SEDE EN TOPBAR Y BARRA MODO RECEPCIÓN ====================
+  // ==================== 4. PORTERO CENTRAL Y PANTALLA DE PAGO BANRESERVAS ====================
+  function removePaywallAndSubBanners() {
+    const pw = document.getElementById("meddesk-paywall-overlay");
+    if (pw) pw.remove();
+    const bn = document.getElementById("meddesk-sub-alert-banner");
+    if (bn) bn.remove();
+  }
+
+  function renderSubscriptionBanner(state) {
+    const existing = document.getElementById("meddesk-sub-alert-banner");
+    if (existing) existing.remove();
+    if (!state || state.status === "OWNER") return;
+
+    const showGrace = state.status === "GRACE";
+    const showSoon = (state.status === "ACTIVE" || state.status === "TRIAL") && typeof state.daysLeft === "number" && state.daysLeft <= 5;
+    if (!showGrace && !showSoon) return;
+
+    const mainContent = document.querySelector(".main-content");
+    if (!mainContent) return;
+
+    const bar = document.createElement("div");
+    bar.id = "meddesk-sub-alert-banner";
+    bar.className = `sub-alert-banner no-print ${showGrace ? "is-grace" : "is-soon"}`;
+
+    const expNice = Templates.formatDateDisplay(state.expiresAt);
+    const graceNice = Templates.formatDateDisplay(state.graceUntil);
+    const msg = showGrace
+      ? `⚠️ Período de gracia activo: tu suscripción venció el ${expNice}. Tienes hasta el ${graceNice} para renovar antes de pausar el acceso.`
+      : state.status === "TRIAL"
+      ? `⏳ Tu prueba gratuita vence el ${expNice} (${state.daysLeft} día${state.daysLeft === 1 ? "" : "s"} restante${state.daysLeft === 1 ? "" : "s"}).`
+      : `🔔 Tu suscripción vence el ${expNice} (${state.daysLeft} día${state.daysLeft === 1 ? "" : "s"} restante${state.daysLeft === 1 ? "" : "s"}).`;
+
+    bar.innerHTML = `
+      <span>${API.escapeHtml(msg)}</span>
+      <button type="button" id="btn-sub-banner-pay" class="btn btn-sm ${showGrace ? "btn-outline" : "btn-primary"}" style="${showGrace ? "background:#fff;color:#b45309;border-color:#fff;" : ""}">💳 Renovar / Ver Datos Banreservas</button>
+    `;
+    mainContent.insertBefore(bar, mainContent.firstChild);
+    document.getElementById("btn-sub-banner-pay").addEventListener("click", () => openPaymentOverlay(false));
+  }
+
+  function openPaymentOverlay(isBlocking) {
+    const ws = API.getWorkspace();
+    if (!ws) return;
+    const cfg = Object.assign({}, DEFAULT_PAYMENT_CFG, livePaymentCfg || {});
+    const st = liveSubState || { status: "EXPIRED", expiresAt: "", graceUntil: "" };
+
+    const existing = document.getElementById("meddesk-paywall-overlay");
+    if (existing) existing.remove();
+
+    const shieldSrc = getShieldSrc();
+    const plans = [
+      { id: "PRO_MENSUAL", name: "Plan PRO Mensual", price: cfg.precio_mensual || "RD$ 1,500 / mes", sub: "1 médico • Todos los módulos + Drive", cardLink: cfg.link_pago_tarjeta_mensual || "" },
+      { id: "PRO_ANUAL", name: "Plan PRO Anual", price: cfg.precio_anual || "RD$ 15,000 / año", sub: "Ahorra 2 meses • Prioridad soporte", cardLink: cfg.link_pago_tarjeta_anual || "" },
+      { id: "CLINICA", name: "Plan Clínica / Multi-Sede", price: cfg.precio_clinica || "RD$ 2,800 / mes", sub: "Múltiples sedes + Modo Recepción", cardLink: "" }
+    ];
+
+    const overlay = document.createElement("div");
+    overlay.id = "meddesk-paywall-overlay";
+    overlay.className = "paywall-overlay no-print";
+
+    const drawOverlay = () => {
+      const curPlan = plans.find((p) => p.id === selectedPayPlan) || plans[0];
+      const titleText = isBlocking ? "Renovación de Suscripción Requerida" : "Suscripción y Renovación MedDesk";
+      const statusReason =
+        st.status === "SUSPENDED"
+          ? "Tu cuenta se encuentra pausada o pendiente de activación inicial."
+          : st.status === "EXPIRED"
+          ? `Tu suscripción venció el ${Templates.formatDateDisplay(st.expiresAt)} y finalizó el período de gracia.`
+          : st.status === "GRACE"
+          ? `Estás en período de gracia hasta el ${Templates.formatDateDisplay(st.graceUntil)}. Renueva hoy para evitar interrupciones.`
+          : "Elige tu plan y realiza tu transferencia directa a Banreservas para activar o extender tu vigencia.";
+
+      overlay.innerHTML = `
+        <div class="paywall-card">
+          <div class="paywall-top-navy"></div>
+          <div class="paywall-top-gold"></div>
+          <div class="paywall-header">
+            <div class="paywall-brand">
+              ${shieldSrc ? `<div class="paywall-shield"><img src="${shieldSrc}" alt="MedDesk" /></div>` : ""}
+              <div>
+                <h3 style="color:#0c2951; font-size:1.2rem; line-height:1.2;">${API.escapeHtml(titleText)}</h3>
+                <p style="font-size:0.8rem; color:#64748b;">Cuenta: <strong>${API.escapeHtml(ws.accountEmail || "")}</strong></p>
+              </div>
+            </div>
+            ${!isBlocking ? `<button type="button" id="btn-pw-close" class="btn btn-sm btn-outline">✕ Cerrar</button>` : `<button type="button" id="btn-pw-logout" class="btn btn-sm btn-danger-outline">🚪 Cerrar Sesión</button>`}
+          </div>
+
+          <div class="paywall-body">
+            <div class="paywall-status-alert"><strong>Estado:</strong> ${API.escapeHtml(statusReason)}</div>
+
+            <div class="paywall-safe-note">
+              <span>🔒 <strong>Tus datos son 100% tuyos:</strong> Ningún expediente ni paciente se borra; todo permanece intacto en tu Google Drive.</span>
+              ${Drive.hasSession() ? `<a href="${Drive.getRootFolderUrl()}" target="_blank" rel="noopener" class="btn btn-xs btn-outline" style="background:#fff;">📁 Ver mi Drive</a>` : ""}
+            </div>
+
+            <label style="font-size:0.8rem; font-weight:700; color:#0c2951; display:block; margin-bottom:0.45rem;">1. Selecciona tu plan:</label>
+            <div class="paywall-plans-grid">
+              ${plans.map((pl) => `
+                <button type="button" class="paywall-plan-opt ${pl.id === selectedPayPlan ? "active" : ""}" data-pw-plan="${pl.id}">
+                  <span class="paywall-plan-name">${API.escapeHtml(pl.name)}</span>
+                  <span class="paywall-plan-price">${API.escapeHtml(pl.price)}</span>
+                  <span class="paywall-plan-sub">${API.escapeHtml(pl.sub)}</span>
+                </button>`).join("")}
+            </div>
+
+            <div class="bank-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                <strong style="color:#0c2951; font-size:0.95rem;">🏦 2. Transferencia Directa — ${API.escapeHtml(cfg.banco || "Banreservas")}</strong>
+                <span class="badge-pill badge-drive-ok">Sin comisiones • Acreditación inmediata</span>
+              </div>
+              <div class="bank-grid">
+                <div><strong>Banco:</strong> ${API.escapeHtml(cfg.banco || "Banreservas")}</div>
+                <div><strong>Tipo:</strong> ${API.escapeHtml(cfg.tipo_cuenta || "Cuenta de Ahorros")}</div>
+                <div><strong>Titular:</strong> ${API.escapeHtml(cfg.titular || "Dr. Fausto Paniagua")}</div>
+                ${cfg.cedula_rnc ? `<div><strong>Cédula / RNC:</strong> ${API.escapeHtml(cfg.cedula_rnc)}</div>` : `<div><strong>Plan:</strong> ${API.escapeHtml(curPlan.name)} (${API.escapeHtml(curPlan.price)})</div>`}
+              </div>
+              <div class="bank-account-copy">
+                <div>
+                  <div style="font-size:0.7rem; text-transform:uppercase; color:#64748b; font-weight:700;">Número de cuenta</div>
+                  <div class="bank-account-num">${API.escapeHtml(cfg.numero_cuenta || "")}</div>
+                </div>
+                <button type="button" id="btn-pw-copy-acct" class="btn btn-sm btn-primary">📋 Copiar cuenta</button>
+              </div>
+              <div class="toolbar-inline" style="gap:0.6rem;">
+                <button type="button" id="btn-pw-send-wa" class="btn btn-success" style="flex:1;">📲 Ya transferí — Enviar comprobante por WhatsApp</button>
+                ${curPlan.cardLink ? `<a href="${API.escapeHtml(curPlan.cardLink)}" target="_blank" rel="noopener" class="btn btn-primary">💳 Pagar con Tarjeta</a>` : ""}
+              </div>
+            </div>
+
+            <div class="toolbar-inline" style="justify-content:space-between; margin-top:0.85rem;">
+              <button type="button" id="btn-pw-recheck" class="btn btn-primary">🔄 Ya me activaron — Verificar acceso ahora</button>
+              <span style="font-size:0.77rem; color:#64748b;">Soporte WhatsApp: <strong>${API.escapeHtml(cfg.whatsapp_soporte || "809-481-2570")}</strong></span>
+            </div>
+
+            <details style="margin-top:0.95rem; background:#f8fafc; border:1px solid var(--border-color); border-radius:8px; padding:0.65rem 0.85rem;">
+              <summary style="cursor:pointer; font-size:0.79rem; font-weight:600; color:#475569;">¿Tienes una llave de activación manual?</summary>
+              <div class="form-row cols-2" style="margin-top:0.55rem; align-items:end;">
+                <input type="text" id="pw-manual-key" placeholder="MDK-PRO-20271231-XXXXXX" />
+                <button type="button" id="btn-pw-manual-activate" class="btn btn-sm btn-outline">🔑 Activar Llave Manual</button>
+              </div>
+            </details>
+          </div>
+        </div>
+      `;
+
+      overlay.querySelectorAll("[data-pw-plan]").forEach((b) => {
+        b.addEventListener("click", () => { selectedPayPlan = b.dataset.pwPlan; drawOverlay(); });
+      });
+
+      const closeBtn = overlay.querySelector("#btn-pw-close");
+      if (closeBtn) closeBtn.addEventListener("click", () => overlay.remove());
+
+      const logoutBtn = overlay.querySelector("#btn-pw-logout");
+      if (logoutBtn) {
+        logoutBtn.addEventListener("click", () => {
+          overlay.remove();
+          const realLogout = document.getElementById("btn-logout");
+          if (realLogout) realLogout.click();
+        });
+      }
+
+      overlay.querySelector("#btn-pw-copy-acct").addEventListener("click", () => {
+        const acct = cfg.numero_cuenta || "";
+        if (navigator.clipboard) navigator.clipboard.writeText(acct).catch(() => {});
+        API.showToast(`Cuenta copiada: ${acct}`);
+      });
+
+      overlay.querySelector("#btn-pw-send-wa").addEventListener("click", () => {
+        const phone = normalizeWaPhone(cfg.whatsapp_soporte || "809-481-2570");
+        const docName = (ws.profile && ws.profile.doctorName) || ws.accountEmail;
+        const msg =
+          `Hola, acabo de realizar la transferencia a *${cfg.banco || "Banreservas"}* para activar/renovar mi cuenta de *MedDesk*:\n\n` +
+          `👨‍⚕️ Médico: ${docName}\n` +
+          `📧 Correo Gmail: ${ws.accountEmail}\n` +
+          `💎 Plan: ${curPlan.name} (${curPlan.price})\n\n` +
+          `Adjunto mi comprobante de transferencia.`;
+        window.open(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+      });
+
+      overlay.querySelector("#btn-pw-recheck").addEventListener("click", async () => {
+        const btn = overlay.querySelector("#btn-pw-recheck");
+        btn.disabled = true;
+        btn.textContent = "⏳ Verificando en el registro central...";
+        const result = await verifyCentralSubscription(ws, true);
+        if (result && result.allowed) {
+          overlay.remove();
+          API.showToast("¡Suscripción confirmada! Acceso restaurado.");
+        } else {
+          btn.disabled = false;
+          btn.textContent = "🔄 Ya me activaron — Verificar acceso ahora";
+          API.showToast("Aún figura pendiente. Envía tu comprobante por WhatsApp para activación inmediata.");
+        }
+      });
+
+      overlay.querySelector("#btn-pw-manual-activate").addEventListener("click", () => {
+        const key = (overlay.querySelector("#pw-manual-key").value || "").trim();
+        const res = validateLicenseKey(key, ws.accountEmail);
+        if (!res.valid) { API.showToast(res.reason); return; }
+        const mc = ensureMultiClinic(ws);
+        mc.license.plan = res.planCode;
+        mc.license.key = key.toUpperCase();
+        mc.license.expiresAt = res.expiresAt;
+        API.saveAndRefresh();
+        overlay.remove();
+        API.showToast(`¡Llave ${res.planCode} activada hasta ${Templates.formatDateDisplay(res.expiresAt)}!`);
+      });
+    };
+
+    drawOverlay();
+    document.body.appendChild(overlay);
+  }
+
+  async function verifyCentralSubscription(ws, forceToast) {
+    if (!ws) return null;
+    const mc = ensureMultiClinic(ws);
+
+    if (Storage.isOwnerAccount(ws.accountEmail)) {
+      liveSubState = { ok: true, status: "OWNER", allowed: true, plan: "OWNER", daysLeft: 9999 };
+      const urlOwner = getActiveRegistryUrl(ws);
+      if (urlOwner && Drive.hasSession()) {
+        callRegistryGet(urlOwner, { action: "check", email: ws.accountEmail })
+          .then((d) => { if (d && d.paymentConfig) livePaymentCfg = Object.assign({}, DEFAULT_PAYMENT_CFG, d.paymentConfig); })
+          .catch(() => {});
+      }
+      return liveSubState;
+    }
+
+    if (!Drive.hasSession()) {
+      liveSubState = { ok: true, status: "DEMO", allowed: true, plan: "DEMO", daysLeft: 99 };
+      return liveSubState;
+    }
+
+    const localKeyRes = mc.license && mc.license.key ? validateLicenseKey(mc.license.key, ws.accountEmail) : { valid: false };
+    const regUrl = getActiveRegistryUrl(ws);
+    if (!regUrl) {
+      liveSubState = localKeyRes.valid
+        ? { ok: true, status: "ACTIVE", allowed: true, plan: localKeyRes.planCode, expiresAt: localKeyRes.expiresAt, daysLeft: 30 }
+        : { ok: true, status: "UNCONFIGURED", allowed: true, plan: "TRIAL", daysLeft: 30 };
+      return liveSubState;
+    }
+
+    try {
+      const data = await callRegistryGet(regUrl, {
+        action: "check",
+        email: ws.accountEmail,
+        name: (ws.profile && ws.profile.doctorName) || "",
+        specialty: (ws.profile && ws.profile.specLine1) || "",
+        phone: (ws.profile && ws.profile.phone) || ""
+      });
+
+      if (data && data.ok) {
+        liveSubState = data;
+        if (data.paymentConfig) livePaymentCfg = Object.assign({}, DEFAULT_PAYMENT_CFG, data.paymentConfig);
+        mc.license.plan = data.plan || mc.license.plan;
+        mc.license.expiresAt = data.expiresAt || mc.license.expiresAt;
+        Storage.saveLocal(ws);
+
+        if (!data.allowed && !localKeyRes.valid) {
+          renderSubscriptionBanner(null);
+          openPaymentOverlay(true);
+        } else {
+          const pw = document.getElementById("meddesk-paywall-overlay");
+          if (pw) pw.remove();
+          renderSubscriptionBanner(data);
+        }
+        return data;
+      }
+    } catch (err) {
+      console.warn("No se pudo contactar el registro central:", err);
+      if (forceToast) API.showToast("No se pudo conectar con el servidor de licencias. Verifica tu internet.");
+    }
+    return liveSubState;
+  }
+
+  // ==================== 5. SELECTOR DE SEDE Y MODO RECEPCIÓN (PIN) ====================
   function renderTopbarClinicSelector() {
     const ws = API.getWorkspace();
     const actions = document.querySelector(".topbar-actions");
@@ -319,17 +581,13 @@
     }
 
     sel.innerHTML = mc.clinics
-      .map(
-        (c) =>
-          `<option value="${API.escapeHtml(c.id)}" ${c.id === mc.activeClinicId ? "selected" : ""}>🏥 ${API.escapeHtml(c.name)}</option>`
-      )
+      .map((c) => `<option value="${API.escapeHtml(c.id)}" ${c.id === mc.activeClinicId ? "selected" : ""}>🏥 ${API.escapeHtml(c.name)}</option>`)
       .join("");
   }
 
   function applyReceptionModeUI() {
     const active = isReceptionMode();
     document.body.classList.toggle("meddesk-reception-mode", active);
-
     const mainContent = document.querySelector(".main-content");
     let banner = document.getElementById("meddesk-reception-banner");
 
@@ -337,7 +595,6 @@
       const ws = API.getWorkspace();
       const mc = ensureMultiClinic(ws);
       const secName = (mc && mc.secretaryName) || "Recepción / Asistente";
-
       if (!banner && mainContent) {
         banner = document.createElement("div");
         banner.id = "meddesk-reception-banner";
@@ -346,27 +603,20 @@
       }
       if (banner) {
         banner.innerHTML = `
-          <span>👩‍💼 MODO RECEPCIÓN ACTIVO (${API.escapeHtml(secName)}) — Historias clínicas, evoluciones y recetas protegidas con PIN.</span>
-          <button type="button" id="btn-unlock-doctor-mode" class="btn btn-sm btn-outline" style="background:#ffffff; color:#92400e; border-color:#ffffff;">🔓 Volver a Modo Médico (PIN)</button>
+          <span>👩‍💼 MODO RECEPCIÓN ACTIVO (${API.escapeHtml(secName)}) — Historias clínicas y recetas protegidas con PIN.</span>
+          <button type="button" id="btn-unlock-doctor-mode" class="btn btn-sm btn-outline" style="background:#fff;color:#92400e;border-color:#fff;">🔓 Volver a Modo Médico (PIN)</button>
         `;
         document.getElementById("btn-unlock-doctor-mode").addEventListener("click", openPinUnlockModal);
       }
-
-      // Si estaba en una vista clínica restringida, redirigir a Dashboard
       const blockedViews = ["history-search", "protocols", "settings"];
       const activeSec = document.querySelector(".view-section.active");
-      if (activeSec) {
-        const vid = activeSec.id.replace("view-", "");
-        if (blockedViews.includes(vid)) API.navigateTo("dashboard");
-      }
-      // Si tenía abierto un expediente clínico, volver al listado de pacientes
+      if (activeSec && blockedViews.includes(activeSec.id.replace("view-", ""))) API.navigateTo("dashboard");
       const chartPanel = document.getElementById("patient-chart-panel");
       const listPanel = document.getElementById("patients-list-panel");
       if (chartPanel && !chartPanel.classList.contains("hidden")) {
         chartPanel.classList.add("hidden");
         if (listPanel) listPanel.classList.remove("hidden");
       }
-
       patchPatientsTableForReception();
     } else {
       if (banner) banner.remove();
@@ -377,16 +627,13 @@
   function patchPatientsTableForReception() {
     const tbody = document.getElementById("patients-table-body");
     if (!tbody || !isReceptionMode()) return;
-
     tbody.querySelectorAll("tr").forEach((tr) => {
       const openBtn = tr.querySelector("[data-view-chart]");
       const evoBtn = tr.querySelector("[data-quick-evo]");
       if (!openBtn) return;
-
       const patId = openBtn.dataset.viewChart;
       openBtn.classList.add("hidden");
       if (evoBtn) evoBtn.classList.add("hidden");
-
       const bar = openBtn.parentElement;
       if (bar && !bar.querySelector("[data-rec-edit]")) {
         const editBtn = document.createElement("button");
@@ -412,12 +659,10 @@
           document.getElementById("pat-email").value = pat.email || "";
           API.openModal("modal-patient");
         });
-
         const lockTag = document.createElement("span");
         lockTag.className = "badge-pill badge-drive-warn";
         lockTag.dataset.recLock = "1";
         lockTag.textContent = "🔒 Historia privada";
-
         bar.appendChild(editBtn);
         bar.appendChild(lockTag);
       }
@@ -435,34 +680,32 @@
     if (document.body.dataset.receptionGuardReady) return;
     document.body.dataset.receptionGuardReady = "1";
 
-    // Observar cambios en la tabla de pacientes para ocultar botones clínicos si está en Modo Recepción
     const tbody = document.getElementById("patients-table-body");
     if (tbody) {
-      const obs = new MutationObserver(() => {
-        if (isReceptionMode()) patchPatientsTableForReception();
-      });
-      obs.observe(tbody, { childList: true });
+      new MutationObserver(() => { if (isReceptionMode()) patchPatientsTableForReception(); }).observe(tbody, { childList: true });
     }
 
-    // Interceptar cualquier clic que intente abrir expedientes clínicos desde Agenda o Dashboard en Modo Recepción
-    document.addEventListener(
-      "click",
-      (e) => {
-        if (!isReceptionMode()) return;
-        const blockedBtn = e.target.closest(
-          "[data-view-chart], [data-quick-evo], [data-open-pat], [data-ag-open-pat], [data-ag-attend], [data-s-open], [data-s-print]"
-        );
-        if (blockedBtn) {
-          e.preventDefault();
-          e.stopPropagation();
-          API.showToast("🔒 Acceso restringido: las historias clínicas están protegidas en Modo Recepción.");
-        }
-      },
-      true
-    );
+    document.addEventListener("click", (e) => {
+      if (!isReceptionMode()) return;
+      if (e.target.closest("[data-view-chart], [data-quick-evo], [data-open-pat], [data-ag-open-pat], [data-ag-attend], [data-s-open], [data-s-print]")) {
+        e.preventDefault();
+        e.stopPropagation();
+        API.showToast("🔒 Acceso restringido: las historias clínicas están protegidas en Modo Recepción.");
+      }
+    }, true);
+
+    const logoutBtn = document.getElementById("btn-logout");
+    if (logoutBtn && !logoutBtn.dataset.saasLogoutHooked) {
+      logoutBtn.dataset.saasLogoutHooked = "1";
+      logoutBtn.addEventListener("click", () => {
+        liveSubState = null;
+        liveAdminSubscribers = null;
+        removePaywallAndSubBanners();
+      });
+    }
   }
 
-  // ==================== 4. MODALES (SEDE, PIN Y CLIENTE SAAS) ====================
+  // ==================== 6. MODALES (SEDE, PIN Y SUSCRIPTOR SAAS) ====================
   function ensureMultiModals() {
     if (!document.getElementById("modal-clinic-edit")) {
       const m1 = document.createElement("div");
@@ -470,52 +713,24 @@
       m1.className = "modal-backdrop hidden";
       m1.innerHTML = `
         <div class="modal-box">
-          <div class="modal-header">
-            <h4 id="modal-clinic-title">Nuevo Consultorio / Sede</h4>
-            <button type="button" class="icon-btn" id="btn-close-clinic-modal">&times;</button>
-          </div>
+          <div class="modal-header"><h4 id="modal-clinic-title">Nuevo Consultorio / Sede</h4><button type="button" class="icon-btn" id="btn-close-clinic-modal">&times;</button></div>
           <form id="clinic-edit-form" class="modal-body">
-            <div class="form-group">
-              <label for="cli-name">Nombre de la Sede / Centro Médico *</label>
-              <input type="text" id="cli-name" required placeholder="Ej. Clínica Privada / Hospital" />
-            </div>
+            <div class="form-group"><label for="cli-name">Nombre de la Sede / Centro Médico *</label><input type="text" id="cli-name" required placeholder="Ej. Clínica Privada / Hospital" /></div>
             <div class="form-row cols-2">
-              <div class="form-group">
-                <label for="cli-city">Ciudad *</label>
-                <input type="text" id="cli-city" required placeholder="Ej. Santiago / Moca" />
-              </div>
-              <div class="form-group">
-                <label for="cli-phone">Teléfono de esta sede</label>
-                <input type="text" id="cli-phone" placeholder="Ej. 809-000-0000" />
-              </div>
+              <div class="form-group"><label for="cli-city">Ciudad *</label><input type="text" id="cli-city" required placeholder="Ej. Santiago / Moca" /></div>
+              <div class="form-group"><label for="cli-phone">Teléfono de esta sede</label><input type="text" id="cli-phone" placeholder="Ej. 809-000-0000" /></div>
             </div>
-            <div class="form-group">
-              <label for="cli-address">Dirección / Consultorio</label>
-              <input type="text" id="cli-address" placeholder="Ej. Suite 304, Edificio Profesional..." />
-            </div>
-            <div class="form-group">
-              <label for="cli-hours">Horario de consulta (opcional)</label>
-              <input type="text" id="cli-hours" placeholder="Ej. Mar y Jue 2:00 PM – 6:00 PM" />
-            </div>
-            <div class="form-group">
-              <label class="checkbox-inline">
-                <input type="checkbox" id="cli-show-footer" />
-                <span>Mostrar nombre y dirección de esta sede en el pie de página al imprimir documentos</span>
-              </label>
-            </div>
-            <div class="modal-footer">
-              <button type="button" class="btn btn-outline" id="btn-cancel-clinic-modal">Cancelar</button>
-              <button type="submit" class="btn btn-primary">💾 Guardar Sede</button>
-            </div>
+            <div class="form-group"><label for="cli-address">Dirección / Consultorio</label><input type="text" id="cli-address" placeholder="Ej. Suite 304..." /></div>
+            <div class="form-group"><label for="cli-hours">Horario (opcional)</label><input type="text" id="cli-hours" placeholder="Ej. Mar y Jue 2:00 PM – 6:00 PM" /></div>
+            <div class="form-group"><label class="checkbox-inline"><input type="checkbox" id="cli-show-footer" /><span>Mostrar dirección de esta sede en el pie de papelería</span></label></div>
+            <div class="modal-footer"><button type="button" class="btn btn-outline" id="btn-cancel-clinic-modal">Cancelar</button><button type="submit" class="btn btn-primary">💾 Guardar Sede</button></div>
           </form>
         </div>
       `;
       document.body.appendChild(m1);
-
       const closeM1 = () => API.closeModal("modal-clinic-edit");
       document.getElementById("btn-close-clinic-modal").addEventListener("click", closeM1);
       document.getElementById("btn-cancel-clinic-modal").addEventListener("click", closeM1);
-
       document.getElementById("clinic-edit-form").addEventListener("submit", (e) => {
         e.preventDefault();
         const ws = API.getWorkspace();
@@ -528,7 +743,6 @@
           hours: document.getElementById("cli-hours").value.trim(),
           showInFooter: document.getElementById("cli-show-footer").checked
         };
-
         if (editingClinicId) {
           const c = mc.clinics.find((x) => x.id === editingClinicId);
           if (c) Object.assign(c, payload);
@@ -551,28 +765,17 @@
       m2.className = "modal-backdrop hidden";
       m2.innerHTML = `
         <div class="modal-box" style="max-width:400px;">
-          <div class="modal-header">
-            <h4>🔓 Volver a Modo Médico</h4>
-            <button type="button" class="icon-btn" id="btn-close-pin-modal">&times;</button>
-          </div>
+          <div class="modal-header"><h4>🔓 Volver a Modo Médico</h4><button type="button" class="icon-btn" id="btn-close-pin-modal">&times;</button></div>
           <form id="pin-unlock-form" class="modal-body">
-            <div class="form-group">
-              <label for="pin-unlock-input">Ingresa tu PIN de Médico</label>
-              <input type="password" id="pin-unlock-input" inputmode="numeric" maxlength="8" required placeholder="••••" style="text-align:center; font-size:1.3rem; letter-spacing:0.35em;" />
-            </div>
-            <div class="modal-footer">
-              <button type="button" class="btn btn-outline" id="btn-cancel-pin-modal">Cancelar</button>
-              <button type="submit" class="btn btn-primary">🔓 Desbloquear</button>
-            </div>
+            <div class="form-group"><label for="pin-unlock-input">Ingresa tu PIN de Médico</label><input type="password" id="pin-unlock-input" inputmode="numeric" maxlength="8" required placeholder="••••" style="text-align:center;font-size:1.3rem;letter-spacing:0.35em;" /></div>
+            <div class="modal-footer"><button type="button" class="btn btn-outline" id="btn-cancel-pin-modal">Cancelar</button><button type="submit" class="btn btn-primary">🔓 Desbloquear</button></div>
           </form>
         </div>
       `;
       document.body.appendChild(m2);
-
       const closeM2 = () => API.closeModal("modal-pin-unlock");
       document.getElementById("btn-close-pin-modal").addEventListener("click", closeM2);
       document.getElementById("btn-cancel-pin-modal").addEventListener("click", closeM2);
-
       document.getElementById("pin-unlock-form").addEventListener("submit", (e) => {
         e.preventDefault();
         const ws = API.getWorkspace();
@@ -584,9 +787,9 @@
           applyReceptionModeUI();
           const sec = document.getElementById("view-multiusuario");
           if (sec && sec.classList.contains("active")) renderMultiView(sec);
-          API.showToast("Modo Médico restaurado. Acceso clínico completo.");
+          API.showToast("Modo Médico restaurado.");
         } else {
-          API.showToast("PIN incorrecto. Intenta nuevamente.");
+          API.showToast("PIN incorrecto.");
           document.getElementById("pin-unlock-input").value = "";
           document.getElementById("pin-unlock-input").focus();
         }
@@ -599,85 +802,67 @@
       m3.className = "modal-backdrop hidden";
       m3.innerHTML = `
         <div class="modal-box">
-          <div class="modal-header">
-            <h4 id="modal-saas-title">Registrar Médico Licenciado (SaaS)</h4>
-            <button type="button" class="icon-btn" id="btn-close-saas-modal">&times;</button>
-          </div>
+          <div class="modal-header"><h4 id="modal-saas-title">Registrar Médico Suscriptor</h4><button type="button" class="icon-btn" id="btn-close-saas-modal">&times;</button></div>
           <form id="saas-client-form" class="modal-body">
             <div class="form-row cols-2">
-              <div class="form-group">
-                <label for="sc-name">Nombre del Médico *</label>
-                <input type="text" id="sc-name" required placeholder="Ej. Dra. Laura Gómez" />
-              </div>
-              <div class="form-group">
-                <label for="sc-email">Correo Gmail de acceso *</label>
-                <input type="email" id="sc-email" required placeholder="medico@gmail.com" />
-              </div>
+              <div class="form-group"><label for="sc-name">Nombre del Médico *</label><input type="text" id="sc-name" required placeholder="Ej. Dra. Laura Gómez" /></div>
+              <div class="form-group"><label for="sc-email">Correo Gmail de acceso *</label><input type="email" id="sc-email" required placeholder="medico@gmail.com" /></div>
             </div>
             <div class="form-row cols-2">
-              <div class="form-group">
-                <label for="sc-specialty">Especialidad</label>
-                <input type="text" id="sc-specialty" placeholder="Ej. Cardiología / Pediatría" />
-              </div>
-              <div class="form-group">
-                <label for="sc-phone">WhatsApp del Médico</label>
-                <input type="text" id="sc-phone" placeholder="Ej. 809-555-0000" />
-              </div>
+              <div class="form-group"><label for="sc-specialty">Especialidad</label><input type="text" id="sc-specialty" placeholder="Ej. Cardiología / Pediatría" /></div>
+              <div class="form-group"><label for="sc-phone">WhatsApp</label><input type="text" id="sc-phone" placeholder="Ej. 809-555-0000" /></div>
             </div>
             <div class="form-row cols-3">
-              <div class="form-group">
-                <label for="sc-plan">Plan</label>
-                <select id="sc-plan">
-                  <option value="TRIAL">Prueba (15 días)</option>
-                  <option value="PRO" selected>PRO Mensual / Anual</option>
-                  <option value="CLINICA">Clínica / Multi-Sede</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="sc-expiry">Vencimiento *</label>
-                <input type="date" id="sc-expiry" required />
-              </div>
-              <div class="form-group">
-                <label for="sc-status">Estado</label>
-                <select id="sc-status">
-                  <option value="Activa">Activa</option>
-                  <option value="Suspendida">Suspendida</option>
-                </select>
-              </div>
+              <div class="form-group"><label for="sc-plan">Plan</label><select id="sc-plan"><option value="TRIAL">Prueba</option><option value="PRO" selected>PRO</option><option value="CLINICA">Clínica</option></select></div>
+              <div class="form-group"><label for="sc-expiry">Vencimiento *</label><input type="date" id="sc-expiry" required /></div>
+              <div class="form-group"><label for="sc-grace">Días Gracia</label><input type="number" id="sc-grace" min="0" max="15" value="2" /></div>
             </div>
-            <div class="modal-footer">
-              <button type="button" class="btn btn-outline" id="btn-cancel-saas-modal">Cancelar</button>
-              <button type="submit" class="btn btn-primary">🔑 Guardar y Generar Llave</button>
+            <div class="form-row cols-2">
+              <div class="form-group"><label for="sc-status">Estado</label><select id="sc-status"><option value="Activa">Activa</option><option value="Prueba">Prueba</option><option value="Suspendida">Suspendida</option></select></div>
+              <div class="form-group"><label for="sc-notes">Notas / Ref. Banreservas</label><input type="text" id="sc-notes" placeholder="Ej. Transf. Banreservas #1234" /></div>
             </div>
+            <div class="modal-footer"><button type="button" class="btn btn-outline" id="btn-cancel-saas-modal">Cancelar</button><button type="submit" class="btn btn-primary">💾 Guardar Suscriptor</button></div>
           </form>
         </div>
       `;
       document.body.appendChild(m3);
-
       const closeM3 = () => API.closeModal("modal-saas-client");
       document.getElementById("btn-close-saas-modal").addEventListener("click", closeM3);
       document.getElementById("btn-cancel-saas-modal").addEventListener("click", closeM3);
-
-      document.getElementById("saas-client-form").addEventListener("submit", (e) => {
+      document.getElementById("saas-client-form").addEventListener("submit", async (e) => {
         e.preventDefault();
         const ws = API.getWorkspace();
         const mc = ensureMultiClinic(ws);
-
         const email = document.getElementById("sc-email").value.trim().toLowerCase();
         const plan = document.getElementById("sc-plan").value;
         const expiresAt = document.getElementById("sc-expiry").value;
-        const licenseKey = generateLicenseKey(email, plan, expiresAt);
-
+        const graceDays = Number(document.getElementById("sc-grace").value || 2);
+        const manualStatus = document.getElementById("sc-status").value;
+        const notes = document.getElementById("sc-notes").value.trim();
         const payload = {
           name: document.getElementById("sc-name").value.trim(),
           email,
           specialty: document.getElementById("sc-specialty").value.trim(),
           phone: document.getElementById("sc-phone").value.trim(),
-          plan,
-          expiresAt,
-          status: document.getElementById("sc-status").value,
-          licenseKey
+          plan, expiresAt, graceDays, status: manualStatus, manualStatus, notes,
+          licenseKey: generateLicenseKey(email, plan, expiresAt)
         };
+
+        const regUrl = getActiveRegistryUrl(ws);
+        const secret = (mc.saasAdmin && mc.saasAdmin.adminSecret) || "";
+        if (regUrl && secret) {
+          try {
+            const res = await callRegistryPost(regUrl, Object.assign({ action: "admin_upsert", adminSecret: secret }, payload));
+            if (!res || !res.ok) throw new Error((res && res.error) || "Error al guardar");
+            API.showToast(`Guardado en Google Sheets: ${payload.name}`);
+            closeM3();
+            await loadAdminSubscribersFromSheet(ws, true);
+            return;
+          } catch (err) {
+            API.showToast("Error guardando en Google Sheets: " + err.message);
+            return;
+          }
+        }
 
         if (editingClientId) {
           const item = mc.saasClients.find((c) => c.id === editingClientId);
@@ -685,13 +870,12 @@
         } else {
           mc.saasClients.unshift({ id: "cli_saas_" + Date.now(), createdAt: new Date().toISOString(), ...payload });
         }
-
         editingClientId = null;
         API.saveAndRefresh();
         closeM3();
         const sec = document.getElementById("view-multiusuario");
         if (sec && sec.classList.contains("active")) renderMultiView(sec);
-        API.showToast(`Licencia generada para ${payload.name}: ${licenseKey}`);
+        API.showToast("Suscriptor guardado localmente.");
       });
     }
   }
@@ -726,67 +910,90 @@
     ensureMultiModals();
     document.getElementById("saas-client-form").reset();
     if (client) {
-      editingClientId = client.id;
-      document.getElementById("modal-saas-title").textContent = "Editar Médico Licenciado";
+      editingClientId = client.id || client.email;
+      document.getElementById("modal-saas-title").textContent = "Editar Médico Suscriptor";
       document.getElementById("sc-name").value = client.name || "";
       document.getElementById("sc-email").value = client.email || "";
       document.getElementById("sc-specialty").value = client.specialty || "";
       document.getElementById("sc-phone").value = client.phone || "";
       document.getElementById("sc-plan").value = client.plan || "PRO";
       document.getElementById("sc-expiry").value = client.expiresAt || "";
-      document.getElementById("sc-status").value = client.status || "Activa";
+      document.getElementById("sc-grace").value = client.graceDays != null ? client.graceDays : 2;
+      document.getElementById("sc-status").value = client.manualStatus || client.status || "Activa";
+      document.getElementById("sc-notes").value = client.notes || "";
     } else {
       editingClientId = null;
-      document.getElementById("modal-saas-title").textContent = "Registrar Médico Licenciado (SaaS)";
+      document.getElementById("modal-saas-title").textContent = "Registrar Médico Suscriptor";
       const d = new Date();
-      d.setMonth(d.getMonth() + 1);
+      d.setDate(d.getDate() + 30);
       document.getElementById("sc-expiry").value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      document.getElementById("sc-grace").value = Number(livePaymentCfg.dias_gracia_defecto || 2);
     }
     API.openModal("modal-saas-client");
   }
 
-  function exportSaasClientsCSV(clients) {
-    if (!clients.length) {
-      API.showToast("No hay clientes SaaS registrados todavía.");
-      return;
+  async function loadAdminSubscribersFromSheet(ws, rerender) {
+    const mc = ensureMultiClinic(ws);
+    const regUrl = getActiveRegistryUrl(ws);
+    const secret = (mc.saasAdmin && mc.saasAdmin.adminSecret) || "";
+    if (!regUrl || !secret) return false;
+    try {
+      const res = await callRegistryGet(regUrl, { action: "admin_list", adminSecret: secret });
+      if (!res || !res.ok) throw new Error((res && res.error) || "Clave o URL incorrecta.");
+      liveAdminSubscribers = res.subscribers || [];
+      liveAdminSheetUrl = res.sheetUrl || "";
+      if (res.paymentConfig) livePaymentCfg = Object.assign({}, DEFAULT_PAYMENT_CFG, res.paymentConfig);
+      if (rerender) {
+        const sec = document.getElementById("view-multiusuario");
+        if (sec && sec.classList.contains("active")) renderMultiView(sec);
+      }
+      return true;
+    } catch (err) {
+      API.showToast("Error conectando con Google Sheets: " + err.message);
+      return false;
     }
-    const headers = ["Nombre", "Correo", "Especialidad", "Telefono", "Plan", "Vencimiento", "Estado", "Llave_Licencia"];
+  }
+
+  function exportSaasClientsCSV(clients) {
+    if (!clients.length) { API.showToast("No hay suscriptores registrados todavía."); return; }
+    const headers = ["Nombre", "Correo", "Especialidad", "Telefono", "Plan", "Vencimiento", "Estado", "Notas"];
     const esc = (v) => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`;
-    const rows = clients.map((c) => [c.name, c.email, c.specialty, c.phone, c.plan, c.expiresAt, c.status, c.licenseKey].map(esc).join(","));
+    const rows = clients.map((c) => [c.name, c.email, c.specialty, c.phone, c.plan, c.expiresAt, c.computedStatus || c.manualStatus || c.status, c.notes || ""].map(esc).join(","));
     const csv = "\uFEFF" + headers.join(",") + "\n" + rows.join("\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `MedDesk_Clientes_SaaS_${Storage.getTodayISO()}.csv`;
+    a.download = `MedDesk_Suscriptores_${Storage.getTodayISO()}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    API.showToast("Listado de clientes SaaS exportado a CSV.");
+    API.showToast("Listado exportado a CSV.");
   }
 
-  // ==================== 5. VISTA PRINCIPAL: SEDES, EQUIPO Y PLAN SAAS ====================
+  function statusPillHtml(st) {
+    const s = String(st || "ACTIVE").toUpperCase();
+    if (s === "ACTIVE" || s === "ACTIVA") return `<span class="status-pill-active">Activa</span>`;
+    if (s === "TRIAL" || s === "PRUEBA") return `<span class="status-pill-trial">Prueba</span>`;
+    if (s === "GRACE") return `<span class="status-pill-grace">En Gracia</span>`;
+    if (s === "SUSPENDED" || s === "SUSPENDIDA") return `<span class="status-pill-expired">Suspendida</span>`;
+    return `<span class="status-pill-expired">Vencida</span>`;
+  }
+
+  // ==================== 7. VISTA PRINCIPAL: SEDES, EQUIPO Y ADMIN SAAS ====================
   function renderMultiView(sectionEl) {
     const ws = API.getWorkspace();
     const mc = ensureMultiClinic(ws);
     if (!ws || !sectionEl) return;
 
     const isOwner = Storage.isOwnerAccount(ws.accountEmail);
-    const inReception = isReceptionMode();
-
-    // En Modo Recepción, mostrar vista limpia solo con sede activa + botón desbloquear
-    if (inReception) {
+    if (isReceptionMode()) {
       const cli = getActiveClinic(ws);
       sectionEl.innerHTML = `
         <div class="card">
-          <div class="card-header">
-            <h4>👩‍💼 Sesión de Recepción / Asistente</h4>
-          </div>
-          <p class="card-subtitle" style="margin-bottom:1rem;">
-            Sede activa actual: <strong>${API.escapeHtml(cli ? cli.name : "Principal")}</strong>${cli && cli.city ? ` (${API.escapeHtml(cli.city)})` : ""}.
-            Las historias clínicas, evoluciones, recetas y configuración permanecen bloqueadas.
-          </p>
+          <div class="card-header"><h4>👩‍💼 Sesión de Recepción / Asistente</h4></div>
+          <p class="card-subtitle" style="margin-bottom:1rem;">Sede activa: <strong>${API.escapeHtml(cli ? cli.name : "Principal")}</strong>. Historias clínicas y recetas bloqueadas.</p>
           <button type="button" id="btn-view-unlock-pin" class="btn btn-primary">🔓 Ingresar PIN para volver a Modo Médico</button>
         </div>
       `;
@@ -795,20 +1002,25 @@
     }
 
     const lic = mc.license || {};
+    const curState = liveSubState || { status: isOwner ? "OWNER" : "TRIAL", expiresAt: lic.expiresAt || "" };
     const planLabel = isOwner
       ? "Propietario / Administrador SaaS (Ilimitado)"
-      : lic.plan === "PRO"
-      ? "Plan PRO Activo"
-      : lic.plan === "CLINICA"
-      ? "Plan Clínica Multi-Sede Activo"
-      : "Plan de Evaluación / Demo";
+      : curState.status === "GRACE"
+      ? "En Período de Gracia — Renovación Pendiente"
+      : curState.status === "TRIAL"
+      ? "Período de Prueba Activo"
+      : `Plan ${lic.plan || "PRO"} Activo`;
+
+    const isCloudAdminConnected = Array.isArray(liveAdminSubscribers);
+    const displayedClients = isCloudAdminConnected ? liveAdminSubscribers : mc.saasClients;
+    const cfg = Object.assign({}, DEFAULT_PAYMENT_CFG, livePaymentCfg || {});
 
     sectionEl.innerHTML = `
       <div class="tabs-bar">
         <button type="button" class="tab-btn ${activeMultiTab === "clinics" ? "active" : ""}" data-mu-tab="clinics">🏥 Mis Consultorios (${mc.clinics.length})</button>
-        <button type="button" class="tab-btn ${activeMultiTab === "reception" ? "active" : ""}" data-mu-tab="reception">👩‍💼 Modo Recepción / Secretaria</button>
-        <button type="button" class="tab-btn ${activeMultiTab === "license" ? "active" : ""}" data-mu-tab="license">💎 Mi Licencia y Plan</button>
-        ${isOwner ? `<button type="button" class="tab-btn ${activeMultiTab === "admin" ? "active" : ""}" data-mu-tab="admin">🚀 Admin SaaS (${mc.saasClients.length})</button>` : ""}
+        <button type="button" class="tab-btn ${activeMultiTab === "reception" ? "active" : ""}" data-mu-tab="reception">👩‍💼 Modo Recepción</button>
+        <button type="button" class="tab-btn ${activeMultiTab === "license" ? "active" : ""}" data-mu-tab="license">💎 Mi Suscripción</button>
+        ${isOwner ? `<button type="button" class="tab-btn ${activeMultiTab === "admin" ? "active" : ""}" data-mu-tab="admin">🚀 Admin SaaS (${displayedClients.length})</button>` : ""}
       </div>
 
       ${
@@ -816,327 +1028,319 @@
           ? `
         <div class="card">
           <div class="card-header wrap">
-            <div>
-              <h4>Mis Consultorios y Sedes Médicas</h4>
-              <p class="card-subtitle">Si atiendes en más de un centro (ej. clínica privada y hospital), cambia de sede en 1 clic desde la barra superior para actualizar ciudad, teléfono, WhatsApp y papelería.</p>
-            </div>
+            <div><h4>Mis Consultorios y Sedes Médicas</h4><p class="card-subtitle">Cambia de sede en 1 clic desde la barra superior para actualizar ciudad, teléfono, WhatsApp y papelería.</p></div>
             <button type="button" id="btn-mu-new-clinic" class="btn btn-primary btn-sm">+ Agregar Sede / Consultorio</button>
           </div>
-
           <div class="clinic-cards-grid">
-            ${mc.clinics
-              .map((c) => {
-                const isAct = c.id === mc.activeClinicId;
-                return `
-                  <div class="clinic-card ${isAct ? "is-active" : ""}">
-                    <div>
-                      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.4rem;">
-                        <strong style="color:var(--doc-primary); font-size:0.96rem;">🏥 ${API.escapeHtml(c.name)}</strong>
-                        ${isAct ? `<span class="badge-pill badge-drive-ok">✓ Activa</span>` : ""}
-                      </div>
-                      <div style="font-size:0.82rem; color:var(--text-main); line-height:1.55;">
-                        ${c.city ? `<div>🌆 <strong>Ciudad:</strong> ${API.escapeHtml(c.city)}</div>` : ""}
-                        ${c.address ? `<div>📍 <strong>Dirección:</strong> ${API.escapeHtml(c.address)}</div>` : ""}
-                        ${c.phone ? `<div>📞 <strong>Teléfono:</strong> ${API.escapeHtml(c.phone)}</div>` : ""}
-                        ${c.hours ? `<div>🕒 <strong>Horario:</strong> ${API.escapeHtml(c.hours)}</div>` : ""}
-                        <div style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;">
-                          ${c.showInFooter ? "✓ Se imprime dirección en pie de papelería" : "Pie de papelería estándar (teléfono/correo/IG)"}
-                        </div>
-                      </div>
+            ${mc.clinics.map((c) => {
+              const isAct = c.id === mc.activeClinicId;
+              return `
+                <div class="clinic-card ${isAct ? "is-active" : ""}">
+                  <div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.4rem;">
+                      <strong style="color:var(--doc-primary);font-size:0.96rem;">🏥 ${API.escapeHtml(c.name)}</strong>
+                      ${isAct ? `<span class="badge-pill badge-drive-ok">✓ Activa</span>` : ""}
                     </div>
-                    <div class="toolbar-inline">
-                      ${!isAct ? `<button type="button" class="btn btn-xs btn-primary" data-cli-activate="${c.id}">Usar esta Sede</button>` : ""}
-                      <button type="button" class="btn btn-xs btn-outline" data-cli-edit="${c.id}">✏️ Editar</button>
-                      ${mc.clinics.length > 1 ? `<button type="button" class="btn btn-xs btn-danger-outline" data-cli-del="${c.id}">✕</button>` : ""}
+                    <div style="font-size:0.82rem;line-height:1.55;">
+                      ${c.city ? `<div>🌆 <strong>Ciudad:</strong> ${API.escapeHtml(c.city)}</div>` : ""}
+                      ${c.address ? `<div>📍 <strong>Dirección:</strong> ${API.escapeHtml(c.address)}</div>` : ""}
+                      ${c.phone ? `<div>📞 <strong>Teléfono:</strong> ${API.escapeHtml(c.phone)}</div>` : ""}
+                      ${c.hours ? `<div>🕒 <strong>Horario:</strong> ${API.escapeHtml(c.hours)}</div>` : ""}
                     </div>
-                  </div>`;
-              })
-              .join("")}
+                  </div>
+                  <div class="toolbar-inline">
+                    ${!isAct ? `<button type="button" class="btn btn-xs btn-primary" data-cli-activate="${c.id}">Usar esta Sede</button>` : ""}
+                    <button type="button" class="btn btn-xs btn-outline" data-cli-edit="${c.id}">✏️ Editar</button>
+                    ${mc.clinics.length > 1 ? `<button type="button" class="btn btn-xs btn-danger-outline" data-cli-del="${c.id}">✕</button>` : ""}
+                  </div>
+                </div>`;
+            }).join("")}
           </div>
         </div>`
           : activeMultiTab === "reception"
           ? `
         <div class="card">
-          <div class="card-header">
-            <div>
-              <h4>Modo Recepción / Secretaria (Protegido con PIN del Médico)</h4>
-              <p class="card-subtitle">Ideal cuando tu secretaria o asistente usa la computadora del consultorio para agendar citas, enviar WhatsApp, registrar datos de pacientes y cobrar en caja — sin poder ver ni modificar historias clínicas ni recetas.</p>
-            </div>
-          </div>
-
+          <div class="card-header"><div><h4>Modo Recepción / Secretaria (Protegido con PIN)</h4><p class="card-subtitle">Permite agendar citas, enviar WhatsApp, registrar pacientes y cobrar en caja bloqueando historias clínicas y recetas.</p></div></div>
           <div class="form-row cols-2" style="max-width:680px;">
-            <div class="form-group">
-              <label for="mu-sec-name">Nombre de la Asistente / Recepción</label>
-              <input type="text" id="mu-sec-name" value="${API.escapeHtml(mc.secretaryName || "Recepción / Asistente")}" />
-            </div>
-            <div class="form-group">
-              <label for="mu-doctor-pin">PIN de Médico (4 a 6 dígitos) ${mc.doctorPinHash ? "— Ya configurado" : "— Obligatorio"}</label>
-              <input type="password" id="mu-doctor-pin" inputmode="numeric" maxlength="8" placeholder="${mc.doctorPinHash ? "Dejar vacío para conservar actual" : "Ej. 1234"}" />
-            </div>
+            <div class="form-group"><label for="mu-sec-name">Nombre de la Asistente</label><input type="text" id="mu-sec-name" value="${API.escapeHtml(mc.secretaryName || "Recepción / Asistente")}" /></div>
+            <div class="form-group"><label for="mu-doctor-pin">PIN de Médico (4–6 dígitos) ${mc.doctorPinHash ? "— Configurado" : "— Obligatorio"}</label><input type="password" id="mu-doctor-pin" inputmode="numeric" maxlength="8" placeholder="${mc.doctorPinHash ? "Dejar vacío para conservar" : "Ej. 1234"}" /></div>
           </div>
-
           <div class="toolbar-inline" style="margin-top:0.5rem;">
-            <button type="button" id="btn-mu-save-pin" class="btn btn-outline">💾 Guardar PIN y Nombre</button>
+            <button type="button" id="btn-mu-save-pin" class="btn btn-outline">💾 Guardar PIN</button>
             <button type="button" id="btn-mu-enter-reception" class="btn btn-accent">👩‍💼 Activar Modo Recepción Ahora</button>
-          </div>
-
-          <div style="margin-top:1.25rem; padding:0.9rem 1rem; background:var(--bg-subtle); border:1px solid var(--border-color); border-radius:8px; font-size:0.82rem;">
-            <strong>Permisos activos en Modo Recepción:</strong>
-            <div style="margin-top:0.4rem; display:grid; grid-template-columns:1fr 1fr; gap:0.5rem;">
-              <div>✅ Ver Inicio, Calendario y Agenda Semanal<br/>✅ Confirmar citas, Sala de Espera y WhatsApp<br/>✅ Registrar / editar ficha básica de pacientes<br/>✅ Registrar pagos en Caja e imprimir Recibos</div>
-              <div>🔒 Bloqueado: Historias Clínicas y Evoluciones<br/>🔒 Bloqueado: Buscador Clínico y Escalas<br/>🔒 Bloqueado: Recetario, Protocolos y Plantillas<br/>🔒 Bloqueado: Configuración y Respaldos</div>
-            </div>
           </div>
         </div>`
           : activeMultiTab === "license"
           ? `
         <div class="license-hero">
           <div>
-            <span class="badge-pill badge-drive-ok" style="margin-bottom:6px; display:inline-block;">${API.escapeHtml(planLabel)}</span>
+            <span class="badge-pill badge-drive-ok" style="margin-bottom:6px;display:inline-block;">${API.escapeHtml(planLabel)}</span>
             <h4 style="color:var(--doc-primary);">${API.escapeHtml(ws.accountEmail || "")}</h4>
-            <p class="card-subtitle">
-              Almacenamiento clínico privado en tu propio Google Drive (<code>MedDesk_Consultorio/</code>).
-              ${lic.expiresAt ? ` • Vigencia hasta: <strong>${Templates.formatDateDisplay(lic.expiresAt)}</strong>` : ""}
-            </p>
+            <p class="card-subtitle">Expedientes privados en tu Google Drive.${curState.expiresAt ? ` • Vigencia hasta: <strong>${Templates.formatDateDisplay(curState.expiresAt)}</strong>` : ""}</p>
           </div>
-          ${lic.key ? `<span class="license-key-code">${API.escapeHtml(lic.key)}</span>` : ""}
+          <div class="toolbar-inline">
+            <button type="button" id="btn-lic-open-pay" class="btn btn-accent btn-sm">💳 Renovar / Ver Datos Banreservas</button>
+            <button type="button" id="btn-lic-recheck" class="btn btn-outline btn-sm">🔄 Verificar Estado</button>
+          </div>
         </div>
-
         <div class="card">
-          <div class="card-header">
-            <div>
-              <h4>Activar o Renovar Llave de Licencia</h4>
-              <p class="card-subtitle">Si adquiriste una suscripción de ${CONFIG.PLATFORM_NAME}, pega aquí la llave de activación asociada a tu correo Gmail.</p>
-            </div>
-          </div>
-          <div class="form-row cols-2" style="max-width:680px; align-items:end;">
-            <div class="form-group" style="margin-bottom:0;">
-              <label for="mu-license-input">Llave de Activación</label>
-              <input type="text" id="mu-license-input" placeholder="MDK-PRO-20271231-XXXXXX" value="${API.escapeHtml(lic.key || "")}" />
-            </div>
-            <button type="button" id="btn-mu-activate-key" class="btn btn-primary">🔑 Validar y Activar Licencia</button>
+          <div class="card-header"><div><h4>Activar Llave Manual de Respaldo</h4></div></div>
+          <div class="form-row cols-2" style="max-width:680px;align-items:end;">
+            <div class="form-group" style="margin-bottom:0;"><label for="mu-license-input">Llave</label><input type="text" id="mu-license-input" placeholder="MDK-PRO-20271231-XXXXXX" value="${API.escapeHtml(lic.key || "")}" /></div>
+            <button type="button" id="btn-mu-activate-key" class="btn btn-primary">🔑 Activar Llave</button>
           </div>
         </div>`
           : `
-        <div class="card" style="margin-bottom:1.1rem;">
+        <div class="card" style="margin-bottom:1rem;">
           <div class="card-header wrap">
             <div>
-              <h4>🚀 Panel Comercial SaaS — Médicos Licenciados (${mc.saasClients.length})</h4>
-              <p class="card-subtitle">Exclusivo de tu cuenta propietaria. Crea licencias vinculadas al correo de cada médico comprador y envíalas por WhatsApp en 1 clic.</p>
+              <h4>🔌 Conexión con Registro Central (Google Sheets + Apps Script)</h4>
+              <p class="card-subtitle">Controla altas, renovaciones (+30d / +1 año), 2 días de gracia y tus datos de Banreservas en vivo.</p>
             </div>
             <div class="toolbar-inline">
-              <button type="button" id="btn-saas-export-csv" class="btn btn-sm btn-outline">📊 Exportar Clientes (.CSV)</button>
-              <button type="button" id="btn-saas-new-client" class="btn btn-sm btn-primary">+ Nuevo Médico Cliente</button>
+              ${liveAdminSheetUrl ? `<a href="${API.escapeHtml(liveAdminSheetUrl)}" target="_blank" rel="noopener" class="btn btn-sm btn-outline">📊 Abrir Google Sheet</a>` : ""}
+              <button type="button" id="btn-admin-preview-paywall" class="btn btn-sm btn-accent">👁️ Probar Pantalla de Pago</button>
             </div>
           </div>
+          <div class="form-row cols-2" style="margin-bottom:0.7rem;">
+            <div class="form-group" style="margin-bottom:0;"><label for="admin-api-url">URL de la Aplicación Web (Apps Script)</label><input type="text" id="admin-api-url" placeholder="https://script.google.com/macros/s/.../exec" value="${API.escapeHtml(getActiveRegistryUrl(ws))}" /></div>
+            <div class="form-group" style="margin-bottom:0;"><label for="admin-secret-input">Clave Secreta de Administrador (ADMIN_SECRET)</label><input type="password" id="admin-secret-input" placeholder="La misma clave de tu Apps Script" value="${API.escapeHtml(mc.saasAdmin.adminSecret || "")}" /></div>
+          </div>
+          <div class="toolbar-inline">
+            <button type="button" id="btn-admin-connect-sheet" class="btn btn-sm btn-primary">🔄 Guardar y Conectar con Google Sheets</button>
+            <span class="help-text" style="margin:0;">${isCloudAdminConnected ? "✅ Conectado en vivo con tu Google Sheet." : "ℹ️ Pega también la URL en SAAS_REGISTRY_URL (mod_multiusuario_saas.js) para activar el portero en todos los médicos."}</span>
+          </div>
+        </div>
 
+        <div class="card" style="margin-bottom:1rem;">
+          <div class="card-header wrap">
+            <div><h4>🚀 Suscriptores MedDesk (${displayedClients.length}) ${isCloudAdminConnected ? "• En vivo" : "• Local"}</h4><p class="card-subtitle">Renueva con 1 clic al confirmar la transferencia en tu app de Banreservas.</p></div>
+            <div class="toolbar-inline">
+              ${isCloudAdminConnected ? `<button type="button" id="btn-saas-refresh-list" class="btn btn-sm btn-outline">🔄 Refrescar</button>` : ""}
+              <button type="button" id="btn-saas-export-csv" class="btn btn-sm btn-outline">📊 CSV</button>
+              <button type="button" id="btn-saas-new-client" class="btn btn-sm btn-primary">+ Nuevo Suscriptor</button>
+            </div>
+          </div>
           <div class="table-responsive">
             <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Médico / Especialidad</th>
-                  <th>Correo Gmail</th>
-                  <th>Plan / Vence</th>
-                  <th>Llave de Licencia</th>
-                  <th>Estado</th>
-                  <th>Acciones</th>
-                </tr>
-              </thead>
+              <thead><tr><th>Médico / Especialidad</th><th>Correo Gmail</th><th>Plan / Vence</th><th>Estado</th><th>Acciones Rápidas</th></tr></thead>
               <tbody>
-                ${
-                  mc.saasClients.length
-                    ? mc.saasClients
-                        .map(
-                          (c) => `
-                        <tr>
-                          <td><strong>${API.escapeHtml(c.name)}</strong><br><small style="color:var(--text-muted);">${API.escapeHtml(c.specialty || "Médico")}</small></td>
-                          <td>${API.escapeHtml(c.email)}</td>
-                          <td><strong>${API.escapeHtml(c.plan)}</strong><br><small>${Templates.formatDateDisplay(c.expiresAt)}</small></td>
-                          <td><span class="license-key-code">${API.escapeHtml(c.licenseKey)}</span></td>
-                          <td><span class="badge-pill ${c.status === "Activa" ? "badge-drive-ok" : "badge-drive-warn"}">${API.escapeHtml(c.status)}</span></td>
-                          <td>
-                            <div class="toolbar-inline">
-                              <button type="button" class="btn btn-xs btn-outline" data-saas-copy="${c.id}">📋 Copiar</button>
-                              <button type="button" class="btn btn-xs btn-success" data-saas-wa="${c.id}">📲 WA</button>
-                              <button type="button" class="btn btn-xs btn-outline" data-saas-edit="${c.id}">✏️</button>
-                              <button type="button" class="btn btn-xs btn-danger-outline" data-saas-del="${c.id}">✕</button>
-                            </div>
-                          </td>
-                        </tr>`
-                        )
-                        .join("")
-                    : `<tr><td colspan="6" class="empty-state">Aún no has registrado médicos clientes. Pulsa "+ Nuevo Médico Cliente" para generar tu primera licencia comercial.</td></tr>`
-                }
+                ${displayedClients.length ? displayedClients.map((c, idx) => {
+                  const stKey = c.computedStatus || c.manualStatus || c.status || "ACTIVE";
+                  const isSusp = String(c.manualStatus || c.status || "").toLowerCase() === "suspendida";
+                  return `
+                    <tr>
+                      <td><strong>${API.escapeHtml(c.name || c.email)}</strong><br><small style="color:var(--text-muted);">${API.escapeHtml(c.specialty || "Médico")}${c.phone ? " • " + API.escapeHtml(c.phone) : ""}</small></td>
+                      <td>${API.escapeHtml(c.email)}</td>
+                      <td><strong>${API.escapeHtml(c.plan || "PRO")}</strong><br><small>Vence: ${Templates.formatDateDisplay(c.expiresAt)}</small></td>
+                      <td>${statusPillHtml(stKey)}</td>
+                      <td>
+                        <div class="toolbar-inline">
+                          ${isCloudAdminConnected ? `<button type="button" class="btn btn-xs btn-primary" data-sheet-renew="${API.escapeHtml(c.email)}|30|PRO">+30d</button>` : ""}
+                          ${isCloudAdminConnected ? `<button type="button" class="btn btn-xs btn-accent" data-sheet-renew="${API.escapeHtml(c.email)}|365|PRO">+1 año</button>` : ""}
+                          ${isCloudAdminConnected ? `<button type="button" class="btn btn-xs btn-outline" data-sheet-toggle="${API.escapeHtml(c.email)}|${isSusp ? "Activa" : "Suspendida"}" title="${isSusp ? "Reactivar" : "Suspender"}">${isSusp ? "▶️" : "⏸️"}</button>` : ""}
+                          <button type="button" class="btn btn-xs btn-success" data-saas-wa-idx="${idx}">📲 WA</button>
+                          <button type="button" class="btn btn-xs btn-outline" data-saas-edit-idx="${idx}">✏️</button>
+                        </div>
+                      </td>
+                    </tr>`;
+                }).join("") : `<tr><td colspan="5" class="empty-state">Sin suscriptores todavía. Conecta tu Google Sheet arriba o agrega el primero.</td></tr>`}
               </tbody>
             </table>
           </div>
         </div>
 
         <div class="card">
-          <div class="card-header">
-            <h4>📋 Checklist para Lanzamiento Comercial de ${CONFIG.PLATFORM_NAME}</h4>
+          <div class="card-header"><div><h4>🏦 Datos Banreservas, Precios y Reglas de Gracia</h4><p class="card-subtitle">Se guardan en <code>Config_Pagos</code> de tu Google Sheet y actualizan al instante la pantalla de pago de todos los médicos.</p></div></div>
+          <div class="form-row cols-3">
+            <div class="form-group"><label>Banco</label><input type="text" id="cfg-banco" value="${API.escapeHtml(cfg.banco)}" /></div>
+            <div class="form-group"><label>Titular</label><input type="text" id="cfg-titular" value="${API.escapeHtml(cfg.titular)}" /></div>
+            <div class="form-group"><label>Tipo de cuenta</label><input type="text" id="cfg-tipo" value="${API.escapeHtml(cfg.tipo_cuenta)}" /></div>
           </div>
-          <div style="font-size:0.83rem; line-height:1.7; color:var(--text-main);">
-            <div>1. <strong>Dominio propio (opcional):</strong> Conecta tu dominio comercial en GitHub Pages (<em>Settings → Pages → Custom domain</em>) y agrégalo en Google Cloud → Orígenes JS autorizados.</div>
-            <div>2. <strong>Publicar Google OAuth a Producción:</strong> En Google Cloud → <em>Google Auth Platform → Público</em>, cambia de <em>Prueba</em> a <em>En producción</em>. Como solo usamos el permiso no-restringido <code>drive.file</code> (privado por app), la verificación de Google es rápida y sin auditoría costosa.</div>
-            <div>3. <strong>Entregar acceso a cada colega:</strong> Registra al médico en la tabla de arriba, envíale el enlace web + su llave por WhatsApp y en 2 minutos entra con su propio Gmail, sube su logo y guarda sus expedientes en su propio Google Drive (costo de servidor $0 para ti).</div>
+          <div class="form-row cols-3">
+            <div class="form-group"><label>Número de cuenta Banreservas *</label><input type="text" id="cfg-cuenta" value="${API.escapeHtml(cfg.numero_cuenta)}" /></div>
+            <div class="form-group"><label>Cédula / RNC (opcional)</label><input type="text" id="cfg-rnc" value="${API.escapeHtml(cfg.cedula_rnc)}" /></div>
+            <div class="form-group"><label>WhatsApp de comprobantes</label><input type="text" id="cfg-wa" value="${API.escapeHtml(cfg.whatsapp_soporte)}" /></div>
           </div>
+          <div class="form-row cols-3">
+            <div class="form-group"><label>Precio Mensual</label><input type="text" id="cfg-pmes" value="${API.escapeHtml(cfg.precio_mensual)}" /></div>
+            <div class="form-group"><label>Precio Anual</label><input type="text" id="cfg-panio" value="${API.escapeHtml(cfg.precio_anual)}" /></div>
+            <div class="form-group"><label>Precio Clínica</label><input type="text" id="cfg-pcli" value="${API.escapeHtml(cfg.precio_clinica)}" /></div>
+          </div>
+          <div class="form-row cols-2">
+            <div class="form-group"><label>Días prueba nuevos médicos (0 = exige pago inmediato)</label><input type="number" min="0" max="60" id="cfg-trial" value="${API.escapeHtml(cfg.dias_prueba_nuevos)}" /></div>
+            <div class="form-group"><label>Días de gracia tras vencer</label><input type="number" min="0" max="15" id="cfg-grace" value="${API.escapeHtml(cfg.dias_gracia_defecto)}" /></div>
+          </div>
+          <div class="form-row cols-2">
+            <div class="form-group"><label>Link pago Tarjeta Mensual (opcional)</label><input type="text" id="cfg-link-mes" placeholder="https://..." value="${API.escapeHtml(cfg.link_pago_tarjeta_mensual)}" /></div>
+            <div class="form-group"><label>Link pago Tarjeta Anual (opcional)</label><input type="text" id="cfg-link-anio" placeholder="https://..." value="${API.escapeHtml(cfg.link_pago_tarjeta_anual)}" /></div>
+          </div>
+          <button type="button" id="btn-admin-save-paycfg" class="btn btn-primary">💾 Guardar Datos Banreservas y Reglas en Google Sheets</button>
         </div>`
       }
     `;
 
-    // Tabs
-    sectionEl.querySelectorAll("[data-mu-tab]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        activeMultiTab = btn.dataset.muTab;
-        renderMultiView(sectionEl);
-      });
+    sectionEl.querySelectorAll("[data-mu-tab]").forEach((b) => {
+      b.addEventListener("click", () => { activeMultiTab = b.dataset.muTab; renderMultiView(sectionEl); });
     });
 
-    // Eventos Tab Consultorios
     if (activeMultiTab === "clinics") {
       document.getElementById("btn-mu-new-clinic").addEventListener("click", () => openClinicModal(null));
-      sectionEl.querySelectorAll("[data-cli-activate]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          mc.activeClinicId = btn.dataset.cliActivate;
-          applyActiveClinicToWorkspace(ws, false);
-          renderMultiView(sectionEl);
-        });
-      });
-      sectionEl.querySelectorAll("[data-cli-edit]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const c = mc.clinics.find((x) => x.id === btn.dataset.cliEdit);
-          if (c) openClinicModal(c);
-        });
-      });
-      sectionEl.querySelectorAll("[data-cli-del]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const c = mc.clinics.find((x) => x.id === btn.dataset.cliDel);
-          if (!c || mc.clinics.length <= 1 || !confirm(`¿Eliminar la sede "${c.name}"?`)) return;
-          mc.clinics = mc.clinics.filter((x) => x.id !== c.id);
-          if (mc.activeClinicId === c.id) mc.activeClinicId = mc.clinics[0].id;
-          applyActiveClinicToWorkspace(ws, false);
-          renderMultiView(sectionEl);
-        });
-      });
+      sectionEl.querySelectorAll("[data-cli-activate]").forEach((b) => b.addEventListener("click", () => { mc.activeClinicId = b.dataset.cliActivate; applyActiveClinicToWorkspace(ws, false); renderMultiView(sectionEl); }));
+      sectionEl.querySelectorAll("[data-cli-edit]").forEach((b) => b.addEventListener("click", () => { const c = mc.clinics.find((x) => x.id === b.dataset.cliEdit); if (c) openClinicModal(c); }));
+      sectionEl.querySelectorAll("[data-cli-del]").forEach((b) => b.addEventListener("click", () => {
+        const c = mc.clinics.find((x) => x.id === b.dataset.cliDel);
+        if (!c || mc.clinics.length <= 1 || !confirm(`¿Eliminar la sede "${c.name}"?`)) return;
+        mc.clinics = mc.clinics.filter((x) => x.id !== c.id);
+        if (mc.activeClinicId === c.id) mc.activeClinicId = mc.clinics[0].id;
+        applyActiveClinicToWorkspace(ws, false);
+        renderMultiView(sectionEl);
+      }));
     }
 
-    // Eventos Tab Recepción
     if (activeMultiTab === "reception") {
       const savePinSettings = () => {
         mc.secretaryName = document.getElementById("mu-sec-name").value.trim() || "Recepción / Asistente";
         const newPin = document.getElementById("mu-doctor-pin").value.trim();
         if (newPin) {
-          if (newPin.length < 4) {
-            API.showToast("El PIN del médico debe tener al menos 4 dígitos.");
-            return false;
-          }
+          if (newPin.length < 4) { API.showToast("El PIN debe tener al menos 4 dígitos."); return false; }
           mc.doctorPinHash = hashPin(newPin);
         }
         API.saveAndRefresh();
         return true;
       };
-
-      document.getElementById("btn-mu-save-pin").addEventListener("click", () => {
-        if (savePinSettings()) {
-          renderMultiView(sectionEl);
-          API.showToast("Configuración de Modo Recepción guardada.");
-        }
-      });
-
+      document.getElementById("btn-mu-save-pin").addEventListener("click", () => { if (savePinSettings()) { renderMultiView(sectionEl); API.showToast("PIN guardado."); } });
       document.getElementById("btn-mu-enter-reception").addEventListener("click", () => {
         if (!savePinSettings()) return;
-        if (!mc.doctorPinHash) {
-          API.showToast("Configura primero un PIN de Médico (mínimo 4 dígitos) para poder desbloquear después.");
-          document.getElementById("mu-doctor-pin").focus();
-          return;
-        }
+        if (!mc.doctorPinHash) { API.showToast("Configura primero un PIN de Médico (mínimo 4 dígitos)."); return; }
         setReceptionModeFlag(true);
         applyReceptionModeUI();
         API.navigateTo("dashboard");
-        API.showToast("Modo Recepción activado. Historias clínicas bloqueadas con PIN.");
+        API.showToast("Modo Recepción activado.");
       });
     }
 
-    // Eventos Tab Licencia
     if (activeMultiTab === "license") {
+      document.getElementById("btn-lic-open-pay").addEventListener("click", () => openPaymentOverlay(false));
+      document.getElementById("btn-lic-recheck").addEventListener("click", async () => {
+        await verifyCentralSubscription(ws, true);
+        renderMultiView(sectionEl);
+        API.showToast("Estado de suscripción actualizado.");
+      });
       document.getElementById("btn-mu-activate-key").addEventListener("click", () => {
         const key = document.getElementById("mu-license-input").value.trim();
         const res = validateLicenseKey(key, ws.accountEmail);
-        if (!res.valid) {
-          API.showToast(res.reason);
-          return;
-        }
+        if (!res.valid) { API.showToast(res.reason); return; }
         mc.license.plan = res.planCode;
         mc.license.key = key.toUpperCase();
         mc.license.expiresAt = res.expiresAt;
         API.saveAndRefresh();
         renderMultiView(sectionEl);
-        API.showToast(`¡Licencia ${res.planCode} activada hasta ${Templates.formatDateDisplay(res.expiresAt)}!`);
+        API.showToast(`¡Llave ${res.planCode} activada hasta ${Templates.formatDateDisplay(res.expiresAt)}!`);
       });
     }
 
-    // Eventos Tab Admin SaaS
     if (activeMultiTab === "admin" && isOwner) {
+      document.getElementById("btn-admin-preview-paywall").addEventListener("click", () => openPaymentOverlay(false));
       document.getElementById("btn-saas-new-client").addEventListener("click", () => openSaasClientModal(null));
-      document.getElementById("btn-saas-export-csv").addEventListener("click", () => exportSaasClientsCSV(mc.saasClients));
+      document.getElementById("btn-saas-export-csv").addEventListener("click", () => exportSaasClientsCSV(displayedClients));
+      const refreshBtn = document.getElementById("btn-saas-refresh-list");
+      if (refreshBtn) refreshBtn.addEventListener("click", () => loadAdminSubscribersFromSheet(ws, true));
 
-      sectionEl.querySelectorAll("[data-saas-copy]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const c = mc.saasClients.find((x) => x.id === btn.dataset.saasCopy);
-          if (!c) return;
-          if (navigator.clipboard) navigator.clipboard.writeText(c.licenseKey).catch(() => {});
-          API.showToast(`Llave copiada: ${c.licenseKey}`);
+      document.getElementById("btn-admin-connect-sheet").addEventListener("click", async () => {
+        mc.saasAdmin.apiUrl = document.getElementById("admin-api-url").value.trim();
+        mc.saasAdmin.adminSecret = document.getElementById("admin-secret-input").value.trim();
+        API.saveAndRefresh();
+        const ok = await loadAdminSubscribersFromSheet(ws, true);
+        if (ok) API.showToast("¡Conectado en vivo con tu Google Sheet de suscripciones!");
+      });
+
+      sectionEl.querySelectorAll("[data-sheet-renew]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const [email, days, plan] = btn.dataset.sheetRenew.split("|");
+          btn.disabled = true;
+          try {
+            const res = await callRegistryPost(getActiveRegistryUrl(ws), { action: "admin_renew", adminSecret: mc.saasAdmin.adminSecret, email, days: Number(days), plan });
+            if (!res || !res.ok) throw new Error((res && res.error) || "Error");
+            API.showToast(`Renovado ${email} hasta ${Templates.formatDateDisplay(res.expiresAt)}`);
+            await loadAdminSubscribersFromSheet(ws, true);
+          } catch (err) { API.showToast("Error renovando: " + err.message); btn.disabled = false; }
         });
       });
 
-      sectionEl.querySelectorAll("[data-saas-wa]").forEach((btn) => {
+      sectionEl.querySelectorAll("[data-sheet-toggle]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const [email, nextSt] = btn.dataset.sheetToggle.split("|");
+          btn.disabled = true;
+          try {
+            const res = await callRegistryPost(getActiveRegistryUrl(ws), { action: "admin_set_status", adminSecret: mc.saasAdmin.adminSecret, email, manualStatus: nextSt });
+            if (!res || !res.ok) throw new Error((res && res.error) || "Error");
+            API.showToast(`${email} → ${nextSt}`);
+            await loadAdminSubscribersFromSheet(ws, true);
+          } catch (err) { API.showToast("Error actualizando estado: " + err.message); btn.disabled = false; }
+        });
+      });
+
+      sectionEl.querySelectorAll("[data-saas-wa-idx]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          const c = mc.saasClients.find((x) => x.id === btn.dataset.saasWa);
+          const c = displayedClients[Number(btn.dataset.saasWaIdx)];
           if (!c) return;
-          const digits = String(c.phone || "").replace(/\D/g, "");
-          const phone = digits.length === 10 && /^(809|829|849)/.test(digits) ? "1" + digits : digits;
+          const phone = normalizeWaPhone(c.phone);
           const msg =
-            `¡Hola ${c.name}! Bienvenido(a) a *${CONFIG.PLATFORM_NAME}*.\n\n` +
-            `Tu licencia *${c.plan}* está lista:\n` +
-            `🌐 Enlace web: ${window.location.origin}${window.location.pathname}\n` +
-            `📧 Cuenta Gmail: ${c.email}\n` +
-            `🔑 Llave de activación: *${c.licenseKey}*\n` +
-            `📅 Vigencia hasta: ${Templates.formatDateDisplay(c.expiresAt)}\n\n` +
-            `Al entrar con tu Gmail, ve a *Sedes y Equipo → Mi Licencia* y pega tu llave. Tus expedientes se guardarán de forma privada en tu propio Google Drive.`;
-          const url = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
-          window.open(url, "_blank", "noopener");
+            `¡Hola ${c.name || "Colega"}! Te escribimos desde *${CONFIG.PLATFORM_NAME}*.\n\n` +
+            `📧 Cuenta Gmail: ${c.email}\n💎 Plan: ${c.plan || "PRO"}\n📅 Vigencia hasta: ${Templates.formatDateDisplay(c.expiresAt)}\n🌐 Acceso web: ${window.location.origin}${window.location.pathname}`;
+          window.open(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
         });
       });
 
-      sectionEl.querySelectorAll("[data-saas-edit]").forEach((btn) => {
+      sectionEl.querySelectorAll("[data-saas-edit-idx]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          const c = mc.saasClients.find((x) => x.id === btn.dataset.saasEdit);
+          const c = displayedClients[Number(btn.dataset.saasEditIdx)];
           if (c) openSaasClientModal(c);
         });
       });
 
-      sectionEl.querySelectorAll("[data-saas-del]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const c = mc.saasClients.find((x) => x.id === btn.dataset.saasDel);
-          if (!c || !confirm(`¿Eliminar a ${c.name} del registro de clientes?`)) return;
-          mc.saasClients = mc.saasClients.filter((x) => x.id !== c.id);
-          API.saveAndRefresh();
-          renderMultiView(sectionEl);
-          API.showToast("Cliente eliminado del registro.");
-        });
+      document.getElementById("btn-admin-save-paycfg").addEventListener("click", async () => {
+        const newCfg = {
+          banco: document.getElementById("cfg-banco").value.trim(),
+          titular: document.getElementById("cfg-titular").value.trim(),
+          tipo_cuenta: document.getElementById("cfg-tipo").value.trim(),
+          numero_cuenta: document.getElementById("cfg-cuenta").value.trim(),
+          cedula_rnc: document.getElementById("cfg-rnc").value.trim(),
+          whatsapp_soporte: document.getElementById("cfg-wa").value.trim(),
+          precio_mensual: document.getElementById("cfg-pmes").value.trim(),
+          precio_anual: document.getElementById("cfg-panio").value.trim(),
+          precio_clinica: document.getElementById("cfg-pcli").value.trim(),
+          dias_prueba_nuevos: document.getElementById("cfg-trial").value.trim(),
+          dias_gracia_defecto: document.getElementById("cfg-grace").value.trim(),
+          link_pago_tarjeta_mensual: document.getElementById("cfg-link-mes").value.trim(),
+          link_pago_tarjeta_anual: document.getElementById("cfg-link-anio").value.trim()
+        };
+        livePaymentCfg = Object.assign({}, DEFAULT_PAYMENT_CFG, newCfg);
+
+        const regUrl = getActiveRegistryUrl(ws);
+        const secret = (mc.saasAdmin && mc.saasAdmin.adminSecret) || "";
+        if (regUrl && secret) {
+          try {
+            const res = await callRegistryPost(regUrl, { action: "admin_save_config", adminSecret: secret, config: newCfg });
+            if (!res || !res.ok) throw new Error((res && res.error) || "Error");
+            API.showToast("Datos de Banreservas, precios y reglas guardados en Google Sheets.");
+          } catch (err) { API.showToast("Error guardando en Google Sheets: " + err.message); }
+        } else {
+          API.showToast("Datos cargados en vista previa. Conecta tu Google Sheet arriba para sincronizarlos.");
+        }
       });
     }
   }
 
-  // ==================== 6. REGISTRO Y ARRANCADO ====================
+  // ==================== 8. REGISTRO Y ARRANCADO ====================
   patchSheetFooterForActiveClinic();
 
   API.registerView({
     id: "multiusuario",
     navLabel: "Sedes y Equipo",
     navIcon: "🏢",
-    title: "Consultorios, Modo Recepción y Plan SaaS",
+    title: "Consultorios, Modo Recepción y Suscripciones SaaS",
     insertBefore: "settings",
     onRender: renderMultiView
   });
@@ -1156,11 +1360,12 @@
     applyActiveClinicToWorkspace(ws, true);
     setupReceptionSecurityGuards();
     applyReceptionModeUI();
+    verifyCentralSubscription(ws, false);
+    if (Storage.isOwnerAccount(ws.accountEmail) && getActiveRegistryUrl(ws) && ws.multiClinic.saasAdmin.adminSecret) {
+      loadAdminSubscribersFromSheet(ws, false);
+    }
   });
 
-  if (document.readyState !== "loading") {
-    injectMultiStyles();
-  } else {
-    document.addEventListener("DOMContentLoaded", injectMultiStyles);
-  }
+  if (document.readyState !== "loading") injectMultiStyles();
+  else document.addEventListener("DOMContentLoaded", injectMultiStyles);
 })();
