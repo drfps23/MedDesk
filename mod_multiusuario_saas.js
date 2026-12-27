@@ -1,5 +1,5 @@
 // ============================================================================
-// MÓDULO 8 — mod_multiusuario_saas.js (V2 — Portero Central + Banreservas)
+// MÓDULO 8 — mod_multiusuario_saas.js (V2.8 — Panel Admin Exclusivo + KPIs + Banreservas)
 // - Múltiples Consultorios/Sedes + selector rápido en barra superior
 // - Modo Recepción / Secretaria protegido por PIN del médico
 // - Portero Central de Suscripciones conectado a Google Sheets + Apps Script:
@@ -50,6 +50,7 @@
   let liveAdminSheetUrl = "";
   let liveAdminSubscribers = null;
   let selectedPayPlan = "PRO_MENSUAL";
+  let adminFilterStatus = "ALL";
 
   // ==================== 1. UTILIDADES ====================
   function simpleHash(str) {
@@ -279,6 +280,20 @@
       body.meddesk-reception-mode #template-selector-strip,
       body.meddesk-reception-mode #doc-import-history-box,
       body.meddesk-reception-mode #patient-chart-panel { display:none !important; }
+      .saas-kpi-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:0.7rem; margin-bottom:1rem; }
+      .saas-kpi-box { background:#fff; border:1px solid var(--border-color); border-top:3.5px solid var(--doc-primary); border-radius:10px; padding:0.75rem 0.9rem; }
+      .saas-kpi-box.is-ok { border-top-color:#059669; }
+      .saas-kpi-box.is-trial { border-top-color:#2563eb; }
+      .saas-kpi-box.is-grace { border-top-color:#d97706; }
+      .saas-kpi-box.is-exp { border-top-color:#dc2626; }
+      .saas-kpi-box span { display:block; font-size:0.7rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); }
+      .saas-kpi-box strong { display:block; font-size:1.45rem; color:var(--doc-primary); line-height:1.2; margin-top:2px; }
+      .saas-filter-strip { display:flex; gap:0.4rem; flex-wrap:wrap; margin-bottom:0.8rem; }
+      .saas-filter-pill { border:1px solid var(--border-color); background:#fff; color:var(--text-main); border-radius:99px; padding:0.26rem 0.72rem; font-size:0.76rem; font-weight:600; cursor:pointer; font-family:inherit; }
+      .saas-filter-pill.active { background:var(--doc-primary); color:#fff; border-color:var(--doc-primary); }
+      .nav-item.nav-admin-owner { background:rgba(187,150,79,0.12); color:var(--doc-primary); font-weight:700; border:1px solid rgba(187,150,79,0.4); }
+      .nav-item.nav-admin-owner.active { background:var(--doc-primary); color:#fff; border-color:var(--doc-primary); }
+      @media (max-width:960px) { .saas-kpi-grid { grid-template-columns:repeat(2,1fr); } }
       @media (max-width:700px) { .paywall-plans-grid,.bank-grid { grid-template-columns:1fr; } .paywall-header,.paywall-body { padding:1.1rem; } }
       @media print { .reception-banner,.sub-alert-banner,.paywall-overlay { display:none !important; } }
     `;
@@ -719,7 +734,9 @@
       logoutBtn.addEventListener("click", () => {
         liveSubState = null;
         liveAdminSubscribers = null;
+        adminFilterStatus = "ALL";
         removePaywallAndSubBanners();
+        syncOwnerSidebarShortcut(null);
       });
     }
   }
@@ -965,6 +982,8 @@
       if (rerender) {
         const sec = document.getElementById("view-multiusuario");
         if (sec && sec.classList.contains("active")) renderMultiView(sec);
+        const secAdmin = document.getElementById("view-admin-saas");
+        if (secAdmin && secAdmin.classList.contains("active")) renderOwnerAdminStandalone(secAdmin);
       }
       return true;
     } catch (err) {
@@ -1002,6 +1021,17 @@
 
   // ==================== 7. VISTA PRINCIPAL: SEDES, EQUIPO Y ADMIN SAAS ====================
   function renderMultiView(sectionEl) {
+    try {
+      renderMultiViewInner(sectionEl);
+    } catch (err) {
+      console.error("renderMultiView error:", err);
+      if (sectionEl) {
+        sectionEl.innerHTML = `<div class="card"><h4 style="color:#b91c1c;">Error al cargar la vista</h4><p class="card-subtitle">${API.escapeHtml(err && err.message ? err.message : String(err))}</p></div>`;
+      }
+    }
+  }
+
+  function renderMultiViewInner(sectionEl) {
     const ws = API.getWorkspace();
     const mc = ensureMultiClinic(ws);
     if (!ws || !sectionEl) return;
@@ -1034,6 +1064,26 @@
     const isCloudAdminConnected = Array.isArray(liveAdminSubscribers);
     const displayedClients = isCloudAdminConnected ? liveAdminSubscribers : mc.saasClients;
     const cfg = Object.assign({}, DEFAULT_PAYMENT_CFG, livePaymentCfg || {});
+
+    function normAdminStatus(c) {
+      const s = String(c.computedStatus || c.manualStatus || c.status || "ACTIVE").toUpperCase();
+      if (s === "ACTIVE" || s === "ACTIVA") return "ACTIVE";
+      if (s === "TRIAL" || s === "PRUEBA") return "TRIAL";
+      if (s === "GRACE") return "GRACE";
+      return "EXPIRED";
+    }
+    const adminStats = { total: displayedClients.length, active: 0, trial: 0, grace: 0, expired: 0 };
+    const indexedClients = displayedClients.map((c, origIdx) => {
+      const stKey = normAdminStatus(c);
+      if (stKey === "ACTIVE") adminStats.active++;
+      else if (stKey === "TRIAL") adminStats.trial++;
+      else if (stKey === "GRACE") adminStats.grace++;
+      else adminStats.expired++;
+      return { client: c, origIdx, stKey };
+    });
+    const filteredAdminClients = adminFilterStatus === "ALL"
+      ? indexedClients
+      : indexedClients.filter((e) => e.stKey === adminFilterStatus);
 
     sectionEl.innerHTML = `
       <div class="tabs-bar">
@@ -1133,21 +1183,38 @@
           </div>
         </div>
 
+        <div class="saas-kpi-grid">
+          <div class="saas-kpi-box"><span>Total Suscritos</span><strong>${adminStats.total}</strong></div>
+          <div class="saas-kpi-box is-ok"><span>Activos / Pagos</span><strong>${adminStats.active}</strong></div>
+          <div class="saas-kpi-box is-trial"><span>En Prueba Gratis</span><strong>${adminStats.trial}</strong></div>
+          <div class="saas-kpi-box is-grace"><span>En Gracia (2d)</span><strong>${adminStats.grace}</strong></div>
+          <div class="saas-kpi-box is-exp"><span>Pendientes / Vencidos</span><strong>${adminStats.expired}</strong></div>
+        </div>
+
         <div class="card" style="margin-bottom:1rem;">
           <div class="card-header wrap">
-            <div><h4>🚀 Suscriptores MedDesk (${displayedClients.length}) ${isCloudAdminConnected ? "• En vivo" : "• Local"}</h4><p class="card-subtitle">Renueva con 1 clic al confirmar la transferencia en tu app de Banreservas.</p></div>
+            <div><h4>🚀 Suscriptores MedDesk (${filteredAdminClients.length} de ${displayedClients.length}) ${isCloudAdminConnected ? "• En vivo" : "• Local"}</h4><p class="card-subtitle">Control exclusivo del administrador. Renueva en 1 clic al confirmar la transferencia en Banreservas.</p></div>
             <div class="toolbar-inline">
               ${isCloudAdminConnected ? `<button type="button" id="btn-saas-refresh-list" class="btn btn-sm btn-outline">🔄 Refrescar</button>` : ""}
               <button type="button" id="btn-saas-export-csv" class="btn btn-sm btn-outline">📊 CSV</button>
               <button type="button" id="btn-saas-new-client" class="btn btn-sm btn-primary">+ Nuevo Suscriptor</button>
             </div>
           </div>
+          <div class="saas-filter-strip">
+            <button type="button" class="saas-filter-pill ${adminFilterStatus === "ALL" ? "active" : ""}" data-saas-filter="ALL">Todos (${adminStats.total})</button>
+            <button type="button" class="saas-filter-pill ${adminFilterStatus === "ACTIVE" ? "active" : ""}" data-saas-filter="ACTIVE">Activos (${adminStats.active})</button>
+            <button type="button" class="saas-filter-pill ${adminFilterStatus === "TRIAL" ? "active" : ""}" data-saas-filter="TRIAL">Prueba (${adminStats.trial})</button>
+            <button type="button" class="saas-filter-pill ${adminFilterStatus === "GRACE" ? "active" : ""}" data-saas-filter="GRACE">En Gracia (${adminStats.grace})</button>
+            <button type="button" class="saas-filter-pill ${adminFilterStatus === "EXPIRED" ? "active" : ""}" data-saas-filter="EXPIRED">Pendientes / Vencidos (${adminStats.expired})</button>
+          </div>
           <div class="table-responsive">
             <table class="data-table">
               <thead><tr><th>Médico / Especialidad</th><th>Correo Gmail</th><th>Plan / Vence</th><th>Estado</th><th>Acciones Rápidas</th></tr></thead>
               <tbody>
-                ${displayedClients.length ? displayedClients.map((c, idx) => {
-                  const stKey = c.computedStatus || c.manualStatus || c.status || "ACTIVE";
+                ${filteredAdminClients.length ? filteredAdminClients.map((entry) => {
+                  const c = entry.client;
+                  const idx = entry.origIdx;
+                  const stKey = entry.stKey;
                   const isSusp = String(c.manualStatus || c.status || "").toLowerCase() === "suspendida";
                   return `
                     <tr>
@@ -1165,7 +1232,7 @@
                         </div>
                       </td>
                     </tr>`;
-                }).join("") : `<tr><td colspan="5" class="empty-state">Sin suscriptores todavía. Conecta tu Google Sheet arriba o agrega el primero.</td></tr>`}
+                }).join("") : `<tr><td colspan="5" class="empty-state">${displayedClients.length ? "No hay suscriptores en este filtro." : "Sin suscriptores todavía. Conecta tu Google Sheet arriba o agrega el primero."}</td></tr>`}
               </tbody>
             </table>
           </div>
@@ -1263,6 +1330,12 @@
     }
 
     if (activeMultiTab === "admin" && isOwner) {
+      sectionEl.querySelectorAll("[data-saas-filter]").forEach((fb) => {
+        fb.addEventListener("click", () => {
+          adminFilterStatus = fb.dataset.saasFilter;
+          renderMultiView(sectionEl);
+        });
+      });
       document.getElementById("btn-admin-preview-paywall").addEventListener("click", () => openPaymentOverlay(false));
       document.getElementById("btn-saas-new-client").addEventListener("click", () => openSaasClientModal(null));
       document.getElementById("btn-saas-export-csv").addEventListener("click", () => exportSaasClientsCSV(displayedClients));
@@ -1376,15 +1449,46 @@
     setTimeout(patchPatientsTableForReception, 15);
   });
 
+  function syncOwnerSidebarShortcut(ws) {
+    const nav = document.querySelector(".sidebar-nav");
+    if (!nav) return;
+    const existing = nav.querySelector("[data-owner-admin-shortcut='1']");
+    const ownerOk = Boolean(ws && isVerifiedOwner(ws));
+    if (!ownerOk) {
+      if (existing) existing.remove();
+      return;
+    }
+    if (!existing) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "nav-item nav-admin-owner";
+      btn.dataset.ownerAdminShortcut = "1";
+      btn.innerHTML = `<span class="nav-icon">🚀</span><span>Panel Admin SaaS</span>`;
+      btn.addEventListener("click", () => {
+        activeMultiTab = "admin";
+        API.navigateTo("multiusuario");
+      });
+      const settingsBtn = nav.querySelector('[data-view="settings"]');
+      if (settingsBtn) nav.insertBefore(btn, settingsBtn);
+      else nav.appendChild(btn);
+    }
+  }
+
+  function renderOwnerAdminStandalone() {
+    const sec = document.getElementById("view-multiusuario");
+    if (sec && sec.classList.contains("active")) renderMultiView(sec);
+  }
+
   API.onAppLaunch(function (ws) {
     injectMultiStyles();
     ensureMultiClinic(ws);
     applyActiveClinicToWorkspace(ws, true);
     setupReceptionSecurityGuards();
     applyReceptionModeUI();
+    syncOwnerSidebarShortcut(ws);
     verifyCentralSubscription(ws, false);
     if (isVerifiedOwner(ws) && getActiveRegistryUrl(ws) && ws.multiClinic.saasAdmin.adminSecret) {
-      loadAdminSubscribersFromSheet(ws, false);
+      loadAdminSubscribersFromSheet(ws, true);
     }
   });
 
