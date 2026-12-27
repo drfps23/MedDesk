@@ -1757,6 +1757,26 @@
   // ==================== 8. ARRANCADO ====================
   patchRenderSheetForStationery();
 
+  window.MedDeskApp.Designer = {
+    refresh(ws) {
+      const targetWs = ws || API.getWorkspace();
+      if (!targetWs) return;
+      ensureStationery(targetWs);
+      applyWorkspaceTemplates(targetWs);
+      renderDesignerCard();
+      renderTemplateManagerCard();
+    },
+    getBaseTemplateOrder: () => {
+      captureBaseTemplatesOnce();
+      return [...BASE_TEMPLATE_ORDER];
+    },
+    getBaseTemplateMeta: (k) => {
+      captureBaseTemplatesOnce();
+      return BASE_TEMPLATE_META[k] ? cloneTemplateMeta(BASE_TEMPLATE_META[k]) : null;
+    },
+    openTemplateEditorModal
+  };
+
   API.onAppLaunch(function (ws) {
     injectDesignerStyles();
     ensureStationery(ws);

@@ -3415,7 +3415,7 @@ textarea { resize: vertical; }
 
   window.MedDeskApp.CONFIG = {
     PLATFORM_NAME: "MedDesk",
-    VERSION: "2.8.0-designer",
+    VERSION: "2.9.0-specialties",
     GOOGLE_CLIENT_ID: "628646243292-tj8gs6la3rfd0bbd0tesrfb8g3h1pt4c.apps.googleusercontent.com",
     GOOGLE_SCOPES: "https://www.googleapis.com/auth/drive.file openid email profile",
     DRIVE_ROOT_FOLDER: "MedDesk_Consultorio",
@@ -5643,7 +5643,8 @@ textarea { resize: vertical; }
   function loadSettingsForm() {
     const p = workspace.profile;
     const specSel = $("set-specialty-key");
-    if (!specSel.options.length) {
+    if (specSel.options.length !== Object.keys(CONFIG.SPECIALTIES).length) {
+      specSel.innerHTML = "";
       Object.entries(CONFIG.SPECIALTIES).forEach(([key, val]) => {
         const opt = document.createElement("option");
         opt.value = key;
@@ -6437,6 +6438,8 @@ textarea { resize: vertical; }
     calculateAge,
     showToast,
     saveAndRefresh,
+    applyBrandTheme,
+    loadSettingsForm,
     renderDocumentPreview,
     openPatientOrderShortcut,
     openRecordInDocumentGenerator
@@ -6453,9 +6456,10 @@ textarea { resize: vertical; }
   <script src="mod_facturacion_caja.js"></script>
   <script src="mod_recetario_protocolos.js"></script>
   <script src="mod_cie10_consentimiento.js"></script>
-  <script src="mod_disenador_papeleria.js?v=2"></script>
+  <script src="mod_disenador_papeleria.js?v=3"></script>
   <script src="mod_especialidades_escalas.js"></script>
   <script src="mod_agenda_whatsapp.js"></script>
   <script src="mod_multiusuario_saas.js?v=28"></script>
+  <script src="mod_especialidad_onboarding.js?v=1"></script>
 </body>
 </html>
