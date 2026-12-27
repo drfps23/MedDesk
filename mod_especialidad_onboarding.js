@@ -1452,10 +1452,14 @@
   function ensureSpecialtyData(ws) {
     if (!ws) return null;
     if (!ws.specialtyData || typeof ws.specialtyData !== "object") {
-      ws.specialtyData = { customMeds: [] };
+      ws.specialtyData = { customMeds: [], customPacks: [], medLabs: {}, includeLabInRx: true };
     }
-    if (!Array.isArray(ws.specialtyData.customMeds)) ws.specialtyData.customMeds = [];
-    return ws.specialtyData;
+    const sd = ws.specialtyData;
+    if (!Array.isArray(sd.customMeds)) sd.customMeds = [];
+    if (!Array.isArray(sd.customPacks)) sd.customPacks = [];
+    if (!sd.medLabs || typeof sd.medLabs !== "object") sd.medLabs = {};
+    if (typeof sd.includeLabInRx !== "boolean") sd.includeLabInRx = true;
+    return sd;
   }
 
   // ==================== 4. ADAPTACIÓN DINÁMICA DE ATAJOS Y PLANTILLAS POR ESPECIALIDAD ====================
@@ -1976,9 +1980,270 @@
     API.renderDocumentPreview();
   }
 
+  function normalizeDrugKey(name) {
+    return String(name || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function resolveBrandLabForMed(ws, medObj, overrideLab) {
+    const sData = ensureSpecialtyData(ws);
+    if (!sData || !sData.includeLabInRx) return "";
+    const manual = String(overrideLab || "").trim();
+    if (manual) return manual;
+    if (medObj && medObj.brandLab && String(medObj.brandLab).trim()) return String(medObj.brandLab).trim();
+    const mapped = sData.medLabs && sData.medLabs[medObj.name];
+    return mapped ? String(mapped).trim() : "";
+  }
+
+  function injectLabIntoPackLine(ws, rawLine, overrideLab) {
+    const sData = ensureSpecialtyData(ws);
+    const line = String(rawLine || "").trim();
+    if (!line || !sData || !sData.includeLabInRx) return line;
+    const colonIdx = line.indexOf(":");
+    if (colonIdx <= 0) return line;
+
+    const head = line.slice(0, colonIdx).trim();
+    const rest = line.slice(colonIdx);
+    const headNorm = normalizeDrugKey(head);
+
+    // 1. Buscar coincidencia exacta o por principio activo en medLabs guardados por el médico
+    let matchedLab = "";
+    const entries = Object.entries(sData.medLabs || {}).filter(([, v]) => String(v || "").trim());
+    for (let i = 0; i < entries.length; i++) {
+      const [medName, labVal] = entries[i];
+      const baseDrug = normalizeDrugKey(medName).split(" ")[0];
+      if (baseDrug && baseDrug.length >= 4 && headNorm.includes(baseDrug)) {
+        matchedLab = String(labVal).trim();
+        break;
+      }
+    }
+
+    // 2. Si no hubo coincidencia en mapa, revisar medicamentos propios con marca/lab
+    if (!matchedLab) {
+      for (let i = 0; i < (sData.customMeds || []).length; i++) {
+        const cm = sData.customMeds[i];
+        if (!cm || !cm.brandLab) continue;
+        const baseDrug = normalizeDrugKey(cm.name).split(" ")[0];
+        if (baseDrug && baseDrug.length >= 4 && headNorm.includes(baseDrug)) {
+          matchedLab = String(cm.brandLab).trim();
+          break;
+        }
+      }
+    }
+
+    // 3. Si el médico escribió un laboratorio de referencia temporal en el campo rápido
+    const manualLab = String(overrideLab || "").trim();
+    const finalLab = matchedLab || manualLab;
+    if (!finalLab) return line;
+
+    // Evitar duplicar si la línea ya contiene esa marca/laboratorio entre paréntesis
+    if (head.toLowerCase().includes(finalLab.toLowerCase())) return line;
+    return `${head} (${finalLab})${rest}`;
+  }
+
+  function mountManualRxLabInput() {
+    const rxBox = document.getElementById("rx-builder-box");
+    const addBtn = document.getElementById("btn-add-rx-line");
+    const drugInp = document.getElementById("rx-drug-name");
+    if (!rxBox || !addBtn || !drugInp) return;
+
+    if (!document.getElementById("rx-drug-lab-wrap")) {
+      const wrap = document.createElement("div");
+      wrap.id = "rx-drug-lab-wrap";
+      wrap.className = "form-group";
+      wrap.style.marginBottom = "0.5rem";
+      wrap.innerHTML = `<input type="text" id="rx-drug-lab" placeholder="Marca comercial / Laboratorio de referencia (opcional — ej. Arcoxia / Lab. Rowe)" />`;
+      drugInp.parentElement.insertAdjacentElement("afterend", wrap);
+    }
+
+    // Interceptar clic en "+ Añadir línea a la receta" en fase de captura para anexar (Marca / Lab)
+    if (!addBtn.dataset.spLabCapture) {
+      addBtn.dataset.spLabCapture = "1";
+      addBtn.addEventListener(
+        "click",
+        () => {
+          const dEl = document.getElementById("rx-drug-name");
+          const lEl = document.getElementById("rx-drug-lab");
+          if (!dEl || !lEl) return;
+          const drug = dEl.value.trim();
+          const lab = lEl.value.trim();
+          if (drug && lab && !drug.includes(`(${lab})`)) {
+            dEl.value = `${drug} (${lab})`;
+          }
+          setTimeout(() => {
+            if (document.getElementById("rx-drug-lab")) document.getElementById("rx-drug-lab").value = "";
+          }, 0);
+        },
+        true
+      );
+    }
+  }
+
+  function openMedLabsModal(ws) {
+    if (!ws) return;
+    const spec = getActiveSpecProfile(ws);
+    const sData = ensureSpecialtyData(ws);
+
+    let modal = document.getElementById("modal-sp-med-labs");
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "modal-sp-med-labs";
+      modal.className = "modal-backdrop hidden";
+      document.body.appendChild(modal);
+    }
+
+    const specMeds = spec.meds || [];
+    const customMeds = sData.customMeds || [];
+    const customPacks = sData.customPacks || [];
+
+    modal.innerHTML = `
+      <div class="modal-box modal-lg">
+        <div class="modal-header">
+          <h4>🏷️ Marcas Comerciales, Laboratorios de Referencia y Packs Propios</h4>
+          <button type="button" class="icon-btn" id="btn-close-med-labs">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p class="card-subtitle" style="margin-bottom:0.85rem;">
+            Asigna una <strong>marca comercial o laboratorio farmacéutico de referencia</strong> a los medicamentos que prefieras. Cuando insertes el fármaco o un pack en la receta, MedDesk lo agregará automáticamente entre paréntesis: <code>Medicamento (Marca / Lab.)</code>.
+          </p>
+
+          <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:0.6rem 0.85rem; margin-bottom:0.95rem;">
+            <label class="checkbox-inline" style="color:#065f46; font-weight:600 !important;">
+              <input type="checkbox" id="sp-ml-toggle" ${sData.includeLabInRx ? "checked" : ""} />
+              <span>Incluir automáticamente la marca / laboratorio entre paréntesis al recetar</span>
+            </label>
+          </div>
+
+          <h5 style="font-size:0.84rem; color:var(--doc-primary); margin-bottom:0.45rem;">${spec.icon} Medicamentos habituales de ${API.escapeHtml(spec.shortName)}</h5>
+          <div style="max-height:240px; overflow-y:auto; border:1px solid var(--border-color); border-radius:8px; padding:0.55rem; margin-bottom:1rem;">
+            ${specMeds
+              .map((m, idx) => {
+                const curLab = (sData.medLabs && sData.medLabs[m.name]) || "";
+                return `
+                  <div style="display:grid; grid-template-columns:1.2fr 1fr; gap:0.5rem; align-items:center; padding:0.3rem 0; border-bottom:1px solid #f1f5f9;">
+                    <span style="font-size:0.8rem; font-weight:600; color:#1e293b;">${API.escapeHtml(m.name)}</span>
+                    <input type="text" data-sp-map-med="${API.escapeHtml(m.name)}" value="${API.escapeHtml(curLab)}" placeholder="Ej. Arcoxia / Lab. Rowe (opcional)" style="padding:0.35rem 0.55rem; font-size:0.78rem;" />
+                  </div>`;
+              })
+              .join("")}
+          </div>
+
+          ${
+            customMeds.length
+              ? `<h5 style="font-size:0.84rem; color:var(--doc-primary); margin-bottom:0.45rem;">⭐ Tus medicamentos propios (${customMeds.length})</h5>
+                 <div style="max-height:160px; overflow-y:auto; border:1px solid var(--border-color); border-radius:8px; padding:0.55rem; margin-bottom:1rem;">
+                   ${customMeds
+                     .map(
+                       (cm, i) => `
+                     <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; padding:0.3rem 0; border-bottom:1px solid #f1f5f9; font-size:0.8rem;">
+                       <div>
+                         <strong>${API.escapeHtml(cm.name)}</strong>${cm.brandLab ? ` <span style="color:var(--doc-accent); font-weight:700;">(${API.escapeHtml(cm.brandLab)})</span>` : ""}
+                         <span style="color:var(--text-muted);"> — ${API.escapeHtml(cm.freq || "")} ${API.escapeHtml(cm.days || "")}</span>
+                       </div>
+                       <button type="button" class="btn btn-xs btn-danger-outline" data-sp-del-cmed="${i}">✕</button>
+                     </div>`
+                     )
+                     .join("")}
+                 </div>`
+              : ""
+          }
+
+          <div style="background:#fffdf9; border:1px solid rgba(187,150,79,0.5); border-radius:8px; padding:0.85rem; margin-bottom:0.85rem;">
+            <strong style="font-size:0.82rem; color:var(--doc-primary); display:block; margin-bottom:0.45rem;">⚡ Crear Pack Terapéutico Propio (con marcas/laboratorios si deseas)</strong>
+            <div class="form-group" style="margin-bottom:0.45rem;">
+              <input type="text" id="sp-new-pack-label" placeholder="Nombre del pack (Ej. Postoperatorio Columna / Gripe Adulto)" />
+            </div>
+            <div class="form-group" style="margin-bottom:0.45rem;">
+              <textarea id="sp-new-pack-items" rows="3" placeholder="1 medicamento o indicación por línea. Ej:&#10;Etoricoxib 90 mg (Arcoxia / Lab. Organon): 1 comp al día por 7 días.&#10;Pregabalina 75 mg (Lab. Rowe): 1 cáp en la noche por 15 días."></textarea>
+            </div>
+            <button type="button" id="btn-sp-save-new-pack" class="btn btn-xs btn-accent">+ Guardar Pack Propio</button>
+
+            ${
+              customPacks.length
+                ? `<div style="margin-top:0.6rem; display:flex; flex-wrap:wrap; gap:0.35rem;">
+                     ${customPacks
+                       .map(
+                         (pk, i) => `<span class="dp-perdoc-chip">⚡ ${API.escapeHtml(pk.label)} <button type="button" data-sp-del-cpack="${i}" title="Eliminar pack">×</button></span>`
+                       )
+                       .join("")}
+                   </div>`
+                : ""
+            }
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline" id="btn-cancel-med-labs">Cancelar</button>
+            <button type="button" class="btn btn-primary" id="btn-save-med-labs">💾 Guardar Marcas y Laboratorios</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const closeIt = () => API.closeModal("modal-sp-med-labs");
+    document.getElementById("btn-close-med-labs").addEventListener("click", closeIt);
+    document.getElementById("btn-cancel-med-labs").addEventListener("click", closeIt);
+
+    modal.querySelectorAll("[data-sp-del-cmed]").forEach((b) => {
+      b.addEventListener("click", () => {
+        sData.customMeds.splice(Number(b.dataset.spDelCmed), 1);
+        API.saveAndRefresh();
+        renderSpecialtyRxPanel(ws);
+        openMedLabsModal(ws);
+      });
+    });
+
+    modal.querySelectorAll("[data-sp-del-cpack]").forEach((b) => {
+      b.addEventListener("click", () => {
+        sData.customPacks.splice(Number(b.dataset.spDelCpack), 1);
+        API.saveAndRefresh();
+        renderSpecialtyRxPanel(ws);
+        openMedLabsModal(ws);
+      });
+    });
+
+    document.getElementById("btn-sp-save-new-pack").addEventListener("click", () => {
+      const label = document.getElementById("sp-new-pack-label").value.trim();
+      const lines = document.getElementById("sp-new-pack-items").value
+        .split("\n")
+        .map((l) => l.trim())
+        .filter(Boolean);
+      if (!label || !lines.length) {
+        API.showToast("Escribe el nombre del pack y al menos una línea de indicación.");
+        return;
+      }
+      sData.customPacks.unshift({ label, items: lines });
+      API.saveAndRefresh();
+      renderSpecialtyRxPanel(ws);
+      openMedLabsModal(ws);
+      API.showToast(`Pack "${label}" guardado en tu consultorio.`);
+    });
+
+    document.getElementById("btn-save-med-labs").addEventListener("click", () => {
+      sData.includeLabInRx = document.getElementById("sp-ml-toggle").checked;
+      modal.querySelectorAll("[data-sp-map-med]").forEach((inp) => {
+        const medName = inp.dataset.spMapMed;
+        const val = inp.value.trim();
+        if (val) sData.medLabs[medName] = val;
+        else delete sData.medLabs[medName];
+      });
+      API.saveAndRefresh();
+      renderSpecialtyRxPanel(ws);
+      closeIt();
+      API.showToast("Marcas comerciales y laboratorios de referencia guardados.");
+    });
+
+    API.openModal("modal-sp-med-labs");
+  }
+
   function renderSpecialtyRxPanel(ws) {
     const rxBox = document.getElementById("rx-builder-box");
     if (!rxBox || !ws) return;
+
+    mountManualRxLabInput();
 
     const spec = getActiveSpecProfile(ws);
     const sData = ensureSpecialtyData(ws);
@@ -1991,25 +2256,30 @@
     }
 
     const allMeds = [...(sData.customMeds || []), ...(spec.meds || [])];
-    const packs = spec.packs || [];
+    const allPacks = [...(sData.customPacks || []), ...(spec.packs || [])];
 
     panel.innerHTML = `
       <div class="sp-rx-title">
         <span>${spec.icon} Frecuentes en ${API.escapeHtml(spec.shortName)}</span>
-        <button type="button" id="btn-sp-add-med" class="btn btn-xs btn-outline" style="padding:1px 7px;font-size:0.7rem;">+ Guardar mío</button>
+        <div class="toolbar-inline" style="gap:0.25rem;">
+          <button type="button" id="btn-sp-med-labs" class="btn btn-xs btn-outline" style="padding:1px 7px;font-size:0.7rem;" title="Configurar marca comercial / laboratorio de referencia y packs propios">🏷️ Laboratorios / Packs</button>
+          <button type="button" id="btn-sp-add-med" class="btn btn-xs btn-outline" style="padding:1px 7px;font-size:0.7rem;">+ Guardar mío</button>
+        </div>
       </div>
       <div class="sp-chip-list">
         ${allMeds
-          .map(
-            (m, i) => `<button type="button" class="sp-med-chip" data-sp-med-idx="${i}" title="${API.escapeHtml(m.freq + (m.days ? " — " + m.days : ""))}">+ ${API.escapeHtml(m.name)}</button>`
-          )
+          .map((m, i) => {
+            const labTag = resolveBrandLabForMed(ws, m, "");
+            const tip = `${labTag ? `[${labTag}] ` : ""}${m.freq || ""}${m.days ? " — " + m.days : ""}`;
+            return `<button type="button" class="sp-med-chip" data-sp-med-idx="${i}" title="${API.escapeHtml(tip)}">+ ${API.escapeHtml(m.name)}${labTag ? ` <span style="opacity:0.78;">(${API.escapeHtml(labTag)})</span>` : ""}</button>`;
+          })
           .join("")}
       </div>
       ${
-        packs.length
-          ? `<div style="font-size:0.72rem; font-weight:700; color:var(--text-muted); margin-bottom:0.3rem;">⚡ Packs terapéuticos (1 clic):</div>
+        allPacks.length
+          ? `<div style="font-size:0.72rem; font-weight:700; color:var(--text-muted); margin-bottom:0.3rem;">⚡ Packs terapéuticos (1 clic — aplican tus marcas/laboratorios si están configurados):</div>
              <div class="sp-chip-list">
-               ${packs.map((pk, idx) => `<button type="button" class="sp-pack-chip" data-sp-pack-idx="${idx}">⚡ ${API.escapeHtml(pk.label)}</button>`).join("")}
+               ${allPacks.map((pk, idx) => `<button type="button" class="sp-pack-chip" data-sp-pack-idx="${idx}">⚡ ${API.escapeHtml(pk.label)}</button>`).join("")}
              </div>`
           : ""
       }
@@ -2039,20 +2309,27 @@
       }
     `;
 
+    const labBtn = document.getElementById("btn-sp-med-labs");
+    if (labBtn) labBtn.addEventListener("click", () => openMedLabsModal(ws));
+
     panel.querySelectorAll("[data-sp-med-idx]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const m = allMeds[Number(btn.dataset.spMedIdx)];
         if (!m) return;
+        const quickLab = (document.getElementById("rx-drug-lab") && document.getElementById("rx-drug-lab").value.trim()) || "";
+        const finalLab = resolveBrandLabForMed(ws, m, quickLab);
+        const medTitle = finalLab ? `${m.name} (${finalLab})` : m.name;
         const details = [m.freq, m.days].filter(Boolean).join(" — ");
-        appendNumberedRxLine(details ? `${m.name}: ${details}.` : `${m.name}.`);
+        appendNumberedRxLine(details ? `${medTitle}: ${details}.` : `${medTitle}.`);
       });
     });
 
     panel.querySelectorAll("[data-sp-pack-idx]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const pk = packs[Number(btn.dataset.spPackIdx)];
+        const pk = allPacks[Number(btn.dataset.spPackIdx)];
         if (!pk || !Array.isArray(pk.items)) return;
-        pk.items.forEach((line) => appendNumberedRxLine(line));
+        const quickLab = (document.getElementById("rx-drug-lab") && document.getElementById("rx-drug-lab").value.trim()) || "";
+        pk.items.forEach((line) => appendNumberedRxLine(injectLabIntoPackLine(ws, line, quickLab)));
         API.showToast(`Pack "${pk.label}" insertado en la receta.`);
       });
     });
@@ -2062,12 +2339,13 @@
       addMedBtn.addEventListener("click", () => {
         const name = (document.getElementById("rx-drug-name") && document.getElementById("rx-drug-name").value.trim()) || prompt("Nombre y presentación del medicamento:");
         if (!name) return;
+        const brandLab = (document.getElementById("rx-drug-lab") && document.getElementById("rx-drug-lab").value.trim()) || prompt("Marca comercial / Laboratorio de referencia (opcional, dejar vacío si no aplica):") || "";
         const freq = (document.getElementById("rx-drug-freq") && document.getElementById("rx-drug-freq").value.trim()) || prompt("Frecuencia habitual (ej. 1 comp c/12h):") || "";
         const days = (document.getElementById("rx-drug-days") && document.getElementById("rx-drug-days").value.trim()) || prompt("Duración habitual (ej. por 7 días):") || "";
-        sData.customMeds.unshift({ name, freq, days });
+        sData.customMeds.unshift({ name, brandLab, freq, days });
         API.saveAndRefresh();
         renderSpecialtyRxPanel(ws);
-        API.showToast(`"${name}" guardado en tus medicamentos rápidos.`);
+        API.showToast(`"${name}"${brandLab ? ` (${brandLab})` : ""} guardado en tus medicamentos rápidos.`);
       });
     }
 
@@ -2100,7 +2378,9 @@
           const res = calcPed();
           if (!res) { API.showToast("Ingresa el peso del niño en kg para calcular."); return; }
           const drug = document.getElementById("sp-ped-drug").value.trim() || "Suspensión pediátrica";
-          appendNumberedRxLine(`${drug} (${res.conc} mg/5 mL): administrar ${res.mlPerDose} mL vía oral cada ${res.hrs} horas.`);
+          const quickLab = (document.getElementById("rx-drug-lab") && document.getElementById("rx-drug-lab").value.trim()) || "";
+          const drugWithLab = quickLab ? `${drug} (${quickLab})` : drug;
+          appendNumberedRxLine(`${drugWithLab} (${res.conc} mg/5 mL): administrar ${res.mlPerDose} mL vía oral cada ${res.hrs} horas.`);
         });
       }
     }

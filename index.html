@@ -3415,7 +3415,7 @@ textarea { resize: vertical; }
 
   window.MedDeskApp.CONFIG = {
     PLATFORM_NAME: "MedDesk",
-    VERSION: "2.10.0-clinical-adapt",
+    VERSION: "2.11.0-pro-complete",
     GOOGLE_CLIENT_ID: "628646243292-tj8gs6la3rfd0bbd0tesrfb8g3h1pt4c.apps.googleusercontent.com",
     GOOGLE_SCOPES: "https://www.googleapis.com/auth/drive.file openid email profile",
     DRIVE_ROOT_FOLDER: "MedDesk_Consultorio",
@@ -5276,6 +5276,9 @@ textarea { resize: vertical; }
         $("doc-body-text").value = doc.body || "";
         currentDocChecks = Array.isArray(doc.checks) ? [...doc.checks] : [];
         renderDynamicChecksUI();
+        docReopenHooks.forEach((fn) => {
+          try { fn(doc, pat); } catch (e) { console.error("Doc reopen hook error:", e); }
+        });
         renderDocumentPreview();
       });
     });
@@ -5615,6 +5618,8 @@ textarea { resize: vertical; }
   const patientChartHooks = [];
   const recordEditorOpenHooks = [];
   const recordBeforeSaveHooks = [];
+  const docSavedHooks = [];
+  const docReopenHooks = [];
 
   function renderActivePluginPanel(type, meta) {
     const panel = $("doc-plugin-panel");
@@ -6155,8 +6160,7 @@ textarea { resize: vertical; }
       }
       const data = getCurrentDocData();
       const meta = Templates.TEMPLATE_META[data.type];
-      pat.documents = pat.documents || [];
-      pat.documents.push({
+      const newDocObj = {
         id: "doc_" + Date.now(),
         type: data.type,
         title: meta.pillTitle,
@@ -6165,7 +6169,12 @@ textarea { resize: vertical; }
         checks: data.checks,
         body: data.body,
         createdAt: new Date().toISOString()
+      };
+      docSavedHooks.forEach((fn) => {
+        try { fn(newDocObj, pat); } catch (e) { console.error("Doc saved hook error:", e); }
       });
+      pat.documents = pat.documents || [];
+      pat.documents.push(newDocObj);
       saveAndRefresh(pat);
       showToast(`"${meta.pillTitle}" archivado en el expediente de ${pat.name}.`);
     });
@@ -6442,6 +6451,12 @@ textarea { resize: vertical; }
     onRecordBeforeSave(fn) {
       if (typeof fn === "function") recordBeforeSaveHooks.push(fn);
     },
+    onDocumentSaved(fn) {
+      if (typeof fn === "function") docSavedHooks.push(fn);
+    },
+    onDocumentReopen(fn) {
+      if (typeof fn === "function") docReopenHooks.push(fn);
+    },
     navigateTo,
     openModal,
     closeModal,
@@ -6474,8 +6489,9 @@ textarea { resize: vertical; }
   <script src="mod_especialidades_escalas.js"></script>
   <script src="mod_agenda_whatsapp.js"></script>
   <script src="mod_multiusuario_saas.js?v=28"></script>
-  <script src="mod_especialidad_onboarding.js?v=1"></script>
+  <script src="mod_especialidad_onboarding.js?v=2"></script>
   <script src="mod_vademecum_especialidades.js?v=1"></script>
   <script src="mod_historia_especialidades.js?v=1"></script>
+  <script src="mod_herramientas_premium.js?v=1"></script>
 </body>
 </html>
