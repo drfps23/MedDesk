@@ -20,7 +20,7 @@
   // PEGA AQUÍ LA URL DE TU APLICACIÓN WEB DE GOOGLE APPS SCRIPT CUANDO LA CREES
   // Ejemplo: "https://script.google.com/macros/s/AKfycbx.../exec"
   // --------------------------------------------------------------------------
-  const SAAS_REGISTRY_URL = "";
+  const SAAS_REGISTRY_URL = "https://script.google.com/macros/s/AKfycbxdu_6RFLBgmy9EAFZQx4UJifmRK0Hg30s6Xsvgy232q8N_uI61XMDileZE--zXij02/exec";
 
   const RECEPTION_SESSION_KEY = "meddesk_reception_mode_v1";
   const LICENSE_SALT = "MDK-SAAS-2026-DRFP-SIG";
