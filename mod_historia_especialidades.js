@@ -428,6 +428,37 @@
     const habEl = document.getElementById("rec-ant-hab");
     if (famEl) famEl.value = prevRec && prevRec.antFamiliares ? prevRec.antFamiliares : "";
     if (habEl) habEl.value = prevRec && prevRec.antHabitos ? prevRec.antHabitos : "";
+
+    // Ampliar el botón "Traer datos de consulta anterior para editar" para clonar también los campos extendidos y de especialidad
+    const cloneBtn = document.getElementById("btn-clone-prev-full");
+    if (cloneBtn && prevRec) {
+      const origOnClick = cloneBtn.onclick;
+      cloneBtn.onclick = () => {
+        if (typeof origOnClick === "function") origOnClick();
+        const pv = prevRec.vitals || {};
+        const setVal = (id, v) => { const el = document.getElementById(id); if (el && v != null) el.value = v; };
+        setVal("rec-ta", pv.ta || "");
+        setVal("rec-fc", pv.fc || "");
+        setVal("rec-weight", pv.weight || "");
+        setVal("rec-height", pv.height || "");
+        setVal("rec-imc", pv.imc || "");
+        setVal("rec-temp", pv.temp || "");
+        setVal("rec-fr", pv.fr || "");
+        setVal("rec-spo2", pv.spo2 || "");
+        setVal("rec-gluc", pv.gluc || "");
+        setVal("rec-eva", pv.eva || "");
+        setVal("rec-ant-fam", prevRec.antFamiliares || "");
+        setVal("rec-ant-hab", prevRec.antHabitos || "");
+        if (prevRec.specialtyClinical && prevRec.specialtyClinical.values) {
+          Object.entries(prevRec.specialtyClinical.values).forEach(([fid, fval]) => {
+            setVal(`he-sf-${fid}`, fval);
+          });
+          const fumEl = document.getElementById("he-sf-fum");
+          const outEl = document.getElementById("he-sf-eg_fpp");
+          if (fumEl && outEl && fumEl.value) outEl.value = calcObstetricFromFUM(fumEl.value);
+        }
+      };
+    }
   }
 
   function handleBeforeSave(newRecord) {
@@ -737,6 +768,18 @@
       settingsForm.addEventListener("submit", () => {
         setTimeout(() => renderSpecialtyClinicalBlock(API.getWorkspace(), null), 50);
       });
+    }
+
+    if (!document.body.dataset.heGlobalHooked) {
+      document.body.dataset.heGlobalHooked = "1";
+      window.addEventListener("meddesk:specialty-changed", () => {
+        renderSpecialtyClinicalBlock(API.getWorkspace(), null);
+      });
+      document.querySelectorAll(".nav-item[data-view]").forEach((btn) => {
+        btn.addEventListener("click", stopVoiceDictation);
+      });
+      const logoutBtn = document.getElementById("btn-logout");
+      if (logoutBtn) logoutBtn.addEventListener("click", stopVoiceDictation);
     }
   });
 

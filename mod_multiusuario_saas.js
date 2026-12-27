@@ -38,7 +38,11 @@
     precio_anual: "RD$ 12,500 / año",
     precio_clinica: "RD$ 2,800 / mes",
     link_pago_tarjeta_mensual: "",
-    link_pago_tarjeta_anual: ""
+    link_pago_tarjeta_anual: "",
+    link_pago_tarjeta_clinica: "",
+    paypal_plan_mensual: "",
+    paypal_plan_anual: "",
+    paypal_plan_clinica: ""
   };
 
   let activeMultiTab = "clinics";
@@ -279,7 +283,11 @@
       body.meddesk-reception-mode .kpi-card[data-goto="documents"],
       body.meddesk-reception-mode #template-selector-strip,
       body.meddesk-reception-mode #doc-import-history-box,
+      body.meddesk-reception-mode #btn-dash-specialty-wizard,
       body.meddesk-reception-mode #patient-chart-panel { display:none !important; }
+      .status-pill-verify { background:#f3e8ff; color:#6b21a8; padding:2px 8px; border-radius:99px; font-size:0.72rem; font-weight:700; }
+      .pass24-box { background:#f0fdf4; border:1.5px solid #86efac; border-left:4px solid #16a34a; border-radius:10px; padding:0.9rem 1.05rem; margin-bottom:0.95rem; }
+      .paypal-card-box { background:#eff6ff; border:1.5px solid #93c5fd; border-left:4px solid #0070ba; border-radius:10px; padding:0.9rem 1.05rem; margin-bottom:0.95rem; }
       .saas-kpi-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:0.7rem; margin-bottom:1rem; }
       .saas-kpi-box { background:#fff; border:1px solid var(--border-color); border-top:3.5px solid var(--doc-primary); border-radius:10px; padding:0.75rem 0.9rem; }
       .saas-kpi-box.is-ok { border-top-color:#059669; }
@@ -330,8 +338,9 @@
     if (!state || state.status === "OWNER") return;
 
     const showGrace = state.status === "GRACE";
+    const showPendingVerify = state.status === "PENDING_VERIFY";
     const showSoon = (state.status === "ACTIVE" || state.status === "TRIAL") && typeof state.daysLeft === "number" && state.daysLeft <= 5;
-    if (!showGrace && !showSoon) return;
+    if (!showGrace && !showPendingVerify && !showSoon) return;
 
     const mainContent = document.querySelector(".main-content");
     if (!mainContent) return;
@@ -342,7 +351,9 @@
 
     const expNice = Templates.formatDateDisplay(state.expiresAt);
     const graceNice = Templates.formatDateDisplay(state.graceUntil);
-    const msg = showGrace
+    const msg = showPendingVerify
+      ? `⚡ Pase temporal 24h activo hasta el ${expNice} mientras validamos tu transferencia bancaria.`
+      : showGrace
       ? `⚠️ Período de gracia activo: tu suscripción venció el ${expNice}. Tienes hasta el ${graceNice} para renovar antes de pausar el acceso.`
       : state.status === "TRIAL"
       ? `⏳ Tu prueba gratuita vence el ${expNice} (${state.daysLeft} día${state.daysLeft === 1 ? "" : "s"} restante${state.daysLeft === 1 ? "" : "s"}).`
@@ -369,7 +380,7 @@
     const plans = [
       { id: "PRO_MENSUAL", name: "Plan PRO Mensual", price: cfg.precio_mensual || "RD$ 1,500 / mes", sub: "1 médico • Todos los módulos + Drive", cardLink: cfg.link_pago_tarjeta_mensual || "" },
       { id: "PRO_ANUAL", name: "Plan PRO Anual", price: cfg.precio_anual || "RD$ 12,500 / año", sub: "Ahorra RD$ 5,500 al año • Prioridad soporte", cardLink: cfg.link_pago_tarjeta_anual || "" },
-      { id: "CLINICA", name: "Plan Clínica / Multi-Sede", price: cfg.precio_clinica || "RD$ 2,800 / mes", sub: "Múltiples sedes + Modo Recepción", cardLink: "" }
+      { id: "CLINICA", name: "Plan Clínica / Multi-Sede", price: cfg.precio_clinica || "RD$ 2,800 / mes", sub: "Múltiples sedes + Modo Recepción", cardLink: cfg.link_pago_tarjeta_clinica || "" }
     ];
 
     const overlay = document.createElement("div");
@@ -421,10 +432,25 @@
                 </button>`).join("")}
             </div>
 
+            ${
+              curPlan.cardLink
+                ? `<div class="paypal-card-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.45rem;">
+                      <strong style="color:#003087; font-size:0.94rem;">⚡ Opción A — Pago Automático con Tarjeta o PayPal (Activación 24/7)</strong>
+                      <span class="badge-pill badge-drive-sync">Activación automática</span>
+                    </div>
+                    <p style="font-size:0.79rem; color:#334155; margin-bottom:0.6rem;">
+                      Paga con tarjeta de débito/crédito (Visa/Mastercard) o cuenta PayPal. Usa tu mismo correo <strong>${API.escapeHtml(ws.accountEmail || "")}</strong> para que MedDesk se habilite automáticamente en segundos.
+                    </p>
+                    <a href="${API.escapeHtml(curPlan.cardLink)}" target="_blank" rel="noopener" class="btn btn-primary btn-block">💳 Pagar ${API.escapeHtml(curPlan.name)} con Tarjeta / PayPal</a>
+                  </div>`
+                : ""
+            }
+
             <div class="bank-box">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
-                <strong style="color:#0c2951; font-size:0.95rem;">🏦 2. Transferencia Directa — ${API.escapeHtml(cfg.banco || "Banreservas")}</strong>
-                <span class="badge-pill badge-drive-ok">Sin comisiones • Acreditación inmediata</span>
+                <strong style="color:#0c2951; font-size:0.94rem;">🏦 ${curPlan.cardLink ? "Opción B" : "2"}. Transferencia Directa — ${API.escapeHtml(cfg.banco || "Banreservas")}</strong>
+                <span class="badge-pill badge-drive-ok">Sin comisiones</span>
               </div>
               <div class="bank-grid">
                 <div><strong>Banco:</strong> ${API.escapeHtml(cfg.banco || "Banreservas")}</div>
@@ -440,8 +466,19 @@
                 <button type="button" id="btn-pw-copy-acct" class="btn btn-sm btn-primary">📋 Copiar cuenta</button>
               </div>
               <div class="toolbar-inline" style="gap:0.6rem;">
-                <button type="button" id="btn-pw-send-wa" class="btn btn-success" style="flex:1;">📲 Ya transferí — Enviar comprobante por WhatsApp</button>
-                ${curPlan.cardLink ? `<a href="${API.escapeHtml(curPlan.cardLink)}" target="_blank" rel="noopener" class="btn btn-primary">💳 Pagar con Tarjeta</a>` : ""}
+                <button type="button" id="btn-pw-send-wa" class="btn btn-success" style="flex:1;">📲 Enviar comprobante por WhatsApp</button>
+              </div>
+            </div>
+
+            <div class="pass24-box">
+              <strong style="color:#065f46; font-size:0.86rem; display:block; margin-bottom:0.28rem;">⚡ ¿Acabas de transferir y necesitas entrar ya a consulta?</strong>
+              <p style="font-size:0.77rem; color:#166534; margin-bottom:0.55rem;">
+                Ingresa tu número de referencia bancaria y habilita tu consultorio <strong>al instante por 24 horas</strong> mientras confirmamos el depósito en banco.
+              </p>
+              <div class="form-row cols-3" style="gap:0.45rem; align-items:end;">
+                <input type="text" id="pw-transfer-ref" placeholder="# Referencia / Comprobante" style="padding:0.45rem 0.6rem; font-size:0.8rem;" />
+                <input type="text" id="pw-transfer-bank" placeholder="Banco origen (ej. Popular / BHD)" style="padding:0.45rem 0.6rem; font-size:0.8rem;" />
+                <button type="button" id="btn-pw-pass24" class="btn btn-sm btn-success">⚡ Habilitar Acceso (24h)</button>
               </div>
             </div>
 
@@ -494,6 +531,45 @@
           `Adjunto mi comprobante de transferencia.`;
         window.open(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
       });
+
+      const pass24Btn = overlay.querySelector("#btn-pw-pass24");
+      if (pass24Btn) {
+        pass24Btn.addEventListener("click", async () => {
+          const ref = (overlay.querySelector("#pw-transfer-ref").value || "").trim();
+          const bankFrom = (overlay.querySelector("#pw-transfer-bank").value || "").trim() || "Banco local";
+          if (ref.length < 4) {
+            API.showToast("Ingresa el número de referencia o comprobante de tu transferencia.");
+            return;
+          }
+          const regUrl = getActiveRegistryUrl(ws);
+          if (!regUrl) {
+            API.showToast("Registro central no configurado. Envía el comprobante por WhatsApp.");
+            return;
+          }
+          pass24Btn.disabled = true;
+          pass24Btn.textContent = "⏳ Habilitando...";
+          try {
+            const res = await callRegistryPost(regUrl, {
+              action: "report_transfer",
+              email: ws.accountEmail,
+              name: (ws.profile && ws.profile.doctorName) || "",
+              phone: (ws.profile && ws.profile.phone) || "",
+              plan: curPlan.id,
+              reference: ref,
+              bankFrom
+            });
+            if (!res || !res.ok) throw new Error((res && res.error) || "No se pudo activar el pase temporal.");
+            liveSubState = Object.assign({}, liveSubState || {}, res);
+            overlay.remove();
+            renderSubscriptionBanner(liveSubState);
+            API.showToast("✅ ¡Pase temporal de 24 horas activado! Ya puedes atender tus pacientes.");
+          } catch (err) {
+            pass24Btn.disabled = false;
+            pass24Btn.textContent = "⚡ Habilitar Acceso (24h)";
+            API.showToast(err.message || "Error activando pase temporal.");
+          }
+        });
+      }
 
       overlay.querySelector("#btn-pw-recheck").addEventListener("click", async () => {
         const btn = overlay.querySelector("#btn-pw-recheck");
@@ -1014,6 +1090,7 @@
     const s = String(st || "ACTIVE").toUpperCase();
     if (s === "ACTIVE" || s === "ACTIVA") return `<span class="status-pill-active">Activa</span>`;
     if (s === "TRIAL" || s === "PRUEBA") return `<span class="status-pill-trial">Prueba</span>`;
+    if (s === "PENDING_VERIFY" || s === "VERIFICAR PAGO") return `<span class="status-pill-verify">⚡ Verificar Pago</span>`;
     if (s === "GRACE") return `<span class="status-pill-grace">En Gracia</span>`;
     if (s === "SUSPENDED" || s === "SUSPENDIDA") return `<span class="status-pill-expired">Suspendida</span>`;
     return `<span class="status-pill-expired">Vencida</span>`;
@@ -1069,6 +1146,7 @@
       const s = String(c.computedStatus || c.manualStatus || c.status || "ACTIVE").toUpperCase();
       if (s === "ACTIVE" || s === "ACTIVA") return "ACTIVE";
       if (s === "TRIAL" || s === "PRUEBA") return "TRIAL";
+      if (s === "PENDING_VERIFY" || s === "VERIFICAR PAGO") return "GRACE";
       if (s === "GRACE") return "GRACE";
       return "EXPIRED";
     }
@@ -1220,8 +1298,8 @@
                     <tr>
                       <td><strong>${API.escapeHtml(c.name || c.email)}</strong><br><small style="color:var(--text-muted);">${API.escapeHtml(c.specialty || "Médico")}${c.phone ? " • " + API.escapeHtml(c.phone) : ""}</small></td>
                       <td>${API.escapeHtml(c.email)}</td>
-                      <td><strong>${API.escapeHtml(c.plan || "PRO")}</strong><br><small>Vence: ${Templates.formatDateDisplay(c.expiresAt)}</small></td>
-                      <td>${statusPillHtml(stKey)}</td>
+                      <td><strong>${API.escapeHtml(c.plan || "PRO")}</strong><br><small>Vence: ${Templates.formatDateDisplay(c.expiresAt)}</small>${c.notes ? `<br><small style="color:#6b21a8;font-weight:600;">${API.escapeHtml(c.notes.slice(0, 62))}</small>` : ""}</td>
+                      <td>${statusPillHtml(c.computedStatus || c.manualStatus || stKey)}</td>
                       <td>
                         <div class="toolbar-inline">
                           ${isCloudAdminConnected ? `<button type="button" class="btn btn-xs btn-primary" data-sheet-renew="${API.escapeHtml(c.email)}|30|PRO">+30d</button>` : ""}
@@ -1259,11 +1337,21 @@
             <div class="form-group"><label>Días prueba nuevos médicos (0 = exige pago inmediato)</label><input type="number" min="0" max="60" id="cfg-trial" value="${API.escapeHtml(cfg.dias_prueba_nuevos)}" /></div>
             <div class="form-group"><label>Días de gracia tras vencer</label><input type="number" min="0" max="15" id="cfg-grace" value="${API.escapeHtml(cfg.dias_gracia_defecto)}" /></div>
           </div>
-          <div class="form-row cols-2">
-            <div class="form-group"><label>Link pago Tarjeta Mensual (opcional)</label><input type="text" id="cfg-link-mes" placeholder="https://..." value="${API.escapeHtml(cfg.link_pago_tarjeta_mensual)}" /></div>
-            <div class="form-group"><label>Link pago Tarjeta Anual (opcional)</label><input type="text" id="cfg-link-anio" placeholder="https://..." value="${API.escapeHtml(cfg.link_pago_tarjeta_anual)}" /></div>
+          <div class="form-row cols-3">
+            <div class="form-group"><label>Link PayPal / Tarjeta Mensual</label><input type="text" id="cfg-link-mes" placeholder="https://www.paypal.com/webapps/billing/..." value="${API.escapeHtml(cfg.link_pago_tarjeta_mensual)}" /></div>
+            <div class="form-group"><label>Link PayPal / Tarjeta Anual</label><input type="text" id="cfg-link-anio" placeholder="https://www.paypal.com/webapps/billing/..." value="${API.escapeHtml(cfg.link_pago_tarjeta_anual)}" /></div>
+            <div class="form-group"><label>Link PayPal / Tarjeta Clínica</label><input type="text" id="cfg-link-cli" placeholder="https://www.paypal.com/webapps/billing/..." value="${API.escapeHtml(cfg.link_pago_tarjeta_clinica || "")}" /></div>
           </div>
-          <button type="button" id="btn-admin-save-paycfg" class="btn btn-primary">💾 Guardar Datos Banreservas y Reglas en Google Sheets</button>
+          <div class="form-row cols-3">
+            <div class="form-group"><label>PayPal Plan ID Mensual (opcional)</label><input type="text" id="cfg-pp-mes" placeholder="Ej. P-5ML4271244454362WXNWU5NQ" value="${API.escapeHtml(cfg.paypal_plan_mensual || "")}" /></div>
+            <div class="form-group"><label>PayPal Plan ID Anual (opcional)</label><input type="text" id="cfg-pp-anio" placeholder="Ej. P-..." value="${API.escapeHtml(cfg.paypal_plan_anual || "")}" /></div>
+            <div class="form-group"><label>PayPal Plan ID Clínica (opcional)</label><input type="text" id="cfg-pp-cli" placeholder="Ej. P-..." value="${API.escapeHtml(cfg.paypal_plan_clinica || "")}" /></div>
+          </div>
+          <div style="background:#f8fafc; border:1px dashed #94a3b8; border-radius:8px; padding:0.7rem 0.9rem; margin-bottom:0.9rem; font-size:0.78rem; color:#334155;">
+            <strong>🔗 Tu URL de Webhook para PayPal Developer (Activación 100% Automática):</strong><br/>
+            <code style="word-break:break-all; color:#0c2951; font-weight:700;">${API.escapeHtml(getActiveRegistryUrl(ws))}?webhook=paypal&amp;token=TU_WEBHOOK_SECRET</code>
+          </div>
+          <button type="button" id="btn-admin-save-paycfg" class="btn btn-primary">💾 Guardar Datos Banreservas, PayPal y Reglas en Google Sheets</button>
         </div>`
           : ""
       }
@@ -1409,7 +1497,11 @@
           dias_prueba_nuevos: document.getElementById("cfg-trial").value.trim(),
           dias_gracia_defecto: document.getElementById("cfg-grace").value.trim(),
           link_pago_tarjeta_mensual: document.getElementById("cfg-link-mes").value.trim(),
-          link_pago_tarjeta_anual: document.getElementById("cfg-link-anio").value.trim()
+          link_pago_tarjeta_anual: document.getElementById("cfg-link-anio").value.trim(),
+          link_pago_tarjeta_clinica: document.getElementById("cfg-link-cli").value.trim(),
+          paypal_plan_mensual: document.getElementById("cfg-pp-mes").value.trim(),
+          paypal_plan_anual: document.getElementById("cfg-pp-anio").value.trim(),
+          paypal_plan_clinica: document.getElementById("cfg-pp-cli").value.trim()
         };
         livePaymentCfg = Object.assign({}, DEFAULT_PAYMENT_CFG, newCfg);
 

@@ -1293,6 +1293,7 @@
         : "Indicación de ejemplo generada automáticamente para visualizar márgenes, encabezado, tipografía y bloque de firma en tu papelería médica.";
 
     return {
+      isSamplePreview: true,
       type: docType,
       patientName: "Ana María Rodríguez",
       patientId: "001-1234567-8",

@@ -1543,6 +1543,7 @@
 
     if (typeof API.applyBrandTheme === "function") API.applyBrandTheme();
     refreshSpecialtyWidgets(ws);
+    try { window.dispatchEvent(new CustomEvent("meddesk:specialty-changed", { detail: { specKey } })); } catch (e) {}
   }
 
   // ==================== 5. ESTILOS CSS DEL MÓDULO ====================

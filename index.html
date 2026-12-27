@@ -3415,7 +3415,7 @@ textarea { resize: vertical; }
 
   window.MedDeskApp.CONFIG = {
     PLATFORM_NAME: "MedDesk",
-    VERSION: "2.11.0-pro-complete",
+    VERSION: "2.12.0-autopay",
     GOOGLE_CLIENT_ID: "628646243292-tj8gs6la3rfd0bbd0tesrfb8g3h1pt4c.apps.googleusercontent.com",
     GOOGLE_SCOPES: "https://www.googleapis.com/auth/drive.file openid email profile",
     DRIVE_ROOT_FOLDER: "MedDesk_Consultorio",
@@ -4955,6 +4955,8 @@ textarea { resize: vertical; }
   }
 
   function openPatientOrderShortcut(pat, templateKey, specificRecord) {
+    const safeKey = Templates.TEMPLATE_META[templateKey] ? templateKey : (Templates.TEMPLATE_ORDER[0] || "rayosx");
+    templateKey = safeKey;
     navigateTo("documents");
     $("doc-type-select").value = templateKey;
     renderTemplateSelectorStrip();
@@ -4983,6 +4985,7 @@ textarea { resize: vertical; }
     } else {
       $("doc-body-text").value = "";
     }
+    try { window.dispatchEvent(new CustomEvent("meddesk:order-opened", { detail: { templateKey, patient: pat } })); } catch (e) {}
     renderDocumentPreview();
   }
 
@@ -5968,7 +5971,8 @@ textarea { resize: vertical; }
 
     $("btn-tab-new-doc").addEventListener("click", () => {
       const pat = getActivePatient();
-      if (pat) openPatientOrderShortcut(pat, "medicamentos", null);
+      const firstTpl = Templates.TEMPLATE_ORDER.includes("medicamentos") ? "medicamentos" : (Templates.TEMPLATE_ORDER[0] || "medicamentos");
+      if (pat) openPatientOrderShortcut(pat, firstTpl, null);
     });
 
     document.querySelectorAll("[data-chart-tab]").forEach((btn) => {
@@ -6485,13 +6489,13 @@ textarea { resize: vertical; }
   <script src="mod_facturacion_caja.js"></script>
   <script src="mod_recetario_protocolos.js"></script>
   <script src="mod_cie10_consentimiento.js"></script>
-  <script src="mod_disenador_papeleria.js?v=3"></script>
+  <script src="mod_disenador_papeleria.js?v=4"></script>
   <script src="mod_especialidades_escalas.js"></script>
   <script src="mod_agenda_whatsapp.js"></script>
-  <script src="mod_multiusuario_saas.js?v=28"></script>
-  <script src="mod_especialidad_onboarding.js?v=2"></script>
+  <script src="mod_multiusuario_saas.js?v=29"></script>
+  <script src="mod_especialidad_onboarding.js?v=3"></script>
   <script src="mod_vademecum_especialidades.js?v=1"></script>
-  <script src="mod_historia_especialidades.js?v=1"></script>
-  <script src="mod_herramientas_premium.js?v=1"></script>
+  <script src="mod_historia_especialidades.js?v=2"></script>
+  <script src="mod_herramientas_premium.js?v=2"></script>
 </body>
 </html>

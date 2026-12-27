@@ -426,7 +426,8 @@
     Templates.renderSheetHTML = function (docData, profile) {
       let html = origRender(docData, profile);
 
-      // Evitar afectar la vista previa en miniatura del diseñador de papelería si no aplica
+      // Nunca inyectar firma del paciente en la vista previa en miniatura del diseñador de papelería
+      if (docData && docData.isSamplePreview) return html;
       const sigSource = (docData && docData.patientSignature) ? docData.patientSignature : (patSigState.enabled && patSigState.dataUrl ? patSigState : null);
       if (!sigSource || !sigSource.dataUrl) return html;
 
@@ -979,30 +980,63 @@
     renderFiscalSettingsCard();
     mountPatientChartFiscalBtn();
 
-    // Actualizar panel de firma cuando cambia la plantilla o el paciente en Documentos
+    const resetPatSig = (enableForConsent) => {
+      patSigState.enabled = Boolean(enableForConsent);
+      patSigState.dataUrl = "";
+      patSigState.signerName = (document.getElementById("doc-patient-name") && document.getElementById("doc-patient-name").value.trim()) || "";
+      patSigState.signerId = (document.getElementById("doc-patient-id") && document.getElementById("doc-patient-id").value.trim()) || "";
+      patSigState.signerRole = "Paciente";
+      patSigState.signedAt = "";
+      renderInlineSigControls();
+    };
+
+    // Actualizar y aislar firma cuando cambia la plantilla en Documentos
     const strip = document.getElementById("template-selector-strip");
     if (strip && !strip.dataset.hpSigHooked) {
       strip.dataset.hpSigHooked = "1";
-      strip.addEventListener("click", () => {
+      strip.addEventListener("click", (ev) => {
+        if (!ev.target.closest("[data-select-tpl]")) return;
         setTimeout(() => {
           const curType = (document.getElementById("doc-type-select") && document.getElementById("doc-type-select").value) || "";
-          if (/consent/i.test(curType) && !patSigState.enabled) {
-            patSigState.enabled = true;
-          }
-          renderInlineSigControls();
-        }, 30);
+          const isConsent = /consent/i.test(curType);
+          resetPatSig(isConsent);
+          API.renderDocumentPreview();
+        }, 25);
       });
     }
 
+    // Al cambiar de paciente en el desplegable de Documentos, limpiar cualquier firma previa para evitar fugas entre pacientes
     const patSel = document.getElementById("doc-patient-select");
     if (patSel && !patSel.dataset.hpSigHooked) {
       patSel.dataset.hpSigHooked = "1";
       patSel.addEventListener("change", () => {
-        if (!patSigState.dataUrl) {
-          patSigState.signerName = (document.getElementById("doc-patient-name") && document.getElementById("doc-patient-name").value.trim()) || "";
-          patSigState.signerId = (document.getElementById("doc-patient-id") && document.getElementById("doc-patient-id").value.trim()) || "";
-          if (patSigState.enabled) renderInlineSigControls();
-        }
+        const curType = (document.getElementById("doc-type-select") && document.getElementById("doc-type-select").value) || "";
+        resetPatSig(/consent/i.test(curType));
+        API.renderDocumentPreview();
+      });
+    }
+
+    // Al abrir un documento directo desde la barra rápida del expediente del paciente
+    if (!document.body.dataset.hpOrderEventHooked) {
+      document.body.dataset.hpOrderEventHooked = "1";
+      window.addEventListener("meddesk:order-opened", (e) => {
+        const tplKey = (e && e.detail && e.detail.templateKey) || "";
+        resetPatSig(/consent/i.test(tplKey));
+        API.renderDocumentPreview();
+      });
+    }
+
+    // Limpiar firma al cerrar sesión
+    const logoutBtn = document.getElementById("btn-logout");
+    if (logoutBtn && !logoutBtn.dataset.hpSigHooked) {
+      logoutBtn.dataset.hpSigHooked = "1";
+      logoutBtn.addEventListener("click", () => {
+        if (inlinePad) { inlinePad.destroy(); inlinePad = null; }
+        patSigState.enabled = false;
+        patSigState.dataUrl = "";
+        patSigState.signerName = "";
+        patSigState.signerId = "";
+        patSigState.signedAt = "";
       });
     }
 
