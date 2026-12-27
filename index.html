@@ -3415,7 +3415,7 @@ textarea { resize: vertical; }
 
   window.MedDeskApp.CONFIG = {
     PLATFORM_NAME: "MedDesk",
-    VERSION: "2.9.0-specialties",
+    VERSION: "2.10.0-clinical-adapt",
     GOOGLE_CLIENT_ID: "628646243292-tj8gs6la3rfd0bbd0tesrfb8g3h1pt4c.apps.googleusercontent.com",
     GOOGLE_SCOPES: "https://www.googleapis.com/auth/drive.file openid email profile",
     DRIVE_ROOT_FOLDER: "MedDesk_Consultorio",
@@ -5227,6 +5227,9 @@ textarea { resize: vertical; }
       $("prev-record-reference").classList.add("hidden");
     }
 
+    recordEditorOpenHooks.forEach((fn) => {
+      try { fn(isEvolution ? prevRec : null); } catch (e) { console.error("Record editor hook error:", e); }
+    });
     switchChartTab("editor");
   }
 
@@ -5610,6 +5613,8 @@ textarea { resize: vertical; }
   const pluginViewRenderers = {};
   const appLaunchHooks = [];
   const patientChartHooks = [];
+  const recordEditorOpenHooks = [];
+  const recordBeforeSaveHooks = [];
 
   function renderActivePluginPanel(type, meta) {
     const panel = $("doc-plugin-panel");
@@ -6007,6 +6012,9 @@ textarea { resize: vertical; }
         createdAt: new Date().toISOString()
       };
 
+      recordBeforeSaveHooks.forEach((fn) => {
+        try { fn(newRecord, pat); } catch (e) { console.error("Record before-save hook error:", e); }
+      });
       pat.records = pat.records || [];
       pat.records.push(newRecord);
       saveAndRefresh(pat);
@@ -6428,6 +6436,12 @@ textarea { resize: vertical; }
     onTimelineRender(fn) {
       if (typeof fn === "function") timelineRenderHooks.push(fn);
     },
+    onRecordEditorOpen(fn) {
+      if (typeof fn === "function") recordEditorOpenHooks.push(fn);
+    },
+    onRecordBeforeSave(fn) {
+      if (typeof fn === "function") recordBeforeSaveHooks.push(fn);
+    },
     navigateTo,
     openModal,
     closeModal,
@@ -6461,5 +6475,7 @@ textarea { resize: vertical; }
   <script src="mod_agenda_whatsapp.js"></script>
   <script src="mod_multiusuario_saas.js?v=28"></script>
   <script src="mod_especialidad_onboarding.js?v=1"></script>
+  <script src="mod_vademecum_especialidades.js?v=1"></script>
+  <script src="mod_historia_especialidades.js?v=1"></script>
 </body>
 </html>
