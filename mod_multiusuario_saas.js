@@ -32,10 +32,10 @@
     numero_cuenta: "Configura tu cuenta en Google Sheets (Config_Pagos)",
     cedula_rnc: "",
     whatsapp_soporte: "809-481-2570",
-    dias_prueba_nuevos: "7",
+    dias_prueba_nuevos: "3",
     dias_gracia_defecto: "2",
     precio_mensual: "RD$ 1,500 / mes",
-    precio_anual: "RD$ 15,000 / año",
+    precio_anual: "RD$ 12,500 / año",
     precio_clinica: "RD$ 2,800 / mes",
     link_pago_tarjeta_mensual: "",
     link_pago_tarjeta_anual: ""
@@ -105,6 +105,13 @@
     return img ? img.src : "";
   }
 
+  function isVerifiedOwner(ws) {
+    if (!ws || !Drive || typeof Drive.hasSession !== "function" || !Drive.hasSession()) return false;
+    const gUser = typeof Drive.getUser === "function" ? Drive.getUser() : null;
+    const authEmail = (gUser && gUser.email) ? gUser.email : "";
+    return Storage.isOwnerAccount(authEmail) && isVerifiedOwner(ws);
+  }
+
   function isReceptionMode() {
     try { return sessionStorage.getItem(RECEPTION_SESSION_KEY) === "1"; } catch (e) { return false; }
   }
@@ -134,7 +141,7 @@
         }],
         doctorPinHash: "",
         secretaryName: "Recepción / Asistente",
-        license: { plan: Storage.isOwnerAccount(ws.accountEmail) ? "OWNER" : "TRIAL", key: "", expiresAt: "" },
+        license: { plan: isVerifiedOwner(ws) ? "OWNER" : "TRIAL", key: "", expiresAt: "" },
         saasAdmin: { apiUrl: "", adminSecret: "" },
         saasClients: []
       };
@@ -149,7 +156,7 @@
       }];
     }
     if (!mc.activeClinicId || !mc.clinics.some((c) => c.id === mc.activeClinicId)) mc.activeClinicId = mc.clinics[0].id;
-    if (!mc.license) mc.license = { plan: Storage.isOwnerAccount(ws.accountEmail) ? "OWNER" : "TRIAL", key: "", expiresAt: "" };
+    if (!mc.license) mc.license = { plan: isVerifiedOwner(ws) ? "OWNER" : "TRIAL", key: "", expiresAt: "" };
     if (!mc.saasAdmin) mc.saasAdmin = { apiUrl: "", adminSecret: "" };
     if (!Array.isArray(mc.saasClients)) mc.saasClients = [];
     return mc;
@@ -334,7 +341,7 @@
     const shieldSrc = getShieldSrc();
     const plans = [
       { id: "PRO_MENSUAL", name: "Plan PRO Mensual", price: cfg.precio_mensual || "RD$ 1,500 / mes", sub: "1 médico • Todos los módulos + Drive", cardLink: cfg.link_pago_tarjeta_mensual || "" },
-      { id: "PRO_ANUAL", name: "Plan PRO Anual", price: cfg.precio_anual || "RD$ 15,000 / año", sub: "Ahorra 2 meses • Prioridad soporte", cardLink: cfg.link_pago_tarjeta_anual || "" },
+      { id: "PRO_ANUAL", name: "Plan PRO Anual", price: cfg.precio_anual || "RD$ 12,500 / año", sub: "Ahorra RD$ 5,500 al año • Prioridad soporte", cardLink: cfg.link_pago_tarjeta_anual || "" },
       { id: "CLINICA", name: "Plan Clínica / Multi-Sede", price: cfg.precio_clinica || "RD$ 2,800 / mes", sub: "Múltiples sedes + Modo Recepción", cardLink: "" }
     ];
 
@@ -498,7 +505,7 @@
     if (!ws) return null;
     const mc = ensureMultiClinic(ws);
 
-    if (Storage.isOwnerAccount(ws.accountEmail)) {
+    if (isVerifiedOwner(ws)) {
       liveSubState = { ok: true, status: "OWNER", allowed: true, plan: "OWNER", daysLeft: 9999 };
       const urlOwner = getActiveRegistryUrl(ws);
       if (urlOwner && Drive.hasSession()) {
@@ -987,7 +994,8 @@
     const mc = ensureMultiClinic(ws);
     if (!ws || !sectionEl) return;
 
-    const isOwner = Storage.isOwnerAccount(ws.accountEmail);
+    const isOwner = isVerifiedOwner(ws);
+    if (!isOwner && activeMultiTab === "admin") activeMultiTab = "clinics";
     if (isReceptionMode()) {
       const cli = getActiveClinic(ws);
       sectionEl.innerHTML = `
@@ -1090,7 +1098,8 @@
             <button type="button" id="btn-mu-activate-key" class="btn btn-primary">🔑 Activar Llave</button>
           </div>
         </div>`
-          : `
+          : isOwner
+          ? `
         <div class="card" style="margin-bottom:1rem;">
           <div class="card-header wrap">
             <div>
@@ -1177,6 +1186,7 @@
           </div>
           <button type="button" id="btn-admin-save-paycfg" class="btn btn-primary">💾 Guardar Datos Banreservas y Reglas en Google Sheets</button>
         </div>`
+          : ""
       }
     `;
 
@@ -1361,7 +1371,7 @@
     setupReceptionSecurityGuards();
     applyReceptionModeUI();
     verifyCentralSubscription(ws, false);
-    if (Storage.isOwnerAccount(ws.accountEmail) && getActiveRegistryUrl(ws) && ws.multiClinic.saasAdmin.adminSecret) {
+    if (isVerifiedOwner(ws) && getActiveRegistryUrl(ws) && ws.multiClinic.saasAdmin.adminSecret) {
       loadAdminSubscribersFromSheet(ws, false);
     }
   });

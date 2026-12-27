@@ -67,35 +67,228 @@ body {
   display: none !important;
 }
 
-/* ==================== LOGIN SCREEN ==================== */
+/* ==================== PORTADA COMERCIAL & LOGIN SCREEN ==================== */
 .login-screen {
   min-height: 100vh;
+  background: var(--bg-app);
+  color: var(--text-main);
+  display: flex;
+  flex-direction: column;
+}
+
+.landing-top-navy { height: 6px; background: var(--doc-primary); }
+.landing-top-gold { height: 2.5px; background: var(--doc-accent); }
+
+.landing-nav {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-color);
+  padding: 0.75rem 1.5rem;
+}
+
+.landing-nav-inner {
+  max-width: 1160px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.landing-nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  text-decoration: none;
+  color: var(--doc-primary);
+}
+
+.landing-nav-shield {
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  padding: 3px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1.5rem;
-  background: radial-gradient(circle at top right, #1a3f73 0%, var(--doc-primary) 50%, var(--doc-primary-dark) 100%);
+  flex-shrink: 0;
+}
+
+.landing-nav-shield img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.landing-nav-brand strong {
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  display: block;
+  line-height: 1.05;
+}
+
+.landing-nav-brand span {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  display: block;
+}
+
+.landing-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+}
+
+.landing-nav-links a {
+  text-decoration: none;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-main);
+  transition: color 0.15s;
+}
+
+.landing-nav-links a:hover {
+  color: var(--doc-primary);
+}
+
+.landing-nav-cta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.landing-hero {
+  background: radial-gradient(circle at top right, #1b447a 0%, var(--doc-primary) 52%, var(--doc-primary-dark) 100%);
+  color: #ffffff;
+  padding: 3.1rem 1.5rem 3.5rem;
+  position: relative;
+}
+
+.landing-hero-inner {
+  max-width: 1160px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.18fr 0.88fr;
+  gap: 2.5rem;
+  align-items: center;
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.32rem 0.85rem;
+  border-radius: 99px;
+  background: rgba(187, 150, 79, 0.18);
+  border: 1px solid rgba(187, 150, 79, 0.55);
+  color: #f6e0b3;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  margin-bottom: 1.15rem;
+}
+
+.hero-copy h1 {
+  font-size: 2.5rem;
+  line-height: 1.14;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  margin-bottom: 1rem;
+  color: #ffffff;
+}
+
+.hero-copy h1 span {
+  color: #e2be76;
+}
+
+.hero-lead {
+  font-size: 1.02rem;
+  line-height: 1.62;
+  color: rgba(255, 255, 255, 0.88);
+  margin-bottom: 1.45rem;
+  max-width: 580px;
+}
+
+.hero-trust-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem 1rem;
+  margin-bottom: 1.55rem;
+}
+
+.hero-trust-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.94);
+  font-weight: 500;
+}
+
+.hero-trust-check {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(187, 150, 79, 0.25);
+  color: #f6e0b3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.hero-stats-strip {
+  display: flex;
+  gap: 1.65rem;
+  flex-wrap: wrap;
+  padding-top: 1.2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.hero-stat strong {
+  display: block;
+  font-size: 1.35rem;
+  color: #e2be76;
+  line-height: 1.15;
+}
+
+.hero-stat span {
+  font-size: 0.76rem;
+  color: rgba(255, 255, 255, 0.78);
 }
 
 .login-card {
   width: 100%;
-  max-width: 460px;
+  max-width: 455px;
+  margin-left: auto;
   background: #ffffff;
+  color: var(--text-main);
   border-radius: var(--radius-lg);
-  padding: 2.25rem;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.3);
+  padding: 2rem;
+  box-shadow: 0 26px 68px rgba(0, 0, 0, 0.34);
+  border-top: 4px solid var(--doc-accent);
 }
 
 .login-brand {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
+  gap: 0.9rem;
+  margin-bottom: 1.25rem;
 }
 
 .platform-badge {
-  width: 64px;
-  height: 64px;
+  width: 60px;
+  height: 60px;
   border-radius: 14px;
   background: #ffffff;
   border: 1px solid var(--border-color);
@@ -114,18 +307,18 @@ body {
   display: block;
 }
 
-.login-brand h1 {
-  font-size: 1.7rem;
-  font-weight: 700;
+.login-brand h2 {
+  font-size: 1.48rem;
+  font-weight: 800;
   color: var(--doc-primary);
-  line-height: 1.1;
+  line-height: 1.12;
   letter-spacing: -0.02em;
 }
 
 .login-subtitle {
-  font-size: 0.84rem;
+  font-size: 0.81rem;
   color: var(--text-muted);
-  margin-top: 3px;
+  margin-top: 2px;
 }
 
 .login-highlight-box {
@@ -133,10 +326,11 @@ body {
   border: 1px solid var(--border-color);
   border-left: 3.5px solid var(--doc-accent);
   border-radius: var(--radius-sm);
-  padding: 0.85rem 1rem;
-  font-size: 0.82rem;
+  padding: 0.78rem 0.95rem;
+  font-size: 0.8rem;
   color: var(--text-main);
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.15rem;
+  line-height: 1.48;
 }
 
 .login-highlight-box strong {
@@ -148,25 +342,35 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.75rem;
-  padding: 0.85rem 1.25rem;
+  gap: 0.72rem;
+  padding: 0.86rem 1.15rem;
   border-radius: var(--radius-sm);
-  border: 1px solid #cbd5e1;
-  background: #ffffff;
-  color: #1e293b;
-  font-size: 0.95rem;
-  font-weight: 600;
+  border: 1.5px solid var(--doc-primary);
+  background: var(--doc-primary);
+  color: #ffffff;
+  font-size: 0.93rem;
+  font-weight: 700;
   font-family: inherit;
   cursor: pointer;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 6px 16px rgba(12, 41, 81, 0.24);
   transition: all 0.15s ease;
 }
 
+.btn-google .google-icon-pill {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
 .btn-google:hover:not(:disabled) {
-  background: #f8fafc;
-  border-color: var(--doc-primary);
+  filter: brightness(1.12);
   transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12);
+  box-shadow: 0 10px 22px rgba(12, 41, 81, 0.28);
 }
 
 .btn-google:disabled {
@@ -175,11 +379,11 @@ body {
 }
 
 .login-status-msg {
-  margin-top: 0.75rem;
+  margin-top: 0.65rem;
   font-size: 0.8rem;
   text-align: center;
   color: var(--doc-primary);
-  min-height: 1.2em;
+  min-height: 1.15em;
 }
 
 .login-warning-banner {
@@ -188,14 +392,14 @@ body {
   color: var(--warning);
   border-radius: var(--radius-sm);
   padding: 0.75rem 0.9rem;
-  font-size: 0.8rem;
+  font-size: 0.79rem;
   margin-bottom: 1rem;
 }
 
 .login-divider {
   text-align: center;
   position: relative;
-  margin: 1.25rem 0;
+  margin: 1rem 0;
 }
 
 .login-divider::before {
@@ -211,17 +415,335 @@ body {
 .login-divider span {
   position: relative;
   background: #fff;
-  padding: 0 0.75rem;
-  font-size: 0.78rem;
+  padding: 0 0.7rem;
+  font-size: 0.76rem;
   color: var(--text-muted);
 }
 
 .login-footer {
-  margin-top: 1.4rem;
+  margin-top: 1.1rem;
   text-align: center;
-  font-size: 0.74rem;
+  font-size: 0.73rem;
   color: var(--text-muted);
   line-height: 1.5;
+}
+
+/* Secciones Comerciales debajo del Hero */
+.landing-section {
+  padding: 3.4rem 1.5rem;
+}
+
+.landing-section.alt-bg {
+  background: #ffffff;
+  border-top: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.landing-container {
+  max-width: 1160px;
+  margin: 0 auto;
+}
+
+.section-heading {
+  text-align: center;
+  max-width: 720px;
+  margin: 0 auto 2.3rem;
+}
+
+.section-tag {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--doc-accent);
+  background: rgba(187, 150, 79, 0.14);
+  padding: 3px 12px;
+  border-radius: 99px;
+  margin-bottom: 0.6rem;
+}
+
+.section-heading h2 {
+  font-size: 1.85rem;
+  color: var(--doc-primary);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.55rem;
+}
+
+.section-heading p {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.1rem;
+}
+
+.feature-card {
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 1.3rem 1.2rem;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.feature-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+  border-color: rgba(12, 41, 81, 0.25);
+}
+
+.feature-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--doc-primary-soft);
+  color: var(--doc-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  margin-bottom: 0.85rem;
+}
+
+.feature-card h3 {
+  font-size: 0.97rem;
+  color: var(--doc-primary);
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+
+.feature-card p {
+  font-size: 0.83rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.privacy-banner-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.15rem;
+}
+
+.privacy-pillar {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--doc-accent);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+}
+
+.privacy-pillar h3 {
+  font-size: 0.98rem;
+  color: var(--doc-primary);
+  margin-bottom: 0.4rem;
+}
+
+.privacy-pillar p {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+.price-card {
+  background: #ffffff;
+  border: 1.5px solid var(--border-color);
+  border-radius: 14px;
+  padding: 1.65rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  box-shadow: var(--shadow-sm);
+}
+
+.price-card.featured {
+  border-color: var(--doc-primary);
+  box-shadow: 0 18px 42px rgba(12, 41, 81, 0.14);
+  background: linear-gradient(180deg, #fafcff 0%, #ffffff 100%);
+}
+
+.price-badge-top {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--doc-accent);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 3px 13px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+
+.price-tier {
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.price-amount {
+  font-size: 1.9rem;
+  font-weight: 800;
+  color: var(--doc-primary);
+  margin: 0.45rem 0 0.25rem;
+  letter-spacing: -0.02em;
+}
+
+.price-savings {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--success);
+  margin-bottom: 1rem;
+  min-height: 1.2em;
+}
+
+.price-list {
+  list-style: none;
+  margin-bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  font-size: 0.85rem;
+  color: var(--text-main);
+}
+
+.price-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.48rem;
+}
+
+.price-list li::before {
+  content: "✓";
+  color: var(--doc-accent);
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.pricing-payment-note {
+  margin-top: 1.65rem;
+  background: #fffdf9;
+  border: 1px solid rgba(187, 150, 79, 0.45);
+  border-radius: var(--radius-md);
+  padding: 1.05rem 1.35rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  font-size: 0.86rem;
+}
+
+.faq-list {
+  max-width: 820px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.faq-item {
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 1rem 1.2rem;
+}
+
+.faq-item summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.93rem;
+  color: var(--doc-primary);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.faq-item summary::after {
+  content: "+";
+  font-size: 1.2rem;
+  color: var(--doc-accent);
+  font-weight: 700;
+}
+
+.faq-item[open] summary::after {
+  content: "−";
+}
+
+.faq-item p {
+  margin-top: 0.65rem;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.landing-footer {
+  background: var(--doc-primary-dark);
+  color: rgba(255, 255, 255, 0.84);
+  padding: 2rem 1.5rem;
+  border-top: 3px solid var(--doc-accent);
+}
+
+.landing-footer-inner {
+  max-width: 1160px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+}
+
+.landing-footer-links {
+  display: flex;
+  gap: 1.2rem;
+  flex-wrap: wrap;
+}
+
+.landing-footer-links a {
+  color: #e2be76;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.landing-footer-links a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 1040px) {
+  .landing-hero-inner { grid-template-columns: 1fr; gap: 2rem; }
+  .login-card { margin: 0 auto; max-width: 500px; }
+  .features-grid { grid-template-columns: repeat(2, 1fr); }
+  .pricing-grid, .privacy-banner-grid { grid-template-columns: 1fr; max-width: 560px; margin: 0 auto; }
+}
+
+@media (max-width: 720px) {
+  .landing-nav-links { display: none; }
+  .hero-copy h1 { font-size: 1.85rem; }
+  .hero-trust-list, .features-grid { grid-template-columns: 1fr; }
+  .landing-hero { padding: 2rem 1rem 2.4rem; }
+  .landing-section { padding: 2.4rem 1rem; }
+  .login-card { padding: 1.45rem; }
 }
 
 /* ==================== APP SHELL ==================== */
@@ -1708,54 +2230,313 @@ textarea { resize: vertical; }
 </head>
 <body>
 
-  <!-- ==================== PANTALLA DE ACCESO (LOGIN GOOGLE + DEMO) ==================== -->
+  <!-- ==================== PORTADA COMERCIAL Y ACCESO (LOGIN GOOGLE + DEMO) ==================== -->
   <section id="login-screen" class="login-screen">
-    <div class="login-card">
-      <div class="login-brand">
-        <div class="platform-badge">
-          <img src="data:image/png;base64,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" alt="MedDesk" />
+    <div class="landing-top-navy"></div>
+    <div class="landing-top-gold"></div>
+
+    <!-- Barra de Navegación Comercial -->
+    <header class="landing-nav">
+      <div class="landing-nav-inner">
+        <a href="#login-screen" class="landing-nav-brand">
+          <div class="landing-nav-shield">
+            <img src="data:image/png;base64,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" alt="MedDesk" />
+          </div>
+          <div>
+            <strong>MedDesk</strong>
+            <span>Plataforma Médica en la Nube</span>
+          </div>
+        </a>
+        <nav class="landing-nav-links">
+          <a href="#landing-modulos">Módulos</a>
+          <a href="#landing-privacidad">Privacidad Drive</a>
+          <a href="#landing-planes">Planes y Precios</a>
+          <a href="#landing-faq">Preguntas</a>
+        </nav>
+        <div class="landing-nav-cta">
+          <a href="https://wa.me/18094812570?text=Hola%2C%20quiero%20informaci%C3%B3n%20sobre%20MedDesk%20para%20mi%20consultorio." target="_blank" rel="noopener" class="btn btn-sm btn-outline">📲 WhatsApp</a>
+          <button type="button" class="btn btn-sm btn-primary" data-trigger-google-login="1">Iniciar Sesión</button>
         </div>
-        <div>
-          <h1 id="login-platform-name">MedDesk</h1>
-          <p class="login-subtitle">Historias Clínicas y Papelería Médica en tu Google Drive</p>
+      </div>
+    </header>
+
+    <!-- Hero Principal + Tarjeta de Acceso Directo -->
+    <div class="landing-hero">
+      <div class="landing-hero-inner">
+        <div class="hero-copy">
+          <span class="hero-eyebrow">🛡️ Software Médico Multi-Especialidad • RD y LATAM</span>
+          <h1>Tu consultorio digital completo, <span>100% en tu propio Google Drive.</span></h1>
+          <p class="hero-lead">
+            Centraliza historias clínicas inmutables, hojas de evolución, 17 plantillas editoriales con tu propio logo, recetario, códigos CIE-10, agenda con WhatsApp y caja médica — desde PC, tablet o celular, sin instalar nada.
+          </p>
+
+          <div class="hero-trust-list">
+            <div class="hero-trust-item"><span class="hero-trust-check">✓</span><span><strong id="hero-trial-days">3 días</strong> de prueba gratis al iniciar</span></div>
+            <div class="hero-trust-item"><span class="hero-trust-check">✓</span><span>17 plantillas médicas con tu logo y colores</span></div>
+            <div class="hero-trust-item"><span class="hero-trust-check">✓</span><span>Expedientes privados en tu Google Drive</span></div>
+            <div class="hero-trust-item"><span class="hero-trust-check">✓</span><span>Modo Recepción con PIN para tu secretaria</span></div>
+          </div>
+
+          <div class="hero-stats-strip">
+            <div class="hero-stat">
+              <strong>8 Módulos</strong>
+              <span>Clínicos y administrativos</span>
+            </div>
+            <div class="hero-stat">
+              <strong>17 Plantillas</strong>
+              <span>Tamaño carta listas para PDF</span>
+            </div>
+            <div class="hero-stat">
+              <strong>100% Tuyo</strong>
+              <span>Cero servidores externos</span>
+            </div>
+          </div>
         </div>
-      </div>
 
-      <div id="login-file-warning" class="login-warning-banner hidden">
-        ⚠️ Estás abriendo el archivo desde tu PC (<code>file://</code>). Para iniciar sesión con <strong>Google Drive</strong>, abre tu enlace web (<code>https://drfps23.github.io/MedDesk/</code>). Aquí puedes usar el Modo Demostración.
-      </div>
+        <!-- Tarjeta de Acceso Directo (conserva todos los IDs originales) -->
+        <div class="login-card" id="landing-access-card">
+          <div class="login-brand">
+            <div class="platform-badge">
+              <img src="data:image/png;base64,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" alt="MedDesk" />
+            </div>
+            <div>
+              <h2 id="login-platform-name">Acceder a MedDesk</h2>
+              <p class="login-subtitle">Entra en 1 clic con tu cuenta de Google</p>
+            </div>
+          </div>
 
-      <div class="login-highlight-box">
-        <strong>Privacidad total:</strong> Cada médico entra con su cuenta de Google. MedDesk guarda los expedientes, evoluciones, indicaciones y estudios adjuntos directamente en tu carpeta privada <code>MedDesk_Consultorio/</code> en Google Drive.
-      </div>
+          <div id="login-file-warning" class="login-warning-banner hidden">
+            ⚠️ Estás abriendo el archivo desde tu PC (<code>file://</code>). Para iniciar sesión con <strong>Google Drive</strong>, abre tu enlace web (<code>https://drfps23.github.io/MedDesk/</code>). Aquí puedes usar el Modo Demostración.
+          </div>
 
-      <button type="button" id="btn-google-signin" class="btn-google">
-        <svg width="20" height="20" viewBox="0 0 48 48">
-          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-        </svg>
-        <span>Continuar con Google (Google Drive)</span>
-      </button>
+          <div class="login-highlight-box">
+            <strong>Privacidad directa:</strong> Tus expedientes, evoluciones, PDFs y estudios se guardan exclusivamente en tu carpeta privada <code>MedDesk_Consultorio/</code> en Google Drive.
+          </div>
 
-      <div id="login-status-msg" class="login-status-msg"></div>
+          <button type="button" id="btn-google-signin" class="btn-google">
+            <span class="google-icon-pill">
+              <svg width="16" height="16" viewBox="0 0 48 48">
+                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+              </svg>
+            </span>
+            <span>Continuar con Google (Probar <span id="btn-trial-days-label">3 días</span> gratis)</span>
+          </button>
 
-      <div class="login-divider"><span>o explorar sin cuenta</span></div>
+          <div id="login-status-msg" class="login-status-msg"></div>
 
-      <button type="button" id="btn-demo-login" class="btn btn-outline btn-block">
-        Entrar en Modo Demostración Local
-      </button>
+          <div class="login-divider"><span>o explora primero sin registrar tu cuenta</span></div>
 
-      <div class="login-footer">
-        <p>Multi-especialidad • Historias Inmutables • PC, Tablet y Celular<br/>Permiso mínimo seguro: <code>drive.file</code> (solo archivos creados por MedDesk)</p>
-        <p style="margin-top:0.55rem;">
-          <a href="privacidad.html" style="color:var(--doc-primary); font-weight:600; text-decoration:underline;">Política de Privacidad</a>
-          &nbsp;•&nbsp;
-          <a href="terminos.html" style="color:var(--doc-primary); font-weight:600; text-decoration:underline;">Términos y Condiciones</a>
-        </p>
+          <button type="button" id="btn-demo-login" class="btn btn-outline btn-block">
+            👀 Entrar en Modo Demostración Interactiva
+          </button>
+
+          <div class="login-footer">
+            <p>Permiso mínimo seguro: <code>drive.file</code> (solo archivos creados por MedDesk)</p>
+            <p style="margin-top:0.45rem;">
+              <a href="privacidad.html" style="color:var(--doc-primary); font-weight:600; text-decoration:underline;">Política de Privacidad</a>
+              &nbsp;•&nbsp;
+              <a href="terminos.html" style="color:var(--doc-primary); font-weight:600; text-decoration:underline;">Términos y Condiciones</a>
+            </p>
+          </div>
+        </div>
       </div>
     </div>
+
+    <!-- Sección 1: Los 8 Módulos Incluidos -->
+    <div id="landing-modulos" class="landing-section">
+      <div class="landing-container">
+        <div class="section-heading">
+          <span class="section-tag">Todo en una sola plataforma</span>
+          <h2>Diseñado para el ritmo real de la consulta médica</h2>
+          <p>Desde que el paciente agenda por WhatsApp hasta que sale con sus indicaciones impresas, recibo de caja y expediente archivado en Drive.</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-card">
+            <div class="feature-icon">📋</div>
+            <h3>Historias Clínicas Inmutables</h3>
+            <p>Historias iniciales y hojas de evolución con herencia automática de antecedentes, alertas de alergias, signos vitales con IMC automático y buscador clínico avanzado.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">📄</div>
+            <h3>17 Plantillas Marca Blanca</h3>
+            <p>Personaliza tu logo, colores y sello. Emite Rayos X, RMN, TAC, Densitometría, Recetas, Informes, Certificados, Referencias, Reposo, Hospitalización y Presupuesto.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">💊</div>
+            <h3>Recetario y Paquetes (Packs)</h3>
+            <p>Guarda tu vademécum personal de medicamentos frecuentes y arma paquetes completos de consulta para indicar en 1 clic sin reescribir dosis.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">🩺</div>
+            <h3>CIE-10, Escalas y PDF en Drive</h3>
+            <p>Buscador rápido CIE-10, escalas clínicas integradas (EVA, Oswestry, NDI, Wells, Pediatría, Obstetricia), Consentimiento Informado y archivo PDF directo en Drive.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">📅</div>
+            <h3>Agenda Semanal y WhatsApp</h3>
+            <p>Vista mensual y semanal, control de Sala de Espera y envío de recordatorios de cita personalizables por WhatsApp con un solo toque.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">💵</div>
+            <h3>Facturación, Caja y Copagos ARS</h3>
+            <p>Registra consultas en RD$ o USD con tasa del día, copagos de ARS, cierre de caja diario, recibos de pago imprimibles y exportación a Excel (.CSV).</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">🏢</div>
+            <h3>Multi-Sede y Modo Recepción</h3>
+            <p>Atiende en varias clínicas cambiando de sede en 1 clic y deja que tu secretaria maneje agenda y caja con las historias clínicas bloqueadas por PIN.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">📱</div>
+            <h3>PC, Tablet y Celular (PWA)</h3>
+            <p>Instálalo como aplicación en tu teléfono o trabaja desde tu laptop. Incluye carpeta individual por paciente en Drive para fotos de radiografías y PDFs.</p>
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 2: Privacidad Directa -->
+    <div id="landing-privacidad" class="landing-section alt-bg">
+      <div class="landing-container">
+        <div class="section-heading">
+          <span class="section-tag">Seguridad y propiedad de tus datos</span>
+          <h2>Tus expedientes nunca dependen de un servidor ajeno</h2>
+          <p>A diferencia de plataformas tradicionales que retienen tus historias clínicas, MedDesk trabaja directo con tu cuenta privada de Google.</p>
+        </div>
+
+        <div class="privacy-banner-grid">
+          <div class="privacy-pillar">
+            <h3>🔒 Permiso mínimo <code>drive.file</code></h3>
+            <p>MedDesk solo accede a la carpeta <code>MedDesk_Consultorio/</code> que crea para tu consulta. No puede ver ni tocar tus fotos ni otros archivos personales de Google Drive.</p>
+          </div>
+          <div class="privacy-pillar">
+            <h3>📁 Propiedad 100% garantizada</h3>
+            <p>Cada paciente tiene su propia subcarpeta con sus estudios adjuntos y respaldos. Si algún día decides pausar tu suscripción, tus archivos siguen intactos en tu Drive.</p>
+          </div>
+          <div class="privacy-pillar">
+            <h3>👩‍💼 Privacidad en consultorio</h3>
+            <p>El Modo Recepción protegido por PIN permite que tu secretaria confirme citas y cobre en caja sin poder abrir expedientes, diagnósticos ni recetas.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 3: Planes y Precios -->
+    <div id="landing-planes" class="landing-section">
+      <div class="landing-container">
+        <div class="section-heading">
+          <span class="section-tag">Planes claros en República Dominicana</span>
+          <h2>Empieza gratis y paga directo sin comisiones ocultas</h2>
+          <p>Prueba todos los módulos sin ingresar tarjeta. Al finalizar tu prueba, activa tu plan con transferencia directa a Banreservas.</p>
+        </div>
+
+        <div class="pricing-grid">
+          <div class="price-card">
+            <div>
+              <div class="price-tier">Plan PRO Mensual</div>
+              <div class="price-amount" id="lp-price-monthly">RD$ 1,500 / mes</div>
+              <div class="price-savings">Flexibilidad mes a mes • Sin contratos</div>
+              <ul class="price-list">
+                <li>1 médico • Pacientes e historias ilimitadas</li>
+                <li>Los 8 módulos completos + 17 plantillas Marca Blanca</li>
+                <li>Sincronización privada en tu Google Drive</li>
+                <li>Agenda, WhatsApp, Recetario, CIE-10 y Caja ARS</li>
+                <li>2 días de gracia automáticos al renovar</li>
+              </ul>
+            </div>
+            <button type="button" class="btn btn-outline btn-block" data-trigger-google-login="1">Probar gratis con Google</button>
+          </div>
+
+          <div class="price-card featured">
+            <span class="price-badge-top">Más popular • Ahorra RD$ 5,500</span>
+            <div>
+              <div class="price-tier">Plan PRO Anual</div>
+              <div class="price-amount" id="lp-price-annual">RD$ 12,500 / año</div>
+              <div class="price-savings">Equivale a RD$ 1,042 / mes (más de 3 meses gratis)</div>
+              <ul class="price-list">
+                <li>Todo lo incluido en el Plan PRO Mensual</li>
+                <li>12 meses continuos sin preocuparte por renovaciones</li>
+                <li>Personalización completa con tu logo y paleta</li>
+                <li>Actualizaciones y nuevas plantillas incluidas</li>
+                <li>Soporte prioritario directo por WhatsApp</li>
+              </ul>
+            </div>
+            <button type="button" class="btn btn-primary btn-block" data-trigger-google-login="1">Comenzar prueba gratis ahora</button>
+          </div>
+
+          <div class="price-card">
+            <div>
+              <div class="price-tier">Plan Clínica / Multi-Sede</div>
+              <div class="price-amount" id="lp-price-clinic">RD$ 2,800 / mes</div>
+              <div class="price-savings">Ideal si atiendes en varios centros + secretaria</div>
+              <ul class="price-list">
+                <li>Todo lo incluido en el Plan PRO</li>
+                <li>Múltiples consultorios y sedes en 1 clic</li>
+                <li>Pie de papelería y WhatsApp por sede activa</li>
+                <li>Modo Recepción / Secretaria protegido con PIN</li>
+                <li>Soporte prioritario de configuración inicial</li>
+              </ul>
+            </div>
+            <button type="button" class="btn btn-outline btn-block" data-trigger-google-login="1">Probar gratis con Google</button>
+          </div>
+        </div>
+
+        <div class="pricing-payment-note">
+          <div>
+            <strong>🏦 Pagos directos por transferencia a Banreservas:</strong> Recibes tus <strong id="lp-trial-note">3 días de prueba gratis</strong> al entrar con Google. Al activar o renovar, transfieres directo y envías el comprobante en 1 clic por WhatsApp.
+          </div>
+          <a id="lp-wa-sales-btn" href="https://wa.me/18094812570?text=Hola%2C%20me%20interesa%20suscribirme%20a%20MedDesk%20para%20mi%20consultorio." target="_blank" rel="noopener" class="btn btn-success btn-sm">📲 Hablar por WhatsApp</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 4: Preguntas Frecuentes -->
+    <div id="landing-faq" class="landing-section alt-bg">
+      <div class="landing-container">
+        <div class="section-heading">
+          <span class="section-tag">Resuelve tus dudas</span>
+          <h2>Preguntas frecuentes</h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>¿Dónde se guardan las historias clínicas y estudios de mis pacientes?</summary>
+            <p>Se guardan directamente en tu propia cuenta privada de Google Drive, dentro de la carpeta <code>MedDesk_Consultorio/</code>. MedDesk no almacena los datos de tus pacientes en servidores externos y tú conservas el 100% del control y respaldo.</p>
+          </details>
+          <details class="faq-item">
+            <summary>¿Funciona para cualquier especialidad médica?</summary>
+            <p>Sí. MedDesk es multi-especialidad: en <em>Mi Perfil y Diseño</em> subes tu logotipo, eliges tus colores corporativos, colocas tu especialidad/subespecialidad y activas atajos y escalas adaptadas a tu consulta (Traumatología, Medicina General, Interna, Pediatría, Ginecología, Cardiología, Cirugía y más).</p>
+          </details>
+          <details class="faq-item">
+            <summary>¿Qué pasa si se vence mi mensualidad mientras estoy en consulta?</summary>
+            <p>No te dejamos colgado a mitad de una consulta: al vencer tu fecha tienes <strong id="lp-grace-note">2 días de gracia</strong> con aviso visible para renovar cómodamente. Si concluye el plazo de gracia, el acceso se pausa hasta validar el pago, pero tus expedientes en Google Drive permanecen intactos.</p>
+          </details>
+          <details class="faq-item">
+            <summary>¿Necesito instalar programas en mi computadora o teléfono?</summary>
+            <p>No. MedDesk corre directo en tu navegador (Chrome, Safari o Edge) en Windows, Mac, tablet y celular. Si lo prefieres, puedes añadirlo a la pantalla de inicio de tu móvil para usarlo como aplicación con el ícono oficial.</p>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pie Comercial -->
+    <footer class="landing-footer">
+      <div class="landing-footer-inner">
+        <div>
+          <strong style="color:#ffffff;">MedDesk</strong> — Plataforma Médica en la Nube &copy; 2026<br />
+          <span style="font-size:0.76rem; opacity:0.8;">Soporte: <span id="lp-footer-wa">809-481-2570</span> • dr.fps23@gmail.com</span>
+        </div>
+        <div class="landing-footer-links">
+          <a href="privacidad.html">Política de Privacidad</a>
+          <a href="terminos.html">Términos y Condiciones</a>
+          <a href="https://wa.me/18094812570?text=Hola%2C%20necesito%20informaci%C3%B3n%20sobre%20MedDesk." target="_blank" rel="noopener">Soporte WhatsApp</a>
+        </div>
+      </div>
+    </footer>
   </section>
 
   <!-- ==================== APLICACIÓN PRINCIPAL ==================== -->
@@ -2634,7 +3415,7 @@ textarea { resize: vertical; }
 
   window.MedDeskApp.CONFIG = {
     PLATFORM_NAME: "MedDesk",
-    VERSION: "2.6.0-brand",
+    VERSION: "2.7.0-commercial",
     GOOGLE_CLIENT_ID: "628646243292-tj8gs6la3rfd0bbd0tesrfb8g3h1pt4c.apps.googleusercontent.com",
     GOOGLE_SCOPES: "https://www.googleapis.com/auth/drive.file openid email profile",
     DRIVE_ROOT_FOLDER: "MedDesk_Consultorio",
@@ -4886,7 +5667,7 @@ textarea { resize: vertical; }
     $("hex-accent-label").textContent = p.accentColor || "#bb964f";
 
     $("settings-logo-preview").innerHTML = p.logoDataUrl ? `<img src="${p.logoDataUrl}" alt="Logo" />` : "Sin logo";
-    $("btn-restore-fp-logo").classList.toggle("hidden", !Storage.isOwnerAccount(workspace.accountEmail));
+    $("btn-restore-fp-logo").classList.toggle("hidden", !(Drive.hasSession() && Storage.isOwnerAccount(workspace.accountEmail)));
 
     $("set-use-digital-stamp").checked = Boolean(p.useDigitalStamp);
     $("digital-stamp-uploader").classList.toggle("hidden", !p.useDigitalStamp);
@@ -5038,8 +5819,8 @@ textarea { resize: vertical; }
 
   function enterDemoMode() {
     isDemoMode = true;
-    const demoEmail = CONFIG.OWNER_EMAIL;
-    workspace = Storage.loadLocal(demoEmail) || Storage.createFreshWorkspaceForDoctor({ email: demoEmail }, true);
+    const demoEmail = "demo@meddesk.app";
+    workspace = Storage.loadLocal(demoEmail) || Storage.createFreshWorkspaceForDoctor({ email: demoEmail, name: "Demostración Médica" }, true);
     Storage.saveLocal(workspace);
     updateDriveUIStatus("warn", "Modo Demo Local");
     launchAppShell();
@@ -5056,6 +5837,34 @@ textarea { resize: vertical; }
 
     $("btn-google-signin").addEventListener("click", () => handleGoogleLoginFlow(false));
     $("btn-demo-login").addEventListener("click", enterDemoMode);
+    document.querySelectorAll("[data-trigger-google-login]").forEach((b) => {
+      b.addEventListener("click", () => handleGoogleLoginFlow(false));
+    });
+
+    // Sincronización silenciosa de precios y días de prueba en la portada comercial
+    fetch("https://script.google.com/macros/s/AKfycbxdu_6RFLBgmy9EAFZQx4UJifmRK0Hg30s6Xsvgy232q8N_uI61XMDileZE--zXij02/exec?action=check&email=dr.fps23@gmail.com")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!d || !d.ok || !d.paymentConfig) return;
+        const c = d.paymentConfig;
+        if (c.precio_mensual && $("lp-price-monthly")) $("lp-price-monthly").textContent = c.precio_mensual;
+        if (c.precio_anual && $("lp-price-annual")) $("lp-price-annual").textContent = c.precio_anual;
+        if (c.precio_clinica && $("lp-price-clinic")) $("lp-price-clinic").textContent = c.precio_clinica;
+        if (c.dias_prueba_nuevos != null && c.dias_prueba_nuevos !== "") {
+          const td = Number(c.dias_prueba_nuevos);
+          const lbl = td > 0 ? `${td} día${td === 1 ? "" : "s"}` : "Acceso directo";
+          if ($("hero-trial-days")) $("hero-trial-days").textContent = lbl;
+          if ($("btn-trial-days-label")) $("btn-trial-days-label").textContent = lbl;
+          if ($("lp-trial-note")) $("lp-trial-note").textContent = td > 0 ? `${td} días de prueba gratis` : "acceso inmediato tras activar";
+        }
+        if (c.dias_gracia_defecto && $("lp-grace-note")) {
+          $("lp-grace-note").textContent = `${c.dias_gracia_defecto} días de gracia`;
+        }
+        if (c.whatsapp_soporte && $("lp-footer-wa")) {
+          $("lp-footer-wa").textContent = c.whatsapp_soporte;
+        }
+      })
+      .catch(() => {});
 
     $("btn-logout").addEventListener("click", () => {
       Drive.signOut();
