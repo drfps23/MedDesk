@@ -602,8 +602,15 @@ body {
   font-size: 1.9rem;
   font-weight: 800;
   color: var(--doc-primary);
-  margin: 0.45rem 0 0.25rem;
+  margin: 0.45rem 0 0.15rem;
   letter-spacing: -0.02em;
+}
+
+.price-usd-ref {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 0.25rem;
 }
 
 .price-savings {
@@ -2431,7 +2438,7 @@ textarea { resize: vertical; }
         <div class="section-heading">
           <span class="section-tag">Planes claros en República Dominicana</span>
           <h2>Empieza gratis y paga directo sin comisiones ocultas</h2>
-          <p>Prueba todos los módulos sin ingresar tarjeta. Al finalizar tu prueba, activa tu plan con transferencia directa a Banreservas.</p>
+          <p>Prueba todos los módulos sin ingresar tarjeta. Al finalizar tu prueba, activa tu plan al instante con tarjeta o PayPal (en USD) o por transferencia directa a Banreservas.</p>
         </div>
 
         <div class="pricing-grid">
@@ -2439,6 +2446,7 @@ textarea { resize: vertical; }
             <div>
               <div class="price-tier">Plan PRO Mensual</div>
               <div class="price-amount" id="lp-price-monthly">RD$ 1,500 / mes</div>
+              <div class="price-usd-ref" id="lp-usd-monthly">o US$ 24.99 / mes con PayPal o tarjeta</div>
               <div class="price-savings">Flexibilidad mes a mes • Sin contratos</div>
               <ul class="price-list">
                 <li>1 médico • Pacientes e historias ilimitadas</li>
@@ -2456,6 +2464,7 @@ textarea { resize: vertical; }
             <div>
               <div class="price-tier">Plan PRO Anual</div>
               <div class="price-amount" id="lp-price-annual">RD$ 12,500 / año</div>
+              <div class="price-usd-ref" id="lp-usd-annual">o US$ 210 / año con PayPal o tarjeta</div>
               <div class="price-savings">Equivale a RD$ 1,042 / mes (más de 3 meses gratis)</div>
               <ul class="price-list">
                 <li>Todo lo incluido en el Plan PRO Mensual</li>
@@ -2471,7 +2480,8 @@ textarea { resize: vertical; }
           <div class="price-card">
             <div>
               <div class="price-tier">Plan Clínica / Multi-Sede</div>
-              <div class="price-amount" id="lp-price-clinic">RD$ 2,800 / mes</div>
+              <div class="price-amount" id="lp-price-clinic">RD$ 3,000 / mes</div>
+              <div class="price-usd-ref" id="lp-usd-clinic">o US$ 49.99 / mes con PayPal o tarjeta</div>
               <div class="price-savings">Ideal si atiendes en varios centros + secretaria</div>
               <ul class="price-list">
                 <li>Todo lo incluido en el Plan PRO</li>
@@ -2487,7 +2497,7 @@ textarea { resize: vertical; }
 
         <div class="pricing-payment-note">
           <div>
-            <strong>🏦 Pagos directos por transferencia a Banreservas:</strong> Recibes tus <strong id="lp-trial-note">3 días de prueba gratis</strong> al entrar con Google. Al activar o renovar, transfieres directo y envías el comprobante en 1 clic por WhatsApp.
+            <strong>💳 Tarjeta / PayPal (activación automática 24/7 en USD) o Transferencia a Banreservas (RD$):</strong> Recibes tus <strong id="lp-trial-note">3 días de prueba gratis</strong> al entrar con Google. Al activar o renovar, pagas al instante con tarjeta o PayPal, o transfieres directo a Banreservas enviando el comprobante por WhatsApp.
           </div>
           <a id="lp-wa-sales-btn" href="https://wa.me/18094812570?text=Hola%2C%20me%20interesa%20suscribirme%20a%20MedDesk%20para%20mi%20consultorio." target="_blank" rel="noopener" class="btn btn-success btn-sm">📲 Hablar por WhatsApp</a>
         </div>
@@ -5861,9 +5871,18 @@ textarea { resize: vertical; }
       .then((d) => {
         if (!d || !d.ok || !d.paymentConfig) return;
         const c = d.paymentConfig;
-        if (c.precio_mensual && $("lp-price-monthly")) $("lp-price-monthly").textContent = c.precio_mensual;
-        if (c.precio_anual && $("lp-price-annual")) $("lp-price-annual").textContent = c.precio_anual;
-        if (c.precio_clinica && $("lp-price-clinic")) $("lp-price-clinic").textContent = c.precio_clinica;
+        if (c.precio_mensual && $("lp-price-monthly")) {
+          $("lp-price-monthly").textContent = c.precio_mensual;
+          if ($("lp-usd-monthly")) $("lp-usd-monthly").classList.toggle("hidden", /US\$|USD/i.test(c.precio_mensual));
+        }
+        if (c.precio_anual && $("lp-price-annual")) {
+          $("lp-price-annual").textContent = c.precio_anual;
+          if ($("lp-usd-annual")) $("lp-usd-annual").classList.toggle("hidden", /US\$|USD/i.test(c.precio_anual));
+        }
+        if (c.precio_clinica && $("lp-price-clinic")) {
+          $("lp-price-clinic").textContent = c.precio_clinica;
+          if ($("lp-usd-clinic")) $("lp-usd-clinic").classList.toggle("hidden", /US\$|USD/i.test(c.precio_clinica));
+        }
         if (c.dias_prueba_nuevos != null && c.dias_prueba_nuevos !== "") {
           const td = Number(c.dias_prueba_nuevos);
           const lbl = td > 0 ? `${td} día${td === 1 ? "" : "s"}` : "Acceso directo";
@@ -6492,7 +6511,7 @@ textarea { resize: vertical; }
   <script src="mod_disenador_papeleria.js?v=4"></script>
   <script src="mod_especialidades_escalas.js"></script>
   <script src="mod_agenda_whatsapp.js"></script>
-  <script src="mod_multiusuario_saas.js?v=29"></script>
+  <script src="mod_multiusuario_saas.js?v=30"></script>
   <script src="mod_especialidad_onboarding.js?v=3"></script>
   <script src="mod_vademecum_especialidades.js?v=1"></script>
   <script src="mod_historia_especialidades.js?v=2"></script>

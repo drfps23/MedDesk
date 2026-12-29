@@ -1,5 +1,5 @@
 // ============================================================================
-// MÓDULO 8 — mod_multiusuario_saas.js (V2.8 — Panel Admin Exclusivo + KPIs + Banreservas)
+// MÓDULO 8 — mod_multiusuario_saas.js (V2.9 — Panel Admin Exclusivo + KPIs + PayPal / Tarjeta y Banreservas)
 // - Múltiples Consultorios/Sedes + selector rápido en barra superior
 // - Modo Recepción / Secretaria protegido por PIN del médico
 // - Portero Central de Suscripciones conectado a Google Sheets + Apps Script:
@@ -36,7 +36,7 @@
     dias_gracia_defecto: "2",
     precio_mensual: "RD$ 1,500 / mes",
     precio_anual: "RD$ 12,500 / año",
-    precio_clinica: "RD$ 2,800 / mes",
+    precio_clinica: "RD$ 3,000 / mes",
     link_pago_tarjeta_mensual: "",
     link_pago_tarjeta_anual: "",
     link_pago_tarjeta_clinica: "",
@@ -263,7 +263,8 @@
       .paywall-plan-opt:hover { border-color:#0c2951; }
       .paywall-plan-opt.active { border-color:#0c2951; background:#f0f5fb; box-shadow:0 0 0 2px rgba(12,41,81,0.12); }
       .paywall-plan-name { font-size:0.77rem; font-weight:700; color:#64748b; text-transform:uppercase; display:block; }
-      .paywall-plan-price { font-size:1.04rem; font-weight:800; color:#0c2951; display:block; margin:3px 0; }
+      .paywall-plan-price { font-size:1.04rem; font-weight:800; color:#0c2951; display:block; margin:3px 0 1px; }
+      .paywall-plan-usd { font-size:0.76rem; font-weight:700; color:#0070ba; display:block; margin-bottom:3px; }
       .paywall-plan-sub { font-size:0.73rem; color:#475569; display:block; }
       .bank-box { border:1.5px solid #cbd5e1; border-left:5px solid #bb964f; border-radius:10px; padding:1rem 1.15rem; background:#fffdf9; margin-bottom:1rem; }
       .bank-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:0.5rem 1rem; margin:0.6rem 0 0.85rem; font-size:0.86rem; }
@@ -361,7 +362,7 @@
 
     bar.innerHTML = `
       <span>${API.escapeHtml(msg)}</span>
-      <button type="button" id="btn-sub-banner-pay" class="btn btn-sm ${showGrace ? "btn-outline" : "btn-primary"}" style="${showGrace ? "background:#fff;color:#b45309;border-color:#fff;" : ""}">💳 Renovar / Ver Datos Banreservas</button>
+      <button type="button" id="btn-sub-banner-pay" class="btn btn-sm ${showGrace ? "btn-outline" : "btn-primary"}" style="${showGrace ? "background:#fff;color:#b45309;border-color:#fff;" : ""}">💳 Renovar (Tarjeta / PayPal / Banreservas)</button>
     `;
     mainContent.insertBefore(bar, mainContent.firstChild);
     document.getElementById("btn-sub-banner-pay").addEventListener("click", () => openPaymentOverlay(false));
@@ -378,9 +379,9 @@
 
     const shieldSrc = getShieldSrc();
     const plans = [
-      { id: "PRO_MENSUAL", name: "Plan PRO Mensual", price: cfg.precio_mensual || "RD$ 1,500 / mes", sub: "1 médico • Todos los módulos + Drive", cardLink: cfg.link_pago_tarjeta_mensual || "" },
-      { id: "PRO_ANUAL", name: "Plan PRO Anual", price: cfg.precio_anual || "RD$ 12,500 / año", sub: "Ahorra RD$ 5,500 al año • Prioridad soporte", cardLink: cfg.link_pago_tarjeta_anual || "" },
-      { id: "CLINICA", name: "Plan Clínica / Multi-Sede", price: cfg.precio_clinica || "RD$ 2,800 / mes", sub: "Múltiples sedes + Modo Recepción", cardLink: cfg.link_pago_tarjeta_clinica || "" }
+      { id: "PRO_MENSUAL", name: "Plan PRO Mensual", price: cfg.precio_mensual || "RD$ 1,500 / mes", usd: "US$ 24.99 / mes", sub: "1 médico • Todos los módulos + Drive", cardLink: cfg.link_pago_tarjeta_mensual || "" },
+      { id: "PRO_ANUAL", name: "Plan PRO Anual", price: cfg.precio_anual || "RD$ 12,500 / año", usd: "US$ 210 / año", sub: "Ahorra RD$ 5,500 al año • Prioridad soporte", cardLink: cfg.link_pago_tarjeta_anual || "" },
+      { id: "CLINICA", name: "Plan Clínica / Multi-Sede", price: cfg.precio_clinica || "RD$ 3,000 / mes", usd: "US$ 49.99 / mes", sub: "Múltiples sedes + Modo Recepción", cardLink: cfg.link_pago_tarjeta_clinica || "" }
     ];
 
     const overlay = document.createElement("div");
@@ -397,7 +398,7 @@
           ? `Tu suscripción venció el ${Templates.formatDateDisplay(st.expiresAt)} y finalizó el período de gracia.`
           : st.status === "GRACE"
           ? `Estás en período de gracia hasta el ${Templates.formatDateDisplay(st.graceUntil)}. Renueva hoy para evitar interrupciones.`
-          : "Elige tu plan y realiza tu transferencia directa a Banreservas para activar o extender tu vigencia.";
+          : "Elige tu plan y activa o extiende tu vigencia al instante con tarjeta o PayPal (en USD), o por transferencia directa a Banreservas (en RD$).";
 
       overlay.innerHTML = `
         <div class="paywall-card">
@@ -428,6 +429,7 @@
                 <button type="button" class="paywall-plan-opt ${pl.id === selectedPayPlan ? "active" : ""}" data-pw-plan="${pl.id}">
                   <span class="paywall-plan-name">${API.escapeHtml(pl.name)}</span>
                   <span class="paywall-plan-price">${API.escapeHtml(pl.price)}</span>
+                  ${pl.usd && !/US\$|USD/i.test(pl.price) ? `<span class="paywall-plan-usd">${API.escapeHtml(pl.usd)} (PayPal / Tarjeta)</span>` : ""}
                   <span class="paywall-plan-sub">${API.escapeHtml(pl.sub)}</span>
                 </button>`).join("")}
             </div>
@@ -440,9 +442,9 @@
                       <span class="badge-pill badge-drive-sync">Activación automática</span>
                     </div>
                     <p style="font-size:0.79rem; color:#334155; margin-bottom:0.6rem;">
-                      Paga con tarjeta de débito/crédito (Visa/Mastercard) o cuenta PayPal. Usa tu mismo correo <strong>${API.escapeHtml(ws.accountEmail || "")}</strong> para que MedDesk se habilite automáticamente en segundos.
+                      Paga con tarjeta de débito/crédito (Visa/Mastercard) o cuenta PayPal (cargo en USD: <strong>${API.escapeHtml(curPlan.usd)}</strong>). Usa tu mismo correo <strong>${API.escapeHtml(ws.accountEmail || "")}</strong> para que MedDesk se habilite automáticamente en segundos.
                     </p>
-                    <a href="${API.escapeHtml(curPlan.cardLink)}" target="_blank" rel="noopener" class="btn btn-primary btn-block">💳 Pagar ${API.escapeHtml(curPlan.name)} con Tarjeta / PayPal</a>
+                    <a href="${API.escapeHtml(curPlan.cardLink)}" target="_blank" rel="noopener" class="btn btn-primary btn-block">💳 Pagar ${API.escapeHtml(curPlan.name)} (${API.escapeHtml(curPlan.usd)}) con Tarjeta / PayPal</a>
                   </div>`
                 : ""
             }
@@ -1227,7 +1229,7 @@
             <p class="card-subtitle">Expedientes privados en tu Google Drive.${curState.expiresAt ? ` • Vigencia hasta: <strong>${Templates.formatDateDisplay(curState.expiresAt)}</strong>` : ""}</p>
           </div>
           <div class="toolbar-inline">
-            <button type="button" id="btn-lic-open-pay" class="btn btn-accent btn-sm">💳 Renovar / Ver Datos Banreservas</button>
+            <button type="button" id="btn-lic-open-pay" class="btn btn-accent btn-sm">💳 Renovar (Tarjeta / PayPal / Banreservas)</button>
             <button type="button" id="btn-lic-recheck" class="btn btn-outline btn-sm">🔄 Verificar Estado</button>
           </div>
         </div>
