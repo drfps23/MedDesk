@@ -1,5 +1,5 @@
 // ============================================================================
-// MÓDULO 8 — mod_multiusuario_saas.js (V2.9 — Panel Admin Exclusivo + KPIs + PayPal / Tarjeta y Banreservas)
+// MÓDULO 8 — mod_multiusuario_saas.js (V2.10 — Panel Admin Exclusivo + KPIs + PayPal / Tarjeta y Banreservas)
 // - Múltiples Consultorios/Sedes + selector rápido en barra superior
 // - Modo Recepción / Secretaria protegido por PIN del médico
 // - Portero Central de Suscripciones conectado a Google Sheets + Apps Script:
@@ -720,7 +720,7 @@
         `;
         document.getElementById("btn-unlock-doctor-mode").addEventListener("click", openPinUnlockModal);
       }
-      const blockedViews = ["history-search", "protocols", "settings"];
+      const blockedViews = ["history-search", "documents", "protocols", "settings"];
       const activeSec = document.querySelector(".view-section.active");
       if (activeSec && blockedViews.includes(activeSec.id.replace("view-", ""))) API.navigateTo("dashboard");
       const chartPanel = document.getElementById("patient-chart-panel");
@@ -810,9 +810,12 @@
     if (logoutBtn && !logoutBtn.dataset.saasLogoutHooked) {
       logoutBtn.dataset.saasLogoutHooked = "1";
       logoutBtn.addEventListener("click", () => {
+        setReceptionModeFlag(false);
+        applyReceptionModeUI();
         liveSubState = null;
         liveAdminSubscribers = null;
         adminFilterStatus = "ALL";
+        activeMultiTab = "clinics";
         removePaywallAndSubBanners();
         syncOwnerSidebarShortcut(null);
       });
@@ -1134,10 +1137,16 @@
     const curState = liveSubState || { status: isOwner ? "OWNER" : "TRIAL", expiresAt: lic.expiresAt || "" };
     const planLabel = isOwner
       ? "Propietario / Administrador SaaS (Ilimitado)"
+      : curState.status === "PENDING_VERIFY"
+      ? "Pase Temporal 24h — Verificando Transferencia"
       : curState.status === "GRACE"
       ? "En Período de Gracia — Renovación Pendiente"
       : curState.status === "TRIAL"
       ? "Período de Prueba Activo"
+      : curState.status === "SUSPENDED"
+      ? "Suscripción Pausada / Suspendida"
+      : curState.status === "EXPIRED"
+      ? "Suscripción Vencida — Renovación Requerida"
       : `Plan ${lic.plan || "PRO"} Activo`;
 
     const isCloudAdminConnected = Array.isArray(liveAdminSubscribers);
@@ -1296,6 +1305,7 @@
                   const idx = entry.origIdx;
                   const stKey = entry.stKey;
                   const isSusp = String(c.manualStatus || c.status || "").toLowerCase() === "suspendida";
+                  const renewPlan = String(c.plan || "").toUpperCase().includes("CLINICA") ? "CLINICA" : "PRO";
                   return `
                     <tr>
                       <td><strong>${API.escapeHtml(c.name || c.email)}</strong><br><small style="color:var(--text-muted);">${API.escapeHtml(c.specialty || "Médico")}${c.phone ? " • " + API.escapeHtml(c.phone) : ""}</small></td>
@@ -1304,8 +1314,8 @@
                       <td>${statusPillHtml(c.computedStatus || c.manualStatus || stKey)}</td>
                       <td>
                         <div class="toolbar-inline">
-                          ${isCloudAdminConnected ? `<button type="button" class="btn btn-xs btn-primary" data-sheet-renew="${API.escapeHtml(c.email)}|30|PRO">+30d</button>` : ""}
-                          ${isCloudAdminConnected ? `<button type="button" class="btn btn-xs btn-accent" data-sheet-renew="${API.escapeHtml(c.email)}|365|PRO">+1 año</button>` : ""}
+                          ${isCloudAdminConnected ? `<button type="button" class="btn btn-xs btn-primary" data-sheet-renew="${API.escapeHtml(c.email)}|30|${renewPlan}">+30d</button>` : ""}
+                          ${isCloudAdminConnected ? `<button type="button" class="btn btn-xs btn-accent" data-sheet-renew="${API.escapeHtml(c.email)}|365|${renewPlan}">+1 año</button>` : ""}
                           ${isCloudAdminConnected ? `<button type="button" class="btn btn-xs btn-outline" data-sheet-toggle="${API.escapeHtml(c.email)}|${isSusp ? "Activa" : "Suspendida"}" title="${isSusp ? "Reactivar" : "Suspender"}">${isSusp ? "▶️" : "⏸️"}</button>` : ""}
                           <button type="button" class="btn btn-xs btn-success" data-saas-wa-idx="${idx}">📲 WA</button>
                           <button type="button" class="btn btn-xs btn-outline" data-saas-edit-idx="${idx}">✏️</button>

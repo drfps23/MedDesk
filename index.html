@@ -2278,7 +2278,7 @@ textarea { resize: vertical; }
           </p>
 
           <div class="hero-trust-list">
-            <div class="hero-trust-item"><span class="hero-trust-check">✓</span><span><strong id="hero-trial-days">3 días</strong> de prueba gratis al iniciar</span></div>
+            <div class="hero-trust-item"><span class="hero-trust-check">✓</span><span id="hero-trial-wrap"><strong id="hero-trial-days">3 días</strong> de prueba gratis al iniciar</span></div>
             <div class="hero-trust-item"><span class="hero-trust-check">✓</span><span>17 plantillas médicas con tu logo y colores</span></div>
             <div class="hero-trust-item"><span class="hero-trust-check">✓</span><span>Expedientes privados en tu Google Drive</span></div>
             <div class="hero-trust-item"><span class="hero-trust-check">✓</span><span>Modo Recepción con PIN para tu secretaria</span></div>
@@ -2329,7 +2329,7 @@ textarea { resize: vertical; }
                 <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
               </svg>
             </span>
-            <span>Continuar con Google (Probar <span id="btn-trial-days-label">3 días</span> gratis)</span>
+            <span id="btn-google-signin-text">Continuar con Google (Probar <span id="btn-trial-days-label">3 días</span> gratis)</span>
           </button>
 
           <div id="login-status-msg" class="login-status-msg"></div>
@@ -3125,7 +3125,7 @@ textarea { resize: vertical; }
               </div>
               <div class="form-group">
                 <label for="set-doc-name">Nombre en encabezado de papelería</label>
-                <input type="text" id="set-doc-name" placeholder="Ej. DR. FAUSTO PANIAGUA" required />
+                <input type="text" id="set-doc-name" placeholder="Ej. DR. NOMBRE APELLIDO" required />
               </div>
               <div class="form-group">
                 <label for="set-specialty-key">Área / Especialidad principal (adapta atajos clínicos)</label>
@@ -5885,10 +5885,22 @@ textarea { resize: vertical; }
         }
         if (c.dias_prueba_nuevos != null && c.dias_prueba_nuevos !== "") {
           const td = Number(c.dias_prueba_nuevos);
-          const lbl = td > 0 ? `${td} día${td === 1 ? "" : "s"}` : "Acceso directo";
-          if ($("hero-trial-days")) $("hero-trial-days").textContent = lbl;
-          if ($("btn-trial-days-label")) $("btn-trial-days-label").textContent = lbl;
-          if ($("lp-trial-note")) $("lp-trial-note").textContent = td > 0 ? `${td} días de prueba gratis` : "acceso inmediato tras activar";
+          const lbl = td > 0 ? `${td} día${td === 1 ? "" : "s"}` : "Acceso inmediato";
+          if ($("hero-trial-wrap")) {
+            $("hero-trial-wrap").innerHTML = td > 0
+              ? `<strong id="hero-trial-days">${lbl}</strong> de prueba gratis al iniciar`
+              : `<strong id="hero-trial-days">Activación inmediata</strong> con tarjeta, PayPal o Banreservas`;
+          } else if ($("hero-trial-days")) {
+            $("hero-trial-days").textContent = lbl;
+          }
+          if ($("btn-google-signin-text")) {
+            $("btn-google-signin-text").innerHTML = td > 0
+              ? `Continuar con Google (Probar <span id="btn-trial-days-label">${lbl}</span> gratis)`
+              : `Continuar con Google (Acceso a mi consultorio)`;
+          } else if ($("btn-trial-days-label")) {
+            $("btn-trial-days-label").textContent = lbl;
+          }
+          if ($("lp-trial-note")) $("lp-trial-note").textContent = td > 0 ? `${td} día${td === 1 ? "" : "s"} de prueba gratis` : "acceso inmediato tras activar";
         }
         if (c.dias_gracia_defecto && $("lp-grace-note")) {
           $("lp-grace-note").textContent = `${c.dias_gracia_defecto} días de gracia`;
@@ -5900,8 +5912,11 @@ textarea { resize: vertical; }
       .catch(() => {});
 
     $("btn-logout").addEventListener("click", () => {
+      clearTimeout(syncTimer);
       Drive.signOut();
+      workspace = null;
       activePatientId = null;
+      isDemoMode = false;
       $("app-shell").classList.add("hidden");
       $("login-screen").classList.remove("hidden");
       $("login-status-msg").textContent = "";
@@ -6511,7 +6526,7 @@ textarea { resize: vertical; }
   <script src="mod_disenador_papeleria.js?v=4"></script>
   <script src="mod_especialidades_escalas.js"></script>
   <script src="mod_agenda_whatsapp.js"></script>
-  <script src="mod_multiusuario_saas.js?v=30"></script>
+  <script src="mod_multiusuario_saas.js?v=31"></script>
   <script src="mod_especialidad_onboarding.js?v=3"></script>
   <script src="mod_vademecum_especialidades.js?v=1"></script>
   <script src="mod_historia_especialidades.js?v=2"></script>
